@@ -1,4 +1,4 @@
-// GHAT III • vehicle
+// Himalayan Roadways IV • vehicle
 window.GHAT.vehicle = (()=>{
 "use strict";
 const T=GHAT.THREE;
@@ -44,11 +44,11 @@ function face(color,truck=false){
    shape('#b83126',[x-21,53],[x,35],[x+21,53],[x,71]);
    g.beginPath();g.arc(x,53,6,0,7);g.fillStyle='#fff8bd';g.fill()
   }
-  txt(w*.5,truck?208:184,truck?131:121,truck?'GOOD LUCK':'PAHADI','#061f32');
-  txt(w*.5-3,truck?204:180,truck?131:121,truck?'GOOD LUCK':'PAHADI','#fff1c0');
+  txt(w*.5,truck?208:184,truck?131:121,truck?'GOOD LUCK':'HIMALAYAN','#061f32');
+  txt(w*.5-3,truck?204:180,truck?131:121,truck?'GOOD LUCK':'HIMALAYAN','#fff1c0');
   if(!truck){
    for(let sign of [-1,1])for(let k=0;k<3;k++)rect(384+sign*(225+9*k)-71,206+k*15,142,7,['#f8df81','#f5a830','#ff7547'][k]);
-   txt(w*.5,254,74,'E X P R E S S','#ffbb36')
+   txt(w*.5,254,64,'ROADWAYS','#ffbb36')
   }else txt(384,265,49,'INDIA  •  ROADLINES','#fbda71');
   rect(0,304,w,105,'#a42321');
   txt(154,384,86,'HORN');txt(601,384,86,'PLEASE');txt(360,387,89,'OK','#ffcc49');
@@ -90,7 +90,7 @@ function vehicle(type,id=0,hero=false){
     rect(0,0,1024,142,paint);for(let k=0;k<4;k++)for(let a of [-1,1]){
      let s=512+a*(303+58*k);shape(k%2?'#fde068':'#f9633a',[s-26,29],[s+16,29],[s+38,111],[s,111])
     }
-    txt(512,110,108,'HILL EXPRESS', '#fff6dc',530)
+    txt(512,110,95,'HIMALAYAN ROADWAYS', '#fff6dc',530)
    });
    decal(group,insignia,4.5,.51,x+d*.062,1.39,0,d*Math.PI/2);
    for(let k=0;k<2;k++)box(d*1.07,3.48+k*.14,0,.057,.057,7.2,chrome);
@@ -112,7 +112,7 @@ function vehicle(type,id=0,hero=false){
   for(let j=0;j<10;j++)box(-1.03,1+j*.268,end+.113,.328,.037,.045,chrome);
   box(0,2.35,-end-.018,2.26,1.14,.037,black);
   decal(group,glassPane(560,224,2),2.175,1.033,0,2.35,-end-.042,Math.PI);
-  decal(group,banner(hero?'HILL   EXPRESS':'PAHADI   LOCAL'),2.06,.26,0,3.062,-end-.02,Math.PI);
+  decal(group,banner(hero?'HIMALAYAN  ROADWAYS':'PAHADI   LOCAL'),2.06,.26,0,3.062,-end-.02,Math.PI);
   for(let i=0;i<23;i++)box(i*.09-.99,2.7+.18*Math.cos(i*Math.PI/5.5),-end-.06,.075,.087,.052,i%3?gold:0xe8451c);
   box(0,2.35,-end-.069,.055,1.06,.065,cream);
   box(0,1.164,-end-.04,1.37,.64,.045,black);

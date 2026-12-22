@@ -1,4 +1,4 @@
-// GHAT III • audio
+// Himalayan Roadways IV • audio
 window.GHAT.audio = (()=>{
 "use strict";
 const {clamp}=GHAT.drive;
@@ -15,11 +15,11 @@ async function load(url){
 }
 class Sound{
  constructor(){
-  this.ctx=null;this.index=0;this.live=false;this.off=true;this.horn=0;this.onBlast=()=>{};this.external=false;this.onLocal=()=>{};this.mute=false;this.volume=.27;this.custom=[];this.local=false;
+  this.ctx=null;this.index=0;this.live=false;this.off=true;this.horn=0;this.hornVolume=.78;this.engineVolume=.72;this.mute=false;this.volume=.27;this.custom=[];this.local=false;
   this.bus=[];this.games=[];this.sfx=[];this.onChange=()=>{};this.warn=()=>{};
  }
  get entries(){return this.local?this.custom.map(x=>x.name.replace(/\.[a-z0-9]+$/i,'')):tracks}
- get title(){return this.external?'YouTube':this.off?'Radio off':this.local?this.custom[this.index].name.replace(/\.[a-z0-9]+$/i,''):tracks[this.index]}
+ get title(){return this.off?'Radio off':this.local?this.custom[this.index].name.replace(/\.[a-z0-9]+$/i,''):tracks[this.index]}
  gain(v=1,dest=this.out){const g=this.ctx.createGain();g.gain.value=v;g.connect(dest);return g}
  wake(){
   if(this.ctx){if(this.ctx.state==='suspended')this.ctx.resume().catch(()=>{});return}
@@ -27,7 +27,7 @@ class Sound{
   const a=this.ctx=new (window.AudioContext||window.webkitAudioContext)();
   this.out=a.createGain();const comp=a.createDynamicsCompressor();comp.threshold.value=-10;comp.ratio.value=4;comp.knee.value=14;
   this.out.connect(comp).connect(a.destination);this.out.gain.value=this.mute?0:.82;
-  this.motor=this.gain(0);this.wind=this.gain(0);this.duck=this.gain(1);this.volumeGain=this.gain(this.volume,this.duck);
+  this.engineMix=this.gain(this.engineVolume);this.hornMix=this.gain(this.hornVolume);this.motor=this.gain(0,this.engineMix);this.wind=this.gain(0);this.duck=this.gain(1);this.volumeGain=this.gain(this.volume,this.duck);
   const speaker=a.createBiquadFilter();speaker.type='lowpass';speaker.frequency.value=9600;speaker.connect(this.volumeGain);
   const hp=a.createBiquadFilter();hp.type='highpass';hp.frequency.value=84;hp.connect(speaker);
   const player=this.player=new Audio();player.preload='auto';if(!offline)a.createMediaElementSource(player).connect(hp);else player.volume=this.volume;
@@ -47,7 +47,7 @@ class Sound{
   const f=a.createBiquadFilter();f.type='bandpass';f.frequency.value=505;f.Q.value=.48;wind.connect(f).connect(this.wind);wind.start();
   const r=a.createOscillator();r.type='triangle';r.frequency.value=42;r.connect(this.gain(.265,this.motor));r.start();this.idle=r;
   this.echo=a.createDelay();this.echo.delayTime.value=.196;
-  const e=a.createBiquadFilter();e.type='lowpass';e.frequency.value=2430;this.echo.connect(e);e.connect(this.gain(.09));e.connect(this.gain(.22,this.echo))
+  const e=a.createBiquadFilter();e.type='lowpass';e.frequency.value=2430;this.echo.connect(e);e.connect(this.gain(.09,this.hornMix));e.connect(this.gain(.22,this.echo))
  }
  loadSong(){
   if(!this.player)return;
@@ -59,11 +59,11 @@ class Sound{
  play(){
   if(!this.player)return;
   if(this.loaded!==(this.local?'local':'game')+this.index)this.loadSong();
-  if(this.off||!this.live||this.external){this.player.pause();return}
+  if(this.off||!this.live){this.player.pause();return}
   if(this.player.paused)this.player.play().catch(e=>{if(e.name!=='AbortError'){this.off=true;this.warn('Cannot play this track. Try another MP3.');this.onChange()}})
  }
  choose(i,local=this.local){
-  this.wake();this.onLocal();this.local=local;this.index=i;this.off=false;this.play();this.onChange()
+  this.wake();this.local=local;this.index=i;this.off=false;this.play();this.onChange()
  }
  import(list){
   const items=[...list].filter(x=>x.type.startsWith('audio/')||/\.(mp3|wav|m4a|flac|ogg|opus|aac)$/i.test(x.name)).sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));
@@ -80,6 +80,8 @@ class Sound{
   if(offline)this.player.volume=this.mute?0:this.volume*(this.dipped?.16:1);
   const a=this.ctx.currentTime;
   this.out.gain.setTargetAtTime(this.mute?0:.82,a,.014);
+  this.hornMix.gain.setTargetAtTime(this.hornVolume,a,.02);
+  this.engineMix.gain.setTargetAtTime(this.engineVolume,a,.02);
   this.volumeGain.gain.setTargetAtTime(this.volume,a,.02);
   if(!this.live)this.stopCar();
  }
@@ -105,17 +107,17 @@ class Sound{
   if(other)src.playbackRate.value=other==='bus'?.924:other==='lorry'?.82:1.21;
   else if(this.lastHorn){try{this.lastHorn.stop(now+.025)}catch{}}
   const length=Math.min(other?1.6:12,b.duration/src.playbackRate.value);
-  const g=this.gain(other?.34:1.07);
+  const g=this.gain(other?.38:1.23,this.hornMix);
   if(!other){
-   if(!this.mute){
-    this.onBlast(length);
+   if(!this.mute&&this.hornVolume>0){
+
     if(offline){
      clearTimeout(this.recoverVolume);this.dipped=true;this.balance();
      this.recoverVolume=setTimeout(()=>{this.dipped=false;this.balance()},length*1000+90)
     }
    }
    this.lastHorn=src;const v=this.duck.gain;
-   v.cancelScheduledValues(now);v.setTargetAtTime(.178,now,.012);
+   v.cancelScheduledValues(now);v.setTargetAtTime(this.hornVolume>0?.178:1,now,.012);
    v.setTargetAtTime(1,now+length+.035,.16)
   }
   g.gain.setTargetAtTime(0,now+Math.max(.02,length-.052),.013);
@@ -146,7 +148,7 @@ class Sound{
   for(const c of sim.vehicles)if(c.type==='bus'){
    let k=c.id===3?1:0;vol[k]=Math.max(vol[k],.35*clamp(1-Math.abs(c.s-sim.s)/48)**2)
   }
-  this.bus.forEach((o,i)=>o.gain.setTargetAtTime(vol[i],a,.077))
+  this.bus.forEach((o,i)=>o.gain.setTargetAtTime(vol[i]*this.volume,a,.077))
  }
 }
 

@@ -1,4 +1,4 @@
-// GHAT III • cabin
+// Himalayan Roadways IV • cabin
 window.GHAT.cabin = (()=>{
 "use strict";
 function cockpit(c,w,h,steer,gear,km,radio,time) {

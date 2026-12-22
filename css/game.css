@@ -197,3 +197,38 @@ body:not([data-page=home]) #garageButton,body:not([data-page=home],[data-page=ru
 @media(max-width:540px){#garage,#player{padding:17px}#garage h2{font-size:32px}#garage .info{font-size:12px}#turn{display:none}#condition{top:calc(4% + 85px)}#service h2{font-size:37px}.choices{gap:16px}#teaPanel{padding:15px}#progress{padding:9px 11px}#teaCall{max-width:85vw}#slope{top:calc(4% + 112px)}#notice{top:33%}.brand{max-width:38%}}
 @media(max-height:650px){#timetable{display:none}}
 @media(max-height:480px){#slope{top:calc(4% + 120px)}#turn{top:8%}#teaPanel .choices{margin-top:7px}#teaPanel{padding:11px 15px}#teaPanel .start{font-size:19px;padding:9px 12px}}
+h1{text-transform:uppercase;font-size:clamp(64px,min(9.4vw,14.2vh),162px);letter-spacing:-.036em;line-height:.92;white-space:nowrap}
+.subtitle{font-size:clamp(37px,min(5.35vw,7.2vh),95px);letter-spacing:.068em;margin-top:4px}
+.subtitle:after{width:1.54em;height:.53em}
+#lead{width:47%;top:42%}
+#loading b{text-transform:uppercase;font-size:clamp(36px,7vw,85px)}
+#prefs{height:47px;gap:8px;background:var(--glass);padding:0 14px;font-size:14px;font-weight:bold;border-radius:9px}
+#prefs svg{color:var(--gold)}
+body:not([data-page=home]) #prefs,body[data-page=settings] :is(#back,#retry,#result,#controls),body[data-page=end] #prefBox{display:none}
+[data-page=settings] #panel{display:block}
+.inner{touch-action:pan-y;overscroll-behavior:contain}
+#panel .inner h2{font-size:46px}
+#prefBox{margin:17px 0;padding:16px;background:#172e35;border-radius:11px}
+#prefBox label,.prefHeader,.prefRow{display:flex;align-items:center;gap:12px;justify-content:space-between}
+#prefBox label{font-size:14px;font-weight:700}
+#prefBox>label{display:grid;grid-template-columns:58px 1fr 44px;margin:13px 0;gap:10px}
+#prefBox input{width:100%;accent-color:var(--gold);margin:0;height:22px;cursor:pointer;touch-action:none}
+#prefBox output{text-align:right;color:var(--gold)}
+.prefHeader button{font-size:13px;font-weight:bold}
+.prefRow{border-top:1px solid #ffffff27;padding-top:15px}
+.prefRow label{flex:1;flex-direction:column;align-items:start;gap:5px}
+.prefRow select{border:1px solid #566a70;border-radius:6px;padding:9px 4px;font:700 13px Body;background:#0c2027;color:white;width:100%;cursor:pointer}
+#controls{margin:14px 0}#controls summary{font:bold 14px Body;cursor:pointer;color:#ffcd65}
+#note{font-size:13px!important}#ytLoad{white-space:nowrap}
+#condition{top:calc(4% + 99px);left:3%;min-width:165px;padding:8px 12px}
+#slope{left:3%;top:calc(4% + 155px);font-size:13px;padding:7px 11px}
+#teaCall,#roadAlert{top:calc(4% + 196px)}
+#meter{width:clamp(139px,14vw,222px)}#speed{font-size:clamp(51px,5.3vw,85px)}
+#gear{font-size:16px}#notice{font-size:clamp(18px,1.8vw,25px)}
+@media(max-width:1220px){#garageButton b,#prefs span{display:none}}
+@media(max-width:1050px){#prefs{height:40px;width:40px;padding:0}.brand{font-size:13px;letter-spacing:1.6px}#music span{max-width:80px}}
+@media(max-width:900px),(max-height:585px){#lead{top:47%}h1{font-size:min(10vw,14vh)}.subtitle{font-size:min(5.9vw,7.9vh)}}
+@media(max-width:810px),(max-height:565px){#condition{top:calc(4% + 96px);min-width:132px;padding:6px 8px}#slope{top:calc(4% + 112px);left:auto;right:3%}#roadAlert,#teaCall{top:calc(4% + 146px)}#turn{display:none}#meter{width:110px}#speed{font-size:40px}#gear{font-size:13px;bottom:3%}}
+@media(max-width:690px) and (orientation:portrait){#lead{top:auto;width:90%;bottom:13%}h1{font-size:16.5vw}.subtitle{font-size:9vw}.brand{font-size:10px;max-width:30%}#condition{top:calc(4% + 82px)}#teaCall,#roadAlert{top:calc(4% + 131px)}}
+@media(max-width:400px){.brand svg{display:none}#panel .inner{padding:16px}#prefBox{padding:10px}.prefRow select{font-size:12px}#stereo{right:2%}#stereo button{width:36px}}
+@media(max-height:470px){#meter{width:97px}#speed{font-size:35px}.brand{font-size:11px}}

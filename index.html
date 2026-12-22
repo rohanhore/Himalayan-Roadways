@@ -1,20 +1,20 @@
 <!doctype html><html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; font-src 'self' data:; script-src 'self' https://www.youtube.com https://s.ytimg.com; frame-src https://www.youtube.com; style-src 'self' 'unsafe-inline'; connect-src 'self'; media-src 'self' data: blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; font-src 'self' data:; script-src 'self' ; worker-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; media-src 'self' data: blob:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>GHAT III — Shimla to Kalpa</title>
-<link rel="stylesheet" href="./css/game.css"></head>
+<title>Himalayan Roadways — Shimla to Kalpa</title>
+<link rel="stylesheet" href="./css/game.css?v=4"></head>
 <body data-page="home">
 <main id="game" tabindex="-1">
 <canvas id="view"></canvas><canvas id="cab"></canvas><div id="veil"></div><div id="flash"></div>
 <div id="menu">
 <div class="brand"><svg viewBox="0 0 62 40"><path d="M2 34 24 4l12 17 8-10 16 23H2Zm13-17 9 3 6-7M32 34l7-9m2 9 4-5" /></svg>Himachal Pradesh &nbsp; / &nbsp; NH 05</div>
-<div id="lead"><h1>GHAT</h1><div class="subtitle">Hill Express</div>
+<div id="lead"><h1>Himalayan</h1><div class="subtitle">Roadways</div>
 <p id="brief">Race the clock from Shimla to Kalpa. Honk to pass, and watch the valley edge.</p>
 <div id="switcher"><button id="express" aria-pressed="true">Express run</button><button id="free" aria-pressed="false">Free drive</button></div>
 <button id="start" class="start">Start engine <kbd>Enter</kbd></button></div>
-<div id="travel"><header><span id="chooseLabel">START FROM</span><button id="prev" aria-label="Previous departure">←</button><button id="nextStage" aria-label="Next departure">→</button><span id="legname"></span></header><div id="places"></div></div><div id="keys"><span><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> <b>Drive</b></span><span><kbd>Space</kbd><b>Handbrake</b></span><span><kbd>H</kbd><b>Horn</b></span><span><kbd>C</kbd><b>Camera</b></span><span><kbd>M</kbd><b>Radio</b></span><span><kbd>P</kbd><b>Pause</b></span><span class="routeinfo">SHIMLA &nbsp; → &nbsp; KALPA</span></div></div>
+<div id="travel"><header><span id="chooseLabel">START FROM</span><button id="prev" aria-label="Previous departure">←</button><button id="nextStage" aria-label="Next departure">→</button><span id="legname"></span></header><div id="places"></div></div><div id="keys"><span><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> <b>Drive</b></span><span><kbd>Space</kbd><b>Handbrake</b></span><span><kbd>H</kbd><b>Horn</b></span><span><kbd>C</kbd><b>Camera</b></span><span><kbd>M</kbd><b>Radio</b></span><span><kbd>Esc</kbd><b>Settings</b></span><span class="routeinfo">SHIMLA &nbsp; → &nbsp; KALPA</span></div></div>
 <div id="hud">
 <div id="condition"><div class="healthline"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="16" rx="3"/><path d="M5 12h14M8 15h1m6 0h1M8 19v2m8-2v2"/></svg>Bus health <b id="hp">100%</b></div><div id="healthTrack" role="meter" aria-label="Bus health" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><i id="hpFill"></i></div></div>
 <div id="slope">Level</div>
@@ -26,13 +26,21 @@
 <div id="call" hidden></div><div id="hand" hidden>Handbrake</div><div id="notice" aria-live="polite"></div>
 </div>
 <div id="stereo">
+<button id="prefs" title="Settings · Esc" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M3 6H8M12 6H21M3 12H14M18 12H21M3 18H5M9 18H21"/><circle cx="10" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="7" cy="18" r="2"/></svg><span>Settings</span></button>
 <button id="garageButton" title="Choose and test a horn before departure" aria-label="Choose horn"><svg viewBox="0 0 24 24"><path d="M3 10h4l9-6v16l-9-6H3zM7 10v4m12-6q4 4 0 8M6 14l2 6h3l-2-5"/></svg><span>Horn <b id="hornTitle"></b></span><i>⌄</i></button><button id="music" aria-label="Change radio station" title="Radio · M"><i><b></b><b></b><b></b><b></b></i><span>Radio off</span><kbd>M</kbd></button><button id="library" title="Bus stereo · O" aria-label="Open bus stereo"><svg viewBox="0 0 24 24"><path d="M3 5h14M3 10h10M3 15h7M18 17V10l4-1"/><ellipse cx="15.4" cy="18" rx="2.8" ry="2.1"/></svg><span>My music</span></button><button id="sound" title="Sound · V" aria-label="Mute sound"><svg viewBox="0 0 24 24"><path d="M3 9H7L12 5V19L7 15H3Z"/><path class="volume" d="M16 8Q20 12 16 16M19 5Q26 12 19 19"/><path class="muted" d="M16 9L22 15M22 9L16 15"/></svg></button><button id="pause" title="Pause · P" aria-label="Pause"><svg viewBox="0 0 24 24" style="fill:currentColor"><path d="M6 5H9V19H6ZM15 5H18V19H15Z"/></svg></button></div>
 <div id="touch"><div><button data-key="left" aria-label="Left">◀</button><button data-key="right" aria-label="Right">▶</button><button data-key="cam">Cam</button></div><div><button data-key="horn">Horn</button><button data-key="space" aria-label="Handbrake">HB</button><button data-key="down">Brake</button><button data-key="up" class="gold">Gas</button></div></div>
-<div id="panel"><div class="inner"><div class="mini" id="mode">Hill Express</div><h2 id="title">Paused</h2><p id="result"></p>
-<div class="guidekeys"><span><kbd>↑ ↓</kbd>Gas / brake</span><span><kbd>← →</kbd>Steer</span><span><kbd>Space</kbd>Handbrake</span><span><kbd>C</kbd>Camera</span><span><kbd>H</kbd>Sound horn</span><span><kbd>E</kbd>Dhaba stop</span><span><kbd>M</kbd>Change music</span><span><kbd>V</kbd>Mute</span><span><kbd>B</kbd>Look back</span><span><kbd>R</kbd>Restart</span><span><kbd>O</kbd>Bus stereo</span><span><kbd>K</kbd>Retry leg</span></div>
-<p id="note">Keep left. Tap H within 78 m to ask drivers to pull left. Pass on the right for extra time. Hold the down arrow after stopping to reverse.</p>
-<div id="actions"><button class="start" id="resume">Resume</button><button id="retry">Retry leg</button><button id="back">Main menu <kbd>Esc</kbd></button></div></div></div>
-<div id="toast" role="status"></div><div id="loading"><b>GHAT</b><p id="loadNote">Opening the mountain road…</p></div>
+<div id="panel"><div class="inner"><div class="mini" id="mode">Himalayan Roadways</div><h2 id="title">Paused</h2><p id="result"></p>
+<div id="prefBox">
+ <div class="prefHeader"><span class="mini">Sound</span><button id="hearHorn">▶ Test horn</button></div>
+ <label>Music <input id="musicLevel" aria-label="Music volume" type="range" min="0" max="100"><output id="musicValue"></output></label>
+ <label>Horn <input id="hornLevel" aria-label="Horn volume" type="range" min="0" max="100"><output id="hornValue"></output></label>
+ <label>Engine <input id="engineLevel" aria-label="Engine volume" type="range" min="0" max="100"><output id="engineValue"></output></label>
+ <div class="prefRow"><label>Camera<select id="camPick"><option>Scenic chase</option><option>Driver’s seat</option><option>Roof camera</option><option>Close chase</option></select></label>
+ <label>Graphics<select id="qualityPick"><option value="auto">Automatic</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></label></div>
+</div><details id="controls"><summary>Driving controls</summary><div class="guidekeys"><span><kbd>↑ ↓</kbd>Gas / brake</span><span><kbd>← →</kbd>Steer</span><span><kbd>Space</kbd>Handbrake</span><span><kbd>C</kbd>Camera</span><span><kbd>H</kbd>Sound horn</span><span><kbd>E</kbd>Dhaba stop</span><span><kbd>M</kbd>Change music</span><span><kbd>V</kbd>Mute</span><span><kbd>B</kbd>Look back</span><span><kbd>R</kbd>Restart</span><span><kbd>O</kbd>Bus stereo</span><span><kbd>K</kbd>Retry leg</span></div>
+</details><p id="note">Keep left. Tap H within 78 m to ask drivers to pull left. Pass on the right for extra time. Hold the down arrow after stopping to reverse.</p>
+<div id="actions"><button class="start" id="resume">Resume</button><button id="retry">Retry leg</button><button id="back">Main menu</button></div></div></div>
+<div id="toast" role="status"></div><div id="loading"><b>Himalayan Roadways</b><p id="loadNote">Opening the mountain road…</p></div>
 <section id="service"><div class="inner">
  <div class="mini" id="servicePlace"></div><h2 id="serviceHeadline">Pit stop</h2>
  <div class="serviceLine"><b id="serviceHealth">70%</b><div><i id="serviceFill"></i></div></div>
@@ -46,7 +54,7 @@
 </section>
 <div id="shade" hidden></div>
 <dialog id="garage" aria-labelledby="garageTitle">
- <div class="mhead"><div><div class="mini">Hill Express &nbsp; / &nbsp; Before departure</div>
+ <div class="mhead"><div><div class="mini">Himalayan Roadways &nbsp; / &nbsp; Before departure</div>
  <h2 id="garageTitle">Choose your horn</h2></div><button id="closeGarage" aria-label="Close horn selection">✕</button></div>
  <p>Select a horn to hear it. It stays on your bus for the trip.</p>
  <div id="horns"></div>
@@ -56,9 +64,9 @@
 </dialog>
 <dialog id="player" aria-labelledby="mixTitle">
  <div class="mhead"><div><div class="mini">NH 05 &nbsp; / &nbsp; DRIVER’S PLAYLIST</div><h2 id="mixTitle">Bus stereo</h2></div><button id="closeMix" aria-label="Close stereo">✕</button></div>
- <div class="ytHeading"><b>YouTube playlist</b><a id="ytLink" hidden target="_blank" rel="noopener">Open on YouTube ↗</a></div>
- <div class="ytForm"><input id="ytInput" type="text" autocomplete="off" aria-label="YouTube playlist link" placeholder="Paste a playlist link" spellcheck="false"><button id="ytLoad">Load</button></div>
- <small id="ytHint">Plays in a visible YouTube player. Loading connects to YouTube.</small>
+ <div class="ytHeading"><b>YouTube playlist</b></div>
+ <div class="ytForm"><input id="ytInput" type="text" autocomplete="off" aria-label="YouTube playlist link" placeholder="Paste a playlist link" spellcheck="false"><button id="ytLoad">Open ↗</button></div>
+ <small id="ytHint">Opens YouTube separately. Use that tab for volume and playback.</small>
  <div id="ytFeedback" role="status"></div>
  <div class="playing"><button id="toggleSong" aria-label="Play or pause"></button><div><small id="source"></small><strong id="nowSong"></strong></div><button id="nextSong" aria-label="Next song">▶▏</button></div>
  <label class="vol">Local volume <input id="volume" type="range" min="0" max="100" value="27"><output id="outVol">27%</output></label>
@@ -67,25 +75,20 @@
  <div class="sections"><button id="built">Bus radio</button><button id="mine" disabled>My playlist</button></div>
  <div id="songList"></div>
  <p id="feedback" role="status"></p>
- <small>Your audio files stay on this device for this session. Selecting a track closes YouTube.</small>
+ <small>Your audio files stay on this device for this session. The horn briefly lowers your local music.</small>
  <details><summary>Sound credits</summary><p>Bus horns by SoundEnsemble and arundasstp. Bus engine by Alcappuccino. Music by sankalp and xserra. Edited from Freesound field recordings.</p><p><a href="./CREDITS.txt" target="_blank" rel="noopener">Full credits and licences ↗</a></p></details>
 </dialog></main>
-<aside id="yt" hidden>
- <header><span class="mini">YouTube playlist</span><button id="ytClose" aria-label="Disconnect YouTube">✕</button></header>
- <div id="ytSlot"></div>
- <div id="ytStatus" role="status">Press Play in the player, then return to the road.</div>
- <div class="ytActions"><button id="ytFocus">Return to game</button><a id="ytGo" target="_blank" rel="noopener">Open on YouTube ↗</a></div>
- <div id="timetable"><div class="mini">NH 05 &nbsp; / &nbsp; Hill Express</div><div id="itinerary"></div></div>
-</aside>
 <script src="./audio/music/playlist.js"></script>
 <script src="./images/textures.js"></script>
-<script src="./js/three.js"></script>
-<script src="./js/drive.js"></script>
-<script src="./js/mesh.js"></script>
-<script src="./js/world.js"></script>
-<script src="./js/vehicle.js"></script>
-<script src="./js/cabin.js"></script>
-<script src="./js/audio.js"></script>
-<script src="./js/youtube.js"></script>
-<script src="./js/start.js"></script>
+<script src="./js/three.js?v=4"></script>
+<script src="./js/drive.js?v=4"></script>
+<script src="./js/mesh.js?v=4"></script>
+<script src="./js/sections.js?v=4"></script>
+<script src="./js/valley.js?v=4"></script>
+<script src="./js/world.js?v=4"></script>
+<script src="./js/vehicle.js?v=4"></script>
+<script src="./js/cabin.js?v=4"></script>
+<script src="./js/audio.js?v=4"></script>
+<script src="./js/youtube.js?v=4"></script>
+<script src="./js/start.js?v=4"></script>
 </body></html>

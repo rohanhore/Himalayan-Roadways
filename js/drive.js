@@ -1,4 +1,4 @@
-// GHAT III • drive
+// Himalayan Roadways IV • drive
 window.GHAT.drive = (()=>{
 "use strict";
 // Frenet coordinates. s measures arc length along the centre line, d is positive to the right.
@@ -38,6 +38,9 @@ for(let j=0;j<7;j++){
   turns.push([start+dist,deg]);prev=deg
  }
 }
+// Open sweeps above Shimla and a pair of switchbacks on the Kufri climb.
+const firstLeg=[[0,0],[45,0],[157,29],[284,-33],[391,-23],[548,-64],[726,62],[833,79],[995,-78],[1170,-70],[1344,78],[1476,63],[1636,-36],[1810,-55],[1980,31],[2122,-38],[2270,14]];
+turns.splice(1,turns.findIndex(t=>t[0]===LEG)-1,...firstLeg);
 turns.push([END,0],[END+1100,0]);
 let turnIndex=1;
 function theta(s){
@@ -86,6 +89,11 @@ for(let i=-base;i<=END+660;i++){
  h0+=gradeAt(i+.5);x0+=Math.sin(theta(i+.5));z0-=Math.cos(theta(i+.5))
 }
 function route(s){
+ // Preloaded terrain extends beyond the playable end points.
+ if(s< -310||s>END+550){
+  const bound=clamp(s,-310,END+550),r=track[bound+base];
+  return {...r,z:r.z+bound-s,grade:0};
+ }
  const n=clamp(base+s,0,track.length-2),a=track[n|0],b=track[(n|0)+1],t=n%1;
  return {x:lerp(a.x,b.x,t),z:lerp(a.z,b.z,t),h:lerp(a.h,b.h,t),a:lerp(a.a,b.a,t),cur:lerp(a.cur,b.cur,t),grade:lerp(a.grade,b.grade,t)}
 }
@@ -98,7 +106,7 @@ class Drive {
  constructor(timed=true,emit=()=>{},origin=0,checkpoint=null){
   this.timed=timed;this.emit=emit;this.s=0;this.d=-2.2;this.v=0;this.vx=0;this.yaw=0;this.roll=0;this.pitch=0;this.shake=0;this.braking=0;this.elapsed=0;
   this.time=checkpoint?.time??startTime;this.stage=origin;this.s=origin*LEG;this.origin=origin;
-  this.broken=new Set();this.fall=null;this.lastBump=-40;this.passes=0;this.hits=0;this.hornTime=-10;this.recover=0;this.wallTime=-3;this.reverseHold=0;this.done='';this.vehicles=[];this.rand=rng(311);this.steer=0;this.engine=0;this.combo=0;this.lastPass=-100;
+  this.broken=new Set();this.fall=null;this.lastBump=-40;this.passes=0;this.hits=0;this.hornTime=-10;this.recover=0;this.wallTime=-3;this.reverseHold=0;this.brakePressure=0;this.done='';this.vehicles=[];this.rand=rng(311);this.steer=0;this.engine=0;this.combo=0;this.lastPass=-100;
   if(checkpoint){this.elapsed=checkpoint.elapsed;this.passes=checkpoint.passes;this.hits=checkpoint.hits}
   this.health=checkpoint?.health??100;this.repairPending=!!checkpoint?.repairPending;
   this.parked=null;this.justLeft=null;this.teaStops=checkpoint?.teaStops??0;this.onRail=false;
@@ -158,7 +166,7 @@ class Drive {
   this.emit('horn',affected)
  }
  impact(c){
-  this.damage(20);if(this.done)return;c.impact=2.2;c.passed=true;
+  this.damage(10);if(this.done)return;c.impact=2.2;c.passed=true;
   if(c.dir>0){
    c.contact=true;
    if(c.s>=this.s){this.v=Math.max(0,Math.min(this.v*.52,c.v-1));c.yieldFor=6}
@@ -181,10 +189,12 @@ class Drive {
   const lateral=Number(!!keys.right)-Number(!!keys.left);
   this.recover-=dt;this.shake=Math.max(0,this.shake-dt*1.95);
   let acc=0;
-  if(keys.space){this.v=approach(this.v,0,dt*13.7);this.reverseHold=0}
+  // Progressive pedal travel. A tap trims speed, holding builds braking force.
+  this.brakePressure=approach(this.brakePressure,keys.down?1:0,dt*(keys.down?2.8:5));
+  if(keys.space){this.v=approach(this.v,0,dt*16.3);this.reverseHold=0}
   else if(keys.down){
-   if(this.v>.06){this.v=approach(this.v,0,dt*8.5);this.reverseHold=0}
-   else if((this.reverseHold+=dt)>.46)this.v=approach(this.v,-5.4,dt*2.85)
+   if(this.v>0){this.v=approach(this.v,0,dt*(5.1+6.65*this.brakePressure+9.81*road.grade));this.reverseHold=0}
+   else if((this.reverseHold+=dt)>.82)this.v=approach(this.v,-5.4,dt*2.85)
   }else{
    this.reverseHold=0;
    if(keys.up)acc=this.v<0?8.8:4.8-.0025*speed*speed-.064*speed-9.81*road.grade;
@@ -213,7 +223,7 @@ class Drive {
    }
   }else if(this.d<edge||this.d>3.98){
    if(!this.onRail&&speed>10&&Math.abs(this.vx)>2.6&&this.recover<=0){
-    this.damage(10);if(this.done)return;
+    this.damage(5);if(this.done)return;
     this.wallTime=this.elapsed;this.v*=.8;
    }
    this.onRail=true;
@@ -223,7 +233,7 @@ class Drive {
   }
   this.yaw=lerp(this.yaw,clamp(Math.atan2(this.vx*direction,Math.max(13,speed)),-.23,.23),1-Math.exp(-dt*8));
   this.roll=lerp(this.roll,clamp((slip+this.vx*1.1)*.0063,-.075,.075),1-Math.exp(-dt*4));
-  this.pitch=lerp(this.pitch,brake&&speed>1?-.036:acc*.003,1-Math.exp(-dt*5));
+  this.pitch=lerp(this.pitch,brake&&speed>1?-(keys.space?.036:.015+.015*this.brakePressure):acc*.0023,1-Math.exp(-dt*5));
   let prev=this.s;
   this.s=clamp(this.s+this.v*dt/(1-road.cur*this.d),this.origin*LEG-8,END);
   if(this.s<=this.origin*LEG-8)this.v=Math.max(0,this.v);

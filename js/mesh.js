@@ -1,4 +1,4 @@
-// GHAT III • mesh
+// Himalayan Roadways IV • mesh
 window.GHAT.mesh = (()=>{
 "use strict";
 const T=GHAT.THREE;
@@ -30,6 +30,7 @@ class Batch{
  cylinder(...args){this.shape(wheel,...args)}
  beam(a,b,w,h,c){
   let [x,y,z]=a,dx=b[0]-x,dy=b[1]-y,dz=b[2]-z,len=Math.hypot(dx,dy,dz);
+  if(len<1e-6)return;
   this.box(x+dx*.5,y+dy*.5,z+dz*.5,w,h,len+.022,c,Math.atan2(dx,dz),-Math.asin(dy/len))
  }
  quad(a,b,c,d,col=0xffffff,u=0,v=0,m=1,n=1){
