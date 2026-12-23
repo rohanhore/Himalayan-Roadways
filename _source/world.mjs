@@ -152,7 +152,7 @@ export async function world(scene,small,renderer){
  function attach(o){o.traverse(bind);scene.add(o);return o}
  function drop(o){scene.remove(o);o.traverse(x=>x.geometry?.dispose())}
  const road=roadside(scene,rock,clock,coach,attach,drop,small,apple)
- const drift=petals(scene,small),slide=rockfall(scene,rock)
+ const drift=petals(scene,small,road.flowering),slide=rockfall(scene,rock)
  const birds=[]
  for(let i=0;i<7;i++){
   const geo=new T.BufferGeometry();

@@ -1,3 +1,5 @@
+import {Resolution} from './adaptive.mjs'
+import {tripLog} from './log.mjs'
 import {setForest,showForest} from './forest.mjs'
 import {gaps,frail,inns,meals} from './road.mjs'
 import {stereo} from './stereo.mjs'
@@ -9,9 +11,11 @@ import {Run,clamp,lerp,route,at,curvature,ease} from './drive.mjs'
 import {vehicle} from './vehicle.mjs'
 import {cockpit} from './cabin.mjs'
 const $=id=>document.getElementById(id),{sin,cos,atan2,abs,PI}=Math
+const log=tripLog($)
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(52,1,.13,4300);
-let renderer,hero,other,animate,run=new Run(),cam=0,mode='menu',keys={},time=0,stamp=0,raf=0,muted=false,setting=0,budget=1;
-let radio,hornClip,engine,acc=0,showTill=0,loadOk=false,lag=0,reverse=0,offset=0,follow=0;
+let renderer,hero,other,animate,run=new Run(),cam=0,mode='menu',keys={},time=0,stamp=0,raf=0,muted=false,setting=0;
+const quality=new Resolution()
+let radio,hornClip,engine,acc=0,showTill=0,loadOk=false,reverse=0,offset=0,follow=0;
 const labels=['Scenic chase','Driver’s seat','Valley view','Road view'];
 const cab=$('cab'),view=$('view');
 const pos=new T.Vector3(),target=new T.Vector3(),up=new T.Vector3(0,1,0);
@@ -108,7 +112,7 @@ function arrange(dt){
 }
 function resize(){
  const w=innerWidth,h=innerHeight;
- const ratio=setting===1?.69:setting===2?Math.min(devicePixelRatio,1.75):Math.min(1.35,devicePixelRatio)*budget;
+ const ratio=setting===1?.69:setting===2?Math.min(devicePixelRatio,1.75):Math.min(1.35,devicePixelRatio)*quality.value;
  const cap=setting===2?3100000:1950000;
  renderer.setPixelRatio(Math.min(ratio,Math.sqrt(cap/w/h)));renderer.setSize(w,h,false);
  cab.width=w;cab.height=h;camera.aspect=w/h;
@@ -263,11 +267,12 @@ function hud(){
  engine.playbackRate=clamp(.78+Math.abs(v)*.022+.21*Number(!!keys.up||auto)+.14*(Math.abs(v)%4.7)/4.7,.52,1.65)
 }
 function page(next){
- keys={};mode=next;document.body.dataset.page=next;showTill=0
+ quality.reset();keys={};mode=next;document.body.dataset.page=next;showTill=0
  const r=run,done=next==='done',check=next==='checkpoint',pause=next==='pause'
  $('overlay').hidden=!['done','pause','checkpoint'].includes(mode)
  if(!$('overlay').hidden){
   const where=towns[r.stage],won=r.result==='arrived'
+  log.update(r)
   $('settings').hidden=!pause
   $('scenes').hidden=r.timed
   $('stats').hidden=pause||check
@@ -284,11 +289,13 @@ function page(next){
   let action='Resume'
   if(pause&&r.timed)desc=towns[r.stage+1]+' in '+((r.next-r.s)/1000).toFixed(2)+' km · '+clock(r.clock)+' left · '+r.hp+' HP'
   if(check){
+   const split=r.splits.at(-1)
    const [_,name,dish]=inns[r.stage]
    $('chapter').textContent=where+'  /  '+stampAt(r.s)
    title=name
    desc='Next stop · '+towns[r.stage+1]+(r.timed?'  ·  '+clock(r.clock)+' left':'')
    $('serveInfo').textContent=r.timed?'New leg '+clock(r.lastGrant)+'  +  '+clock(r.lastCarry)+' carried over':'Clock off  ·  Stop times count towards the journey'
+   if(split)$('serveInfo').textContent+=' · Last leg '+clock(split.seconds)+' · '+split.impacts+' impacts'
    $('order').textContent=dish
    $('driver').textContent='Energy  '+Math.ceil(r.energy)+'%'
    $('busHp').textContent='Bus  '+r.hp+' HP'
@@ -367,22 +374,20 @@ function step(dt){
    }
    if(e.kind==='debris')status('Rock impact  ·  −10 HP'+(run.timed?'  ·  −3 s':''),1.4,true)
    if(e.kind==='pass')status('Clean pass'+(run.timed?'  ·  +2 s':''),1.7)
+   if(e.kind==='checkpoint')log.record(run)
    if(e.kind==='checkpoint'&&run.auto)status(towns[run.stage]+'  ·  Checkpoint',2.8)
   }
   run.events.length=0
-  if(run.result){page('done');return true}
+  if(run.result){if(run.result==='arrived')log.record(run);page('done');return true}
   if(run.pending){page('checkpoint');return true}
  }
  return false
 }
 function frame(now){
  raf=0;if(mode!=='play')return
+ log.sample(now,showForest(),run.s)
  const dt=clamp((now-stamp)*.001,0,.12);stamp=Math.max(stamp,now);
- if(!setting){
-  if(dt>.045)lag++;else lag=Math.max(-80,lag-1)
-  if(lag>8&&budget>.59){budget=Math.max(.59,budget*.83);lag=0;resize()}
-  if(lag<-75&&budget<1&&dt<.021){budget=Math.min(1,budget+.045);lag=0;resize()}
- }
+ if(!setting&&quality.tick(dt))resize()
  if(step(dt))return;
  hud();arrange(dt);raf=requestAnimationFrame(frame)
 }
@@ -399,7 +404,11 @@ function input(k){
  keys[k]=true
 }
 function wire(){
- radio=stereo($,()=>mode==='play'&&!muted)
+ radio=stereo($,()=>({
+  muted,paused:mode==='pause',
+  pauseIfDriving(){if(mode==='play')page('pause')},
+  listen(){muted=false;if(mode==='pause')page('play');else sound()}
+ }))
  for(let [dist,label] of stops){
   for(let el of ['start','stage']){
    let opt=new Option(label+'  ·  '+stampAt(dist),dist)
@@ -421,11 +430,11 @@ function wire(){
  $('drive').onclick=()=>begin();$('ride').onclick=()=>begin(true)
  $('take').onclick=()=>{take();$('take').blur()};$('menu').onclick=home;$('resume').onclick=$('pause').onclick=toggle;
  $('cam').onclick=()=>change(cam+1);$('camera').onchange=e=>change(e.target.selectedIndex)
- $('quality').onchange=e=>{setting=e.target.selectedIndex;budget=1;lag=0;resize()}
+ $('quality').onchange=e=>{setting=e.target.selectedIndex;quality.value=1;quality.reset();resize()}
  $('engineLevel').oninput=e=>engineGain=Number(e.target.value)/100
  $('hornLevel').oninput=e=>hornGain=Number(e.target.value)/100
  $('sound').onclick=()=>{muted=!muted;sound()}
- $('about').onclick=()=>$('info').showModal();$('close').onclick=()=>$('info').close()
+ $('about').onclick=()=>{$('info').showModal();radio.sync()};$('info').onclose=()=>radio.sync();$('close').onclick=()=>$('info').close()
  if(!document.fullscreenEnabled)$('full').hidden=true
  $('full').onclick=()=>{(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>{})}
  document.querySelectorAll('[data-pos]').forEach(b=>b.onclick=()=>begin(run.auto,Number(b.dataset.pos)))
@@ -436,11 +445,17 @@ function wire(){
  const map={KeyW:'up',KeyS:'down',KeyA:'left',KeyD:'right',ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',Space:'space',KeyB:'back',KeyH:'horn'}
  window.addEventListener('keydown',e=>{
   if(e.altKey||e.ctrlKey||e.metaKey||$('info').open||$('musicBox').open)return
-  const k=e.code;
-  if(['INPUT','SELECT'].includes(e.target.tagName)&&k!=='Escape')return;
+  const k=e.code
+  if(e.target===$('dial')&&k!=='Tab')$('dial').blur()
+  if(['INPUT','SELECT'].includes(e.target.tagName)&&e.target!==$('dial')&&k!=='Escape')return;
   if(e.target.tagName==='BUTTON'&&e.target.matches(':focus-visible')&&['Enter','Space'].includes(k)&&!(mode==='play'&&k==='Space'))return;
   if(map[k]||['Enter','Escape','KeyC','KeyR','KeyM','KeyP'].includes(k))e.preventDefault();
   if(e.repeat)return
+  if(k==='KeyJ'){radio.open();return}
+  if(['play','menu'].includes(mode)){
+   if(k==='KeyK'){radio.toggle();return}
+   if(k==='BracketRight'||k==='BracketLeft'){radio.advance(k==='BracketRight'?1:-1);return}
+  }
   if(k==='KeyM')$('sound').click()
   if(k==='KeyC'&&mode==='play')change(cam+1)
   if(k==='KeyR'&&['play','done','pause'].includes(mode)){retry();return}
@@ -455,7 +470,10 @@ function wire(){
   if(map[k])input(map[k])
  })
  window.addEventListener('keyup',e=>{release(map[e.code])})
- window.addEventListener('blur',()=>{keys={};if(mode==='play')page('pause')})
+ window.addEventListener('blur',()=>{
+  keys={}
+  setTimeout(()=>{if(mode==='play'&&!document.hasFocus()&&document.activeElement?.tagName!=='IFRAME')page('pause')},0)
+ })
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='play')page('pause')})
  window.addEventListener('resize',resize)
 }
@@ -465,7 +483,7 @@ async function init(){
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;
  const a=renderer.getContext(),dbg=a.getExtension('WEBGL_debug_renderer_info')
  const small=innerWidth<850||!!(dbg&&/swiftshader|llvmpipe/i.test(a.getParameter(dbg.UNMASKED_RENDERER_WEBGL)))
- if(small)budget=.84;
+ if(small)quality.value=.84;
  resize();
  hero=vehicle('bus',0,true);other=traffic(scene);
  scene.add(hero.group);animate=await world(scene,small,renderer);

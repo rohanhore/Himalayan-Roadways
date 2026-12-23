@@ -1,3 +1,4 @@
+import {split} from './log.mjs'
 import {END,bridge,roadKind,surfaceInfo,town,bends,tunnel} from './road.mjs'
 export const clamp=(a,l=0,h=1)=>Math.max(l,Math.min(h,a)),lerp=(a,b,t)=>a+(b-a)*t;
 export const rng=seed=>()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)
@@ -79,6 +80,7 @@ function patch(s){
 }
 export class Run{
  constructor(s=0,auto=false,timed=false,save=null,seed=(Math.random()*4294967296)>>>0){
+  this.splits=save?.splits?.slice()||[]
   this.origin=s;this.timed=timed;this.auto=auto&&!timed;this.direct=false
   this.stage=save?.stage??section(s);this.s=save?.s??s
   this.d=-2.03;this.v=this.auto?11:0;this.started=this.auto
@@ -158,7 +160,7 @@ export class Run{
  }
  savePoint(){
   const {s,stage,hp,hits,passes,clock,elapsed,energy,seed,railCount,pending,lastGrant,lastCarry}=this
-  this.save={s,stage,hp,hits,passes,clock,elapsed,energy,seed,railCount,pending,lastGrant,lastCarry}
+  this.save={splits:this.splits.slice(),s,stage,hp,hits,passes,clock,elapsed,energy,seed,railCount,pending,lastGrant,lastCarry}
  }
  retry(){
   const r=new Run(this.origin,this.auto,this.timed,this.save)
@@ -394,9 +396,10 @@ export class Run{
   const sway=type===5?.032*sin(.32*this.s)*travel:0
   this.roll=smooth(this.roll,clamp(drift*.005+this.steer*.016+sway,-.075,.075),4.8)
   this.pitch=smooth(this.pitch,clamp((this.v-old)/dt*.0029,-.032,.017)+(front-rear)*.021*travel,9)
-  if(this.s>END-.18){this.s=END;return this.end('arrived')}
+  if(this.s>END-.18){this.s=END;this.splits.push(split(this,true));return this.end('arrived')}
   if(this.stage<6&&this.s>=this.next){
    this.stage++
+   this.splits.push(split(this))
    const grant=legSeconds[this.stage]
    this.lastCarry=this.timed?min(carryMax,this.clock):0
    this.lastGrant=this.timed?grant:0

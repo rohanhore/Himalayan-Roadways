@@ -13,6 +13,8 @@ for(let n of ['sky','pine','rock','apple'])art[n]=b64(assets+n+'.webp')
 for(let n of ['land','tri','houses','edge','shade','trees','water','wet','bars'])art[n]=b64(n+'.gz');
 art.track=b64('track.bin');
 art.engine=b64(assets+'audio/effects/motor.mp3');art.horn=b64(assets+'audio/horns/short.mp3')
+art.kufri=b64(assets+'audio/music/Kufri-Swing.mp3')
+art.sutlej=b64(assets+'audio/music/Sutlej-Afterglow.mp3')
 let license=read(assets+'LICENSES.txt')+'\n\n'+read(assets+'Fraunces-OFL.txt')
 let code=(await build({entryPoints:['app.mjs'],bundle:true,format:'iife',minify:true,target:'es2020',write:false,define:{__TEST__:JSON.stringify(qa)}})).outputFiles[0].text
 let src=read('page.html.in').replace('/*STYLE*/',()=>css).replace('/*JS*/',()=>('const ASSETS='+JSON.stringify(art)+';\n'+code).replace(/<\/script/gi,'<\\/script'))

@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="UTF-8">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Shimla to Kalpa · Himalayan Roadways</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>/*STYLE*/</style></head>
@@ -11,7 +12,7 @@
 <header>
  <div class="brand"><svg viewBox="0 0 66 32"><path d="m1 27 15-17 6 6L35 2l11 12 5-4 14 17M13 27l14-16m-7 16L35 9l6 7 4-3M35 9l-2 9 8 1-1 3 10 5M13 27h17m25 0h8"/></svg>Himalayan Roadways</div>
  <div id="actions">
- <button id="openMusic" aria-label="Road music" title="Road music"><svg viewBox="0 0 24 24"><path d="M9 17V5l11-2v12M9 9l11-2"/><ellipse cx="6" cy="17.5" rx="3.1" ry="2.6"/><ellipse cx="17" cy="15.5" rx="3.1" ry="2.6"/></svg></button>
+ <button id="openMusic" aria-label="Pahadi FM" title="Pahadi FM (J)"><svg><use href="#radioIcon"/></svg><span>Pahadi FM</span></button>
  <button id="sound" aria-label="Turn sound off" title="Sound (M)"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="wave" d="M16 8q4 4 0 8m3-11q7 7 0 14"/><path class="off" d="m16 9 6 6m0-6-6 6"/></svg></button>
  <button id="cam" title="Change camera (C)" aria-label="Change camera"><svg viewBox="0 0 24 24"><path d="M2 6h5l2-3h6l2 3h5v14H2Z"/><circle cx="12" cy="13" r="4"/></svg></button>
  <button id="full" title="Fullscreen" aria-label="Toggle full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
@@ -54,10 +55,10 @@
  <div class="opt"><label for="forestSwitch">Forest mist &amp; light</label><input type="checkbox" id="forestSwitch" checked></div>
  <div class="opt"><label for="engineLevel">Engine</label><input id="engineLevel" type="range" min="0" max="100" value="24"></div>
  <div class="opt"><label for="hornLevel">Horn</label><input id="hornLevel" type="range" min="0" max="100" value="68"></div>
- <div class="opt"><span>Road music</span><button id="pauseMusic">Songs &amp; volume ↗</button></div>
+ <div class="opt"><span>Pahadi FM</span><button id="pauseMusic">Stations &amp; volume</button></div>
  <div id="scenes"><div class="opt"><label for="stage">Jump to</label><select id="stage"></select></div>
  <div id="jump"><button id="move">Drive from here</button><button id="watch">Watch from here</button></div></div>
- <p class="instructions">Arrows or WASD to drive. Hold ↓ to reverse. Space brakes hard. H asks traffic to move left. C changes view. Hold B to look back. R retries the leg. F toggles forest mist. Watch for rusty rails and falling rocks.</p>
+ <p class="instructions">Arrows or WASD to drive. Hold ↓ to reverse. Space brakes hard. H asks traffic to move left. C changes view. Hold B to look back. R retries the leg. F toggles forest mist. J opens Pahadi FM. K pauses music, [ and ] change songs. Watch for rusty rails and falling rocks.</p>
  </div>
  <div id="service" hidden>
   <div id="serveInfo"></div>
@@ -68,36 +69,106 @@
   <button id="both"><kbd>B</kbd><span>Meal &amp; repair</span><strong>18 s</strong></button>
   <p id="serviceHint"></p>
  </div>
+ <details id="journeyLog" hidden><summary>Trip log</summary><div id="splitTable"></div><div id="forestRate"></div><button id="clearRuns">Clear saved first arrivals</button></details>
  <button id="retry" hidden>Retry checkpoint</button>
  <div id="buttons"><button id="resume" class="primary">Resume</button><button id="menu">Title screen</button></div>
  </div>
 </section>
-<dialog id="musicBox" aria-labelledby="musicTitle">
- <div class="eyebrow"><i></i> Himalayan Roadways</div>
- <h2 id="musicTitle">Road music</h2>
- <div class="source">On this device</div>
- <p id="track" aria-live="polite"></p>
- <div id="playlist">
-  <input hidden id="localSongs" type="file" accept="audio/*" multiple>
-  <button id="addFiles">Choose songs</button>
-  <button id="musicToggle" hidden></button>
-  <button id="musicNext" hidden>Next</button>
+<svg id="fmSymbols" aria-hidden="true" width="0" height="0" xmlns="http://www.w3.org/2000/svg">
+ <defs>
+ <symbol id="radioIcon" viewBox="0 0 24 24"><path d="m3 8 16-6"/><rect x="2" y="8" width="20" height="13" rx="2.5"/><circle cx="8.5" cy="14.5" r="3.3"/><path d="M15 13h4m-4 3h4"/></symbol>
+ <symbol id="nowPlay" viewBox="0 0 24 24"><path d="m6.5 4 13 8-13 8Z" fill="currentColor"/></symbol>
+ <symbol id="nowPause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4"/></symbol>
+ <symbol id="nextSong" viewBox="0 0 24 24"><path d="m5 5 11 7-11 7Z" fill="currentColor"/><path d="M19 5v14" stroke-width="2.3"/></symbol>
+ <symbol id="fmArt" viewBox="0 0 120 120">
+  <rect width="120" height="120" fill="currentColor"/><circle cx="76" cy="36" r="20" fill="#ffe9ae"/>
+  <path d="M0 54 21 37 38 55 50 43 67 60 81 49 92 56 120 34V120H0" fill="#814c43" opacity=".45"/>
+  <path d="m0 70 34-15 25 9 7 7 40-22 14 9v62H0" fill="#355d5b"/>
+  <path d="M0 73 16 66 43 78 60 84 90 70 120 67V120H0" fill="#17383c"/>
+  <path d="M72 78Q18 86 58 95T33 120H73Q105 104 67 95T72 78" fill="#ffdf9a"/>
+  <path d="M8 91 14 72 10 74 18 55 15 56 22 36 29 56 26 55 34 74 30 72 36 91ZM88 90 96 69 92 70 101 47 110 70 106 69 115 90Z" fill="#10272b"/>
+  <path d="M21 23q7-1 10 4 2-6 10-7M39 14q4 0 6 3 3-4 7-4" stroke="#614639" stroke-width="1.6" fill="none"/>
+ </symbol>
+ <symbol id="fmPeaks" viewBox="0 0 120 120">
+  <rect width="120" height="120" fill="currentColor"/><circle cx="31" cy="27" r="13" fill="#ffe5ab"/>
+  <path d="M0 74 18 51 40 70 76 21 120 70V120H0" fill="#7b4d53"/>
+  <path d="M48 59 76 21 107 55 86 42 80 50 74 39 62 54 60 50Z" fill="#fff1da"/>
+  <path d="M0 68 31 83 78 66 120 76V120H0" fill="#214846"/>
+  <path d="M8 112 16 89 12 91 22 69 31 91 28 89 36 112ZM70 120 82 93 77 94 92 58 106 94 101 93 115 120Z" fill="#132f30"/>
+ </symbol>
+ <symbol id="fmTape" viewBox="0 0 120 120">
+  <rect width="120" height="120" fill="currentColor"/><rect x="10" y="27" width="100" height="67" rx="7" fill="#57332a"/>
+  <rect x="17" y="35" width="86" height="41" rx="3" fill="#ffebae"/><path fill="#dc613d" d="M17 47h86v13H17z"/>
+  <rect x="24" y="48" width="72" height="22" rx="11" fill="#172d2d"/><path d="M32 94 39 82H81L88 94" fill="#ae7657"/>
+  <g fill="#ffda96"><circle cx="37" cy="59" r="7"/><circle cx="83" cy="59" r="7"/></g>
+ </symbol>
+ <symbol id="fmField" viewBox="0 0 120 120">
+  <rect width="120" height="120" fill="currentColor"/><circle cx="38" cy="43" r="25" fill="#ffe3a0"/>
+  <path d="M0 72 120 51V120H0Z" fill="#d3b348"/><path d="M0 74 120 96V120H0Z" fill="#608858"/>
+  <path d="M0 96 120 71V120H0Z" fill="#274c3c"/><path d="M85 88V16M70 28H100M72 38H98M59 95V55M48 62H70M21 102 115 79" stroke="#142e32" stroke-width="4"/>
+ </symbol>
+ <symbol id="fmStars" viewBox="0 0 120 120">
+  <rect width="120" height="120" fill="#373452"/><path d="M76 15A24 24 0 1 0 103 43A24 24 0 0 1 76 15" fill="#ffe6b4"/>
+  <path d="M0 77 33 36 69 75 88 57 120 85V120H0" fill="currentColor"/>
+  <path d="M0 95 37 68 57 88 102 67 120 78V120H0" fill="#4b5075"/>
+  <path d="M0 92 33 104 99 88 120 95V120H0Z" fill="#131d31"/>
+  <g fill="#fff1c4"><circle cx="22" cy="26" r="3"/><circle cx="49" cy="16" r="2"/><circle cx="53" cy="40" r="2"/></g>
+ </symbol>
+ </defs>
+</svg>
+<aside id="radio" aria-label="Bus stereo" hidden>
+ <div id="tube" hidden></div>
+ <div class="face">
+  <button id="tune" title="Choose station (J)" aria-label="Choose station"><svg class="album"><use href="#fmArt"/></svg>
+   <span><small id="bandName"></small><strong id="track" aria-live="polite"></strong><span id="singer"></span></span>
+  </button>
+  <button id="packRadio" aria-label="Collapse radio" title="Collapse radio"><svg><path d="M6 12h12"/></svg></button>
+  <div id="transport">
+   <button id="musicPrev" title="Previous track ([)" aria-label="Previous track"><svg style="transform:rotate(180deg)"><use href="#nextSong"/></svg></button>
+   <button id="musicToggle"><svg><use id="playIcon" href="#nowPlay"/></svg></button>
+   <button id="musicNext" title="Next track (])" aria-label="Next track"><svg><use href="#nextSong"/></svg></button>
+   <span id="radioTime"></span>
+   <input id="dial" aria-label="Stereo volume" type="range" min="0" max="100" value="24">
+  </div>
+  <button id="fallback" hidden>Play offline music</button>
+  <div id="elapsedTrack"><i></i></div>
  </div>
- <div class="opt"><label for="musicLevel">Music volume</label><input type="range" min="0" max="100" value="22" id="musicLevel"></div>
- <hr>
- <label class="source" for="ytList">YouTube Music</label>
- <p>Open a playlist in a new tab. Start playback and set the volume there, then return to the drive.</p>
- <input type="url" id="ytList" placeholder="Paste a playlist link (optional)" autocomplete="off" spellcheck="false">
- <p id="linkError" hidden>Paste a YouTube or YouTube Music playlist link with a list ID.</p>
- <a id="ytOpen" target="_blank" rel="noopener noreferrer"></a>
- <button class="primary" id="musicBack">Back</button>
+</aside>
+<dialog id="musicBox" aria-labelledby="musicTitle">
+ <div class="fmHead"><div><div class="eyebrow"><i></i> Himalayan Roadways</div>
+  <h2 id="musicTitle">Pahadi FM</h2></div>
+  <button id="musicBack" aria-label="Close radio settings" title="Close (Esc)"><svg><path d="m6 6 12 12m0-12-12 12"/></svg></button>
+ </div>
+ <div class="freq"><i></i></div>
+ <div class="fmBody">
+  <nav id="stations" aria-label="Choose a music source"></nav>
+  <div class="program">
+   <div class="programLabel"><svg><use href="#radioIcon"/></svg> <span id="medium"></span></div>
+   <h3 id="stationName"></h3>
+   <div id="songs" aria-label="Select starting track"></div>
+   <div id="personal" hidden><label for="ytList">Public or unlisted playlist</label>
+    <input aria-describedby="linkError" type="url" id="ytList" placeholder="Paste a playlist link" autocomplete="off" spellcheck="false">
+    <p id="linkError" hidden>Use a YouTube playlist link containing a list ID.</p>
+   </div>
+   <div id="playlist" hidden>
+    <input hidden id="localSongs" type="file" accept="audio/*" multiple>
+    <button id="addFiles">Choose audio files</button>
+   </div>
+   <p id="fmHelp"></p>
+   <a id="ytOpen" target="_blank" rel="noopener noreferrer" hidden>Open in YouTube Music</a>
+  </div>
+ </div>
+ <div class="fmBottom">
+  <div class="volBox"><label for="musicLevel">Music <output id="levelValue"></output></label><input type="range" min="0" max="100" value="24" id="musicLevel"></div>
+  <button id="fmOff" hidden>Radio off</button><button class="primary" id="tunePlay">Tune in</button>
+ </div>
 </dialog>
-<dialog id="info"><h2>About this drive</h2><p>Himalayan Roadways · V6.1. Drive a 21 km interpretation of the Shimla–Kalpa road. The daylight changes with distance. Keep left and steer into the bends. Rusty barriers can break in a hard impact. Watch for rockfalls and missing barriers.</p>
+<dialog id="info"><h2>About this drive</h2><p>Himalayan Roadways · V6.2. Drive a 21 km interpretation of the Shimla–Kalpa road. The daylight changes with distance. Keep left and steer into the bends. Rusty barriers can break in a hard impact. Watch for rockfalls and missing barriers.</p>
 <p><b>Beat the Clock</b> starts with your first pedal input. Beat the deadline for the next checkpoint. Carry up to 12 seconds forward. Pass on the right for 2 extra seconds. A crash costs 3 seconds and 10 HP, or 5 HP at the roadside. At each dhaba, repair for 10 seconds or eat and repair for 18 seconds. Below 25% driver energy, steering gets slightly slower. At zero health, the bus breaks down.</p>
 <p><b>Scenic drive</b> keeps traffic and damage with no deadline. <b>Watch the drive</b> handles the road for you. Press Enter to take over.</p>
-<p>Drive with the arrows or WASD. Tap to steer, hold ↓ to reverse and press Space for the handbrake. H asks a driver ahead to make room. C changes camera. Esc pauses. R retries the leg. M toggles sound.</p>
+<p>Drive with the arrows or WASD. Tap to steer, hold ↓ to reverse and press Space for the handbrake. H asks a driver ahead to make room. C changes camera. Esc pauses. R retries the leg. M toggles sound. J opens Pahadi FM. K plays or pauses, [ and ] change the track.</p>
 <p>Keyboard assist helps the bus settle after a turn. Select Direct in the pause menu to hold your heading when you release the keys.</p>
-<p>Engine and short horn edited from India Bus Ride by Alcappuccino on Freesound (CC0). Built with Three.js. Typefaces include Fraunces, Eczar, Barlow Condensed and DM Sans.</p><button class="primary" id="close">Back</button></dialog>
+<p>Kufri Swing and Sutlej Afterglow are original AI-generated instrumentals. Engine and short horn edited from India Bus Ride by Alcappuccino on Freesound (CC0). Built with Three.js. Typefaces include Fraunces, Eczar, Barlow Condensed and DM Sans.</p><button class="primary" id="close">Back</button></dialog>
 </main>
 <div id="loader"><strong>Himalayan Roadways</strong><span id="loadStatus">Preparing the road to Kalpa…</span></div>
 <!--CREDITS-->

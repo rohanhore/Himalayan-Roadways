@@ -76,8 +76,6 @@ export const inns=[
  [15940,'Sangam Dhaba','Siddu','संगम ढाबा',0x753423,'#88351b'],
  [18930,'Kinnaur Kitchen','Thukpa','किन्नौर रसोई',0x194739,'#13514e']
 ]
-export const blossoms=[[527,670],[1119,1219],[1552,1654],[2645,2720],[3142,3234],[4112,4190],[4780,4840],[5475,5632]]
-export const bloomAt=s=>blossoms.findIndex(([a,b])=>s>=a&&s<b)
 export const frail=[966,1749,2805,4164,5598,6297,7380,8715,9576,11097,12129,13227,14154,15021,16911,17985,19296,20403].map(a=>[a,a+36,openSide(a)])
 export const weakAt=s=>frail.find(([a,b])=>s>=a&&s<b)
 export const meals={skip:0,chai:5,meal:12,repair:10,both:18}

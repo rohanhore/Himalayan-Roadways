@@ -1,6 +1,24 @@
-# Himalayan Roadways V6.1
+# Himalayan Roadways V6.2
 
-Drive from Shimla to Kalpa on a 21 km interpretation of the mountain road. The journey has seven legs, from afternoon through night. Open `index.html` in a desktop browser with WebGL 2. The game runs locally with the scenery, engine and horn embedded.
+Drive from Shimla to Kalpa on a 21 km interpretation of the mountain road. The journey has seven legs, from afternoon through night. Open `index.html` in a desktop browser with WebGL 2. The game runs locally with the scenery, engine, horn and two instrumental tracks embedded. Streaming is optional.
+
+## First drive with Pahadi FM
+
+Pick **Blossom road** in the departure menu. Press **J**, choose **Roadways Originals** and click **Tune in**. Choose **Watch the drive**, then press **C** to move into the cabin. The same player moves between the dashboard and the lower right of the screen. Keyboard shortcuts work when the game has focus. Click the scenery after using controls inside a YouTube video.
+
+- **Kufri Swing** and **Sutlej Afterglow** play offline. **My files** plays audio selected from your computer. Press the small minus on the local radio to collapse it.
+- **Pahadi FM**, **Highway Classics**, **Punjab Express** and **Night Drive** offer 23 YouTube Art Tracks in total. Select a station, then a starting track. **Truck Wala Music** opens the highway playlist in the player.
+- **My playlist** accepts a public or unlisted YouTube or YouTube Music playlist URL with a list ID. The game remembers the selected playlist ID and music level in this browser. Clear the playlist field to forget the link.
+- Playback uses the visible YouTube player. Videos, branding, controls and ads can appear. Starting a stream loads YouTube services. Embedding can depend on the song, region, browser and network. If playback is blocked, press **K** or play in the YouTube frame. If unavailable, use **Play offline music**, switch stations or use the separate YouTube Music link. An external tab has its own playback and volume controls.
+- The YouTube panel needs a desktop window of at least 820 × 540 CSS pixels, internet and an HTTP or HTTPS page. The offline radio works when opening the file directly. To test streaming before pushing, extract the ZIP and run the following in Terminal from the extracted folder with Python 3 installed.
+
+```sh
+python3 _source/preview.py
+```
+
+The helper opens the game in your browser, serves only the game page on this computer, and stops with Control+C. No build, domain or API key is needed. GitHub Pages also supplies the required web address.
+
+The short horn briefly lowers the in-game music. The music pauses at stops, on the pause screen and when the tab is hidden. Use **J** to change stations, view the track list, turn the radio off or adjust volume. Tuning in from the paused game resumes driving and enables sound.
 
 ## Choose a drive
 
@@ -47,9 +65,18 @@ R retries the leg from the previous checkpoint with the same rockfall plan. It r
 | Esc / P | Pause and adjust settings |
 | F | Toggle mist and sunlight effects in the forest |
 | M | Toggle sound |
+| J | Open Pahadi FM |
+| K | Play or pause the current song |
+| [ / ] | Previous or next song |
 | R | Retry the current leg |
 
-Keyboard assist helps the wheel settle after turns. Choose **Direct** under **Esc → Steering** to hold your heading when you let go. The existing music controls still accept local files or open a playlist in a separate tab.
+Keyboard assist helps the wheel settle after turns. Choose **Direct** under **Esc → Steering** to hold your heading when you let go.
+
+## Trip log
+
+Expand **Trip log** on pause, at the dhaba or at the finish after a checkpoint. Leg times include service at the preceding dhaba. The log lists impacts, clean passes and the steering setting at arrival. A retry restores the last checkpoint. When you race from Shimla, this browser keeps the first arrival at each stop across attempts. **Clear saved first arrivals** resets those entries. There is no upload of driving data.
+
+To compare rendering speed, choose **Mist on the ridge** and drive for several seconds, press **F** and drive a little longer. Pause and check the two frame rates in **Trip log**. Forest readings last for this page session, and the graphics mode and camera affect the results. Automatic graphics lowers rendering resolution during sustained slowdowns and restores it when performance recovers. Select High detail for a fixed high resolution.
 
 ## Beat the Clock schedule
 

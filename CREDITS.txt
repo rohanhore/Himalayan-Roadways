@@ -1,4 +1,4 @@
-Himalayan Roadways V6.1
+Himalayan Roadways V6.2
 India Bus Ride by Alcappuccino (CC0)
 https://freesound.org/people/Alcappuccino/sounds/263623/
 https://creativecommons.org/publicdomain/zero/1.0/
@@ -7,3 +7,8 @@ Short honk isolated and levelled. Engine loop crossfaded to remove the repeating
 Rendering uses Three.js.
 Typefaces include Barlow Condensed, DM Sans, Eczar and Fraunces.
 The landscape, route distances and roadside landmarks are artistic interpretations.
+
+Kufri Swing and Sutlej Afterglow are original AI-generated instrumental tracks for this game, levelled and faded for playback. The source folder includes the two final MP3s.
+The station presets reference music through the official YouTube IFrame Player. Recordings and artwork remain with their respective owners. Artist and track credits appear in the tuner and in _source/stations.mjs.
+Truck Wala Music playlist courtesy of the public playlist at https://www.truckdrivermusic.in/
+https://music.youtube.com/playlist?list=PLgObA3pAqvOh87Z03QG8Z4xE-uqlAWSBy

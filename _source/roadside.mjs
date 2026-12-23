@@ -1,7 +1,7 @@
-import {flowerMaterial,floweringTree,apples,pickFruit} from './season.mjs'
+import {planBlossoms,flowerMaterial,floweringTree,apples,pickFruit} from './season.mjs'
 import {tunnels} from './tunnels.mjs'
 import {streamMaterial,cascade} from './cascade.mjs'
-import {town,roadKind,bends,bridge,tunnel,openSide,brokenRail,gaps,weakAt,bloomAt} from './road.mjs'
+import {town,roadKind,bends,bridge,tunnel,openSide,brokenRail,gaps,weakAt} from './road.mjs'
 import {places} from './places.mjs'
 import * as T from 'three'
 import {Batch,surface,decal,solid} from './mesh.mjs'
@@ -145,6 +145,7 @@ export function roadside(scene,rock,clock,coach,attach,drop,small,apple){
  transformed.y+=(1.-uv.y)*.063*sin(uTime*4.+position.x*1.2);`)}
 
  const images=new Map(),edge=data('edge'),byTile=new Map(),cache=new Map()
+ const orchard=planBlossoms(edge,data('trees'))
  const L=108
  for(let j=0;j<edge.length;j+=5){
   let k=Math.floor(edge[j+3]/L)
@@ -249,18 +250,11 @@ export function roadside(scene,rock,clock,coach,attach,drop,small,apple){
   }
  }
  grit.add(root,dust).receiveShadow=true
- const grove=new Set(),fruit=new Batch(),bloom=new Batch(),flowers=new Set(),crop=new Batch()
+ const grove=new Set(),fruit=new Batch(),bloom=new Batch(),crop=new Batch()
  for(let i of byTile.get(k)||[]){
   const [x,y,z,s,d]=edge.subarray(i,i+5);
   if(tunnel(s)||bridge(s)||abs(d)<4.79)continue
-  const kind=bloomAt(s)
-  if(kind>=0&&abs(d)>5.52&&abs(d)<7.8&&!town(s)){
-   const index=Math.floor(s/8.3)*2+(d>0?1:0)
-   if(!flowers.has(index)){
-    flowers.add(index)
-    if(index%6!==2)floweringTree(blocks,bloom,x,y,z,s,kind)
-   }
-  }
+  if(orchard.trees.has(i))floweringTree(blocks,bloom,x,y,z,orchard.trees.get(i))
   if(((s>6190&&s<6460)||(s>6585&&s<6820)||(s>7750&&s<7930))&&d>5.97&&d<12.1){
    const cell=(s/4.9|0)*2+(d>8.9?1:0)
    if(!grove.has(cell)){
@@ -302,6 +296,7 @@ export function roadside(scene,rock,clock,coach,attach,drop,small,apple){
  return attach(root)
  }
  return {
+  flowering:orchard.list,
   load(s,body){
    const show=[]
    for(let i=0;i<centers.length;i++){

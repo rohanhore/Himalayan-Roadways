@@ -1,4 +1,4 @@
-# Himalayan Roadways V6.1 source
+# Himalayan Roadways V6.2 source
 
 The playable game is in the repository root. Edit the files in this directory to change the game.
 
@@ -12,14 +12,16 @@ npm run build
 npm test
 ```
 
-The first command downloads the build dependencies. The build writes `../index.html`. This file contains all scripts, fonts, scenery and recordings. Open it locally in a recent browser with WebGL 2 and gzip decompression support. No deployment is needed.
+The first command downloads the build dependencies. The build writes `../index.html`. This file contains all scripts, fonts, scenery and recordings. Open it locally in a recent browser with WebGL 2 and gzip decompression support. The optional YouTube player needs a web origin. Run `python3 preview.py` here to test the release via localhost.
 
 ## Edit the drive
 
 - `page.html.in`, `style.css` and `app.mjs` contain the menus, input, cameras, sound and jump points.
 - `road.mjs` and `drive.mjs` contain the route clock, checkpoints, bidirectional traffic simulation, collisions, steering and automatic speed profile.
 - `vehicle.mjs`, `traffic.mjs` and `cabin.mjs` define the vehicles, oncoming traffic, dashboard and tyre contact.
-- `stereo.mjs` manages local music and opens a YouTube Music link in a separate tab. Local tracks are selected by the player and are never uploaded.
+- `stereo.mjs` manages Pahadi FM. Edit the station names, track IDs and credits in `stations.mjs`. Local files are never uploaded. The only built-in recordings are the two instrumentals and bus effects. YouTube loads only after a song or playlist is chosen for streaming. Separate links can also open YouTube Music.
+- `log.mjs` builds per-leg summaries and the in-browser first arrival record. `adaptive.mjs` adjusts automatic resolution.
+- `test-stereo.mjs` tests local playback and YouTube events with simulated media players. `test-hills.mjs` checks tree placement, checkpoint timing, steering and resolution controls. Live playback and GPU testing remain separate checks.
 - `tunnels.mjs` builds the curved tunnel lining, the exterior rock cut and the open gallery. `season.mjs` draws blossoms, moving petals and orchard fruit.
 - `slides.mjs` renders rocks, dust and the road crew. The event plan and impact rules live in `drive.mjs`. The optional fifth argument to the Run constructor fixes a seed for tests.
 - `cascade.mjs` builds the waterfall, spray and wet ledges.
