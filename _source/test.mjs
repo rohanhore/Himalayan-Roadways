@@ -54,7 +54,7 @@ const close=(x,y)=>assert(Math.abs(x-y)<1e-5,x+' vs '+y)
  const manual=new Run(3200);manual.v=14;manual.started=true
  const a0=route(manual.s).a
  runSteps(manual,{},35)
- close(route(manual.s).a+manual.heading,a0)
+ close(manual.heading,-.82*(route(manual.s).a-a0))
 }
 for(const s of [190,3550,10493,14700,15450,20200]){
  let b=new Run(s);b.fleet=[];b.d=0
@@ -205,7 +205,7 @@ const test=(auto,timed,topSpeed=25,expected='arrived')=>{
    let target=bypass?15:dist<27&&dist>0&&!passing?Math.min(speed,lead.v+(dist-18)*.56):speed
    if((r.hazard?.kind==="gravel"||r.hazard?.kind==="block")&&r.hazard.s-r.s<56&&r.hazard.s-r.s> -7)target=Math.min(target,10.8)
    const yaw=clamp((lane-r.d)/Math.max(7,r.v*.53),-.15,.15)
-   const desiredSteer=(yaw-r.heading)*7.5+curvature(r.s+.14*r.v)*r.v
+   const desiredSteer=(yaw-r.heading)*7.5+.82*curvature(r.s+.14*r.v)*r.v
    input={left:desiredSteer<-.07,right:desiredSteer>.07,up:r.v<target+.18,down:r.v>target+1.1}
   }
   r.tick(input,1/90)

@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {surface, Batch} from './mesh.mjs'
 import {rng,at,route,clamp,ease} from './drive.mjs'
-import {town,weakAt} from './road.mjs'
+import {town,weakAt,tunnel,bridge,brokenRail} from './road.mjs'
 const {PI,sin,cos,abs}=Math
 // Small sprays of petals and leaves. Several crossed sprays form a bough.
 export function flowerMaterial(clock){
@@ -39,13 +39,23 @@ export function planBlossoms(edge,pines){
   [2681,1,2,7.4],[3171,1,5,8.5],[3217,-1,2,6.2],[4138,1,3,8.3],
   [4809,-1,3,6.6],[5502,1,4,9.2],[5581,-1,3,6.7],[5614,1,3,8.7]
  ]
+ // Replace a few roadside saplings in each region, with varied gaps.
+ const sketch=rng(86543)
+ for(let u=5850;u<20900;u+=185+sketch()*234){
+  for(const side of [sketch()<.6?1:-1,0]){
+   if(!side&&sketch()>.35)continue
+   const s=Math.floor(u+(side?0:55+sketch()*31))
+   if(!tunnel(s,65)&&!bridge(s,45)&&!town(s))
+    pockets.push([s,side||-pockets.at(-1)[1],3+Math.floor(sketch()*4),6.6+sketch()*3])
+  }
+ }
  const rnd=rng(4925),palette=[0xfff5ee,0xf1bec0,0xffe4db,0xef999b,0xffefd0,0xfad4d6,0xffeddf,0xf1b8ae]
  const list=[],trees=new Map(),near=[]
- for(let j=0;j<pines.length;j+=4)if(pines[j+2]>-5800)near.push(j)
+ for(let j=0;j<pines.length;j+=4)near.push(j)
  const byPocket=pockets.map(()=>[])
  for(let i=0;i<edge.length;i+=5){
   const s=edge[i+3],d=edge[i+4]
-  if((d<0&&abs(s-557)<10)||s>5640||abs(d)<5.94||abs(d)>11.7||town(s)||weakAt(s))continue
+  if((d<0&&abs(s-557)<10)||bridge(s,15)||tunnel(s,12)||brokenRail(s)||abs(d)<5.94||abs(d)>11.7||town(s)||weakAt(s))continue
   const h=edge[i+1]-route(s).h
   if(h< -2.5||h>4.8)continue
   for(let k=0;k<pockets.length;k++){

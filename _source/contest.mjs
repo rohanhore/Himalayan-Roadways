@@ -1,6 +1,6 @@
-// One run consists of independent dispatches. Both buses meet at the next
+// One run consists of timed dispatches. Both buses board at the next
 // stand before the following departure. Tickets and condition carry forward.
-import {km,roadKind,tunnel,bridge,town,clamp} from './road.mjs'
+import {km,roadKind,tunnel,bridge,town,clamp,brokenRail,weakAt} from './road.mjs'
 import {curvature,size,rng} from './drive.mjs'
 export const bay=42, boardingSpeed=12/3.6
 export const queues=[0,15,13,21,11,17,19,17]
@@ -13,14 +13,26 @@ export const fare=100,partCost=20,visitFee=300,preference=1.5
 export const damage=hp=>Math.max(0,100-hp)*partCost
 export const quote=hp=>hp<100?visitFee+damage(hp):0
 export const cash=n=>(n<0?'−':'')+'₹'+Math.abs(n).toLocaleString('en-IN')
+export const opening=2000,extraFare=150,perRider=5
 export function accounts(r,live=false){
  const c=r.cup
- const waiting=live&&r.rival?.arrived&&!r.pending&&!r.result?score(queues[r.rival.stop]):0
- const total=(tickets,bill,hp,visits)=>{
-  const gross=tickets*fare,due=damage(hp)
-  return {tickets,gross,bill,due,visits,net:gross-bill-due}
+ const waiting=live&&r.rival?.arrived&&!r.pending&&!r.result?queues[r.rival.stop]-share(r,false,r.rival.time-r.rival.arrival):0
+ function total(tickets,road,bill,visits,start,loss){
+  const gross=tickets*fare+road*(extraFare-fare)
+  return {tickets,gross,bill,visits,road,net:opening+gross-bill,loss,start,rep:start+tickets*perRider-loss}
  }
- return [total(c.you,c.bill,r.hp,c.visits),total(c.star+waiting,c.starBill,c.starHP,c.starVisits)]
+ return [total(c.you,c.road,c.bill,c.visits,c.initial,c.loss),
+         total(c.star+waiting,0,c.starBill,c.starVisits,c.other,c.starLoss)]
+}
+export function standings(r){
+ const [you,star]=accounts(r)
+ return Math.sign(you.rep-star.rep)||Math.sign(you.net-star.net)
+}
+export function share(r,clear,late=0){
+ const c=r.cup,[you,star]=accounts(r)
+ // Reputation changes what a clear lead is worth. A close call always favours Star.
+ const fraction=clear?(c.format==='trial'?.60:you.rep>=star.rep?.56:.46):c.format==='full'?.35:.41
+ return Math.round(queues[r.rival.stop]*(late>25?.16:late>12?.25:fraction))
 }
 export function service(r,fix){
  const c=r.cup
@@ -32,16 +44,18 @@ export function service(r,fix){
  }
  return 0
 }
-export const score=(total)=>Math.round(total*.72)
 export const copyCup=c=>c?{...c,rounds:c.rounds.slice()}:null
 export function entry(format){
  const legs=formats[format].legs
- return {format,legs,you:0,star:0,bill:0,starBill:0,visits:0,starVisits:0,starHP:100,rounds:[]}
+ return {format,legs,initial:30,other:format==='full'?70:format==='sprint'?45:35,road:0,loss:0,starLoss:0,groups:0,delays:0,you:0,star:0,bill:0,starBill:0,visits:0,starVisits:0,starHP:100,rounds:[]}
 }
 export function dispatch(run,delay=0,rivalDelay=0){
  const w=run.cup,round=w.rounds.length
  const [start,stop]=w.legs[round]
- const {lead:gap,launch}=formats[w.format]
+ const {lead,launch}=formats[w.format]
+ const margin=w.rounds.at(-1)?.margin||0
+ const carry=margin+rivalDelay-delay
+ const gap=round?0:lead
  const final=km[stop]
  run.stage=stop-1
  run.s=start;run.d=-2.03;run.v=w.format==='full'?0:19;run.started=false
@@ -49,6 +63,9 @@ export function dispatch(run,delay=0,rivalDelay=0){
  run.hazard=null;run.brake=false;run.hornTime=-10;run.boarding=null
  run.slides=run.slides.filter(h=>h.kind!=='barricade')
  run.resetFleet()
+ run.pickups=groups(run,start,stop)
+ run.pickup=null;run.troubleAt=null;run.waiting=null;run.gravelHit=false;run.shockMark=-1
+ run.before=w.road;run.leadChange=false
  // Locals and inbound coaches arrive in packs, leaving passing gaps.
  const departures=w.format==='trial'?[315,408,506,600,684,772,856,933,1013,1096,1192]:
    w.format==='sprint'?(stop===3?[140,315,398,482,563,661,783,880,951,1061,1168]:[273,349,424,510,588,670,740,830,925,1020,1147]):
@@ -66,15 +83,22 @@ export function dispatch(run,delay=0,rivalDelay=0){
  const retaliate=w.format==='sprint'&&round>0&&you.net>star.net
  // The express has pulled away while our conductor secures the last crate.
  // Hold this snapshot until the first input, including on retries.
- run.rival={s:start+gap,d:-2.38,v:launch,brake:false,turn:0,passing:null,
+ run.rival={s:start+gap,d:-2.38,v:round&&w.format==='full'?0:launch,brake:false,turn:0,passing:null,
   defend:0,cooldown:0,signal:0,attack:false,
   time:0,arrived:false,delay,stop,final,start,contact:false,
-  hold:rivalDelay,ambush,retaliate,trigger:25+random()*23}
- // Pay for service by letting the other bus and traffic drive during the stop.
- // No player motion or collisions can occur here.
- for(let i=0;i<delay*30;i++){
-  run.traffic(1/30);moveStar(run,1/30)
+  hold:max(0,carry),carry,initialGap:gap,standby:round>0&&carry>=0,ambush,retaliate,trigger:25+random()*23}
+ // Only the net departure advantage advances the opposing coach.
+ if(carry<0){
+  const playerD=run.d
+  run.d=-7
+  for(let rem=-carry;rem>1e-7;rem-=1/30){
+   const dt=min(rem,1/30)
+   run.traffic(dt);moveStar(run,dt)
+  }
+  run.d=playerD
+  if(run.rival.s-start<10.2)run.rival.d=.98
  }
+
 }
 const {abs,max,min,sqrt,sign}=Math
 export function inBay(r){
@@ -84,21 +108,37 @@ export function inBay(r){
 // The roadblock is announced well in advance and always leaves the right open.
 export function sabotage(r){
  const x=r.rival
- if(!x?.ambush||x.arrived||(!x.retaliate&&r.s-x.s<x.trigger)||r.s<x.start+85||r.next-r.s<267)return
+ if(!x?.ambush||x.arrived||x.standby||(!x.retaliate&&r.s-x.s<x.trigger)||x.s>r.s+34||r.s<x.start+85||r.next-r.s<267)return
  const s=r.s+148
- if(r.slides.some(h=>Math.abs(h.s-s)<325)||tunnel(s,98)||bridge(s,98)||town(s))return
+ if(r.pickups.some(g=>Math.abs(g.s-s)<195)||r.slides.some(h=>Math.abs(h.s-s)<325)||tunnel(s,98)||bridge(s,98)||town(s))return
  for(let u=s-78;u<=s+45;u+=9)if(abs(curvature(u))>.012)return
  if(r.fleet.some(c=>c.dir>0&&abs(c.s-s)<26))return
  x.ambush=false
  r.slides.push({kind:'barricade',s,age:-1,hit:false})
 }
+// Project the rest of the rival's drive while our bus is off the road
+// at the stand. The player never waits for the simulation clock to catch up.
+function arrival(r){
+ const ghost=Object.assign(Object.create(Object.getPrototypeOf(r)),r,{
+  rival:{...r.rival},fleet:r.fleet.map(c=>({...c})),events:[],d:-8,v:0,hazard:null
+ })
+ const x=ghost.rival
+ let blocked=0
+ while(!x.arrived&&blocked<8&&x.time-r.rival.time<Math.max(0,r.rival.hold)+600){
+  const previous=x.s
+  ghost.traffic(.05);moveStar(ghost,.05)
+  blocked=x.s-previous<.005&&x.hold<=0?blocked+.05:0
+ }
+ // If a queue is gridlocked, estimate the remaining journey at 50 km/h.
+ return x.arrival??(x.time+max(0,x.final-bay-x.s)/13.89)
+}
 export function settle(r,dt){
  const x=r.rival,b=r.boarding
  if(b){
-  // Keep the player's actual boarding time. Only the rival and local traffic
-  // continue moving while passengers decide whether to wait for the express.
   const step=min(dt,max(0,preference-(x.time-b.time)))
-  if(step>1e-8){r.traffic(step);moveStar(r,step)}
+  if(step>1e-8){
+   const d=r.d;r.d=-8;r.traffic(step);moveStar(r,step);r.d=d
+  }
   if(x.arrived||x.time-b.time>=preference-1e-8)award(r,false)
   return
  }
@@ -106,28 +146,27 @@ export function settle(r,dt){
   if(r.s>=r.next)award(r,true)
   return
  }
- if(x.arrived||x.final-bay-x.s>27*preference){award(r,false);return}
+ if(x.arrived||x.final-bay-x.s>20*preference){award(r,false);return}
  r.boarding={time:x.time}
  r.v=r.heading=r.vx=r.wheel=0;r.brake=true
 }
 export function award(r,miss){
  const c=r.cup,x=r.rival,waiting=queues[x.stop]
  const seconds=r.boarding?.time??x.time
- const margin=x.arrived?x.arrival-seconds:null
- const close=!miss&&margin!==null&&abs(margin)<=preference+1e-7
- const first=!miss&&(margin===null||margin>0)
- const preferred=first&&!close
- const tickets=miss?0:preferred?score(waiting):waiting-score(waiting)
+ const margin=(x.arrived?x.arrival:arrival(r))-seconds
+ const close=!miss&&abs(margin)<=preference+1e-7
+ const first=!miss&&margin>0
+ const tickets=miss?0:share(r,first&&!close,-margin)
  r.boarding=null
  c.you+=tickets;c.star+=waiting-tickets
- const row={stop:x.stop,first,miss,close,you:tickets,star:waiting-tickets,margin,seconds,from:x.start}
+ const row={stop:x.stop,first,miss,close,you:tickets,star:waiting-tickets,road:c.road-r.before,margin,seconds,from:x.start}
  c.rounds.push(row)
  const last=c.rounds.length===c.legs.length
  r.s=x.final;r.v=r.heading=r.wheel=r.vx=r.roll=r.pitch=r.shake=r.rail=r.jolt=0;r.d=-2.03
  r.stage=Math.min(x.stop,6)
  const prev=r.splits.at(-1)
- r.splits.push({...row,elapsed:r.elapsed,hits:r.hits,passes:r.passes,impacts:r.hits-(prev?.hits||0),
-  overtakes:r.passes-(prev?.passes||0),control:'Direct'})
+ r.splits.push({...row,seconds:r.elapsed-(prev?.elapsed||0),elapsed:r.elapsed,hits:r.hits,passes:r.passes,impacts:r.hits-(prev?.hits||0),
+  overtakes:r.passes-(prev?.passes||0),control:'Light'})
  if(last){r.end('arrived');return}
  r.pending=true;r.started=false
  r.savePoint()
@@ -139,6 +178,10 @@ export function moveStar(r,dt){
  const x=r.rival
  x.time+=dt
  if(x.hold>0){x.hold=max(0,x.hold-dt);x.v=0;x.brake=true;return}
+ if(x.standby){
+  if(r.s<x.start+10.2&&r.d> -5&&r.d<.35){x.v=0;return}
+  x.standby=false
+ }
  if(x.arrived){
   // Roll on in the left lane once the queue has boarded. The other coach
   // remains a solid vehicle and never cuts across the waiting passengers.
@@ -157,15 +200,15 @@ export function moveStar(r,dt){
  const lead=x.s-r.s
  const chase=lead< -9&&lead> -300&&left>86
  const curve=max(abs(curvature(x.s)),abs(curvature(x.s+16)),abs(curvature(x.s+38)))
- // The express runs above 75 km/h on open road. Use actual bends, traffic,
+ // The express cruises at 50–70 km/h. Use actual bends, traffic,
  // slide crossings and the stand approach to decide when to brake.
  const road=roadKind(x.s+10)
- const cruise=23.8+.72*Math.sin(.017*x.s+.35*x.stop)+.52*Math.cos(.038*x.s)
+ const cruise=18.35+.72*Math.sin(.017*x.s+.35*x.stop)+.52*Math.cos(.038*x.s)
  const restriction=road===2?2.65:road===5?1.95:road===4?1.45:0
  const local=(tunnel(x.s,24)||bridge(x.s,20)||town(x.s+16))?1.45:0
- let target=max(21.15,cruise-restriction-local-curve*124)
+ let target=max(14.1,cruise-restriction-local-curve*112)
  if(curve>.012)target=min(target,22-(curve-.012)*420)
- target=min(26.5,target+(chase?3.1:0))
+ target=min(70/3.6,target+(chase?2.15:0))
  const a=x.s
  const slide=r.slides.find(h=>h.kind==='gravel'&&h.s-a<62&&h.s-a> -10)
  if(slide)target=min(target,sqrt(11.7**2+max(0,slide.s-a-11)*10))
@@ -176,7 +219,7 @@ export function moveStar(r,dt){
  const ahead=[]
  for(const c of r.fleet)if(c.dir===1&&c.s>a-25&&c.s<a+115)ahead.push(c)
  const player={s:r.s,d:r.d,kind:'bus',v:r.v,id:-1}
- if(r.s>a-24&&r.s<a+120)ahead.push(player)
+ if(r.d> -4&&r.s>a-24&&r.s<a+120)ahead.push(player)
  const gap=c=>c.s-a-(9.2+size[c.kind][1])/2
  const follow=(c,pad=4)=>max(0,min(c.v+(gap(c)-pad)*.66,(gap(c)-1)*1.5))
  const next=ahead.filter(c=>c.s>a&&c.d<.15).sort((p,q)=>gap(p)-gap(q))[0]
@@ -216,11 +259,11 @@ export function moveStar(r,dt){
   lane=blocked?1.88:1.08
   if(clear<62&&!blocked)lane=.16
   if(close)lane=max(lane,close.d+(size[close.kind][0]+2.5)/2+.24)
-  if(x.passing!==null)target=min(26.5,target+(x.passing===-1?1.4:.8))
+  if(x.passing!==null)target=min(70/3.6,target+(x.passing===-1?1.4:.8))
  }
  if(inside){
   lane=min(-2.39,r.d-2.82)
-  target=min(26.5,target+1.1)
+  target=min(70/3.6,target+1.1)
  }
  // One deliberate cover of the passing lane, with a visible wind-up.
  // Commit to the line rather than tracking the steering every frame. Leave
@@ -237,7 +280,7 @@ export function moveStar(r,dt){
  }
  if(x.defend>0){
   if(x.defend<2.56)lane=.91
-  target=min(26.5,target+.7)
+  target=min(70/3.6,target+.7)
  }
  // A completed pass on either side is protected until the rear clears.
  // Only steer into a vacant lane, even if the pass was just abandoned.
@@ -297,12 +340,13 @@ export function moveStar(r,dt){
 }
 export function rivalContact(r){
  const x=r.rival
+ if(x.hold>0||x.standby||r.waiting)return
  const diff=x.s-r.s,sep=r.d+clamp(diff,-4.35,4.35)*Math.sin(r.heading)-x.d
  if(abs(diff)>10.7||abs(sep)>3.35)x.contact=false
  if(abs(diff)>=9.15||abs(sep)>=2.47)return
  const bump=diff>0?r.v>x.v+.15:r.v<-.1||r.heading*sep<-.08
  if(!x.contact&&bump){
-  r.cup.starHP=max(0,r.cup.starHP-10)
+  r.cup.starHP=max(0,r.cup.starHP-10);r.cup.starLoss+=5
   r.hit(10);r.wheel=0
   if(r.result)return
  }
@@ -320,7 +364,8 @@ export function rivalContact(r){
 export function rivalLabel(r){
  const x=r.rival
  if(r.boarding)return 'Passengers are choosing…'
- if(x.hold>0)return 'Star in workshop · '+Math.ceil(x.hold)+' s'
+ if(x.hold>0)return 'Star departs in '+x.hold.toFixed(1)+' s'
+ if(x.standby)return 'You have the inside lane'
  if(x.arrived)return 'Star at the stand'
  const diff=x.s-r.s
  if(abs(diff)<9)return 'Side by side'
@@ -328,4 +373,81 @@ export function rivalLabel(r){
  if(x.attack&&diff<0)return 'Star passing '+(x.passing===-1?'right':'left')+' · '+Math.round(-diff)+' m'
  if(diff< -9&&diff> -75&&x.v>r.v+1.5)return 'Star closing · '+Math.round(-diff)+' m'
  return (diff>0?'Star leads ':'You lead ')+Math.round(abs(diff))+' m'
+}
+
+// Local queues are deterministic on a checkpoint retry. No surprise queues
+// in tunnels, on bridges, inside work sites or beside unsafe shoulders.
+function groups(r,start,stop){
+ const random=rng(r.seed^Math.imul(73471,stop)^0x33d531)
+ const length=km[stop]-start,short=length<900
+ const list=[]
+ const anchors=short?[.43]:length>=3000?[.19,.49,.78]:[.24,.69]
+ for(let i=0;i<anchors.length;i++){
+  const origin=Math.round(start+length*anchors[i]+(random()-.5)*(short?15:95))
+  for(let k=0;k<(short?14:90);k++){
+   const s=origin+(k%2?1:-1)*Math.ceil(k/2)*6
+   if(s-start<145||km[stop]-s<156||bridge(s,65)||tunnel(s,90)||town(s)||weakAt(s)||brokenRail(s)||
+    r.slides.some(h=>abs(s-h.s)<218)||list.some(g=>abs(g.s-s)<405))continue
+   if([s-64,s-25,s,s+11].some(u=>abs(curvature(u))>.014))continue
+   const suspect=r.cup.format!=='trial'&&(short?stop===3:random()<.34)
+   const trap=r.cup.format!=='trial'&&random()<(suspect?.72:.09)
+   list.push({s,n:(short?(suspect?8:6):(suspect?5:3))+Math.floor(random()*3),suspect,trap,done:false})
+   break
+  }
+ }
+ return list.sort((a,b)=>a.s-b.s)
+}
+export function offer(r){
+ if(!r.cup||r.result||r.pending||r.waiting||r.troubleAt||r.fall||r.boarding)return null
+ return r.pickups.find(g=>!g.done&&g.s-r.s<=162&&g.s-r.s>=max(12,r.v*r.v/14+7))
+}
+export function accept(r){
+ const g=offer(r)
+ if(!g||r.pickup||r.v<0)return false
+ r.pickup=g
+ return true
+}
+export function loseTrust(r,n){
+ r.cup.loss+=n;r.events.push({kind:'rough',loss:n})
+}
+export function curbTick(r,k,dt){
+ const c=r.cup,g=r.pickup
+ if(r.waiting){
+  const w=r.waiting,sim=min(w.left,dt*(w.dispute?5:1))
+  r.elapsed+=sim;r.v=0;r.brake=true
+  // Locals queue while the express can pull out and pass the parked bus.
+  const d=r.d;r.d=-2.5
+  for(let left=sim;left>1e-8;left-=1/60){
+   const t=min(1/60,left);r.traffic(t);moveStar(r,t)
+  }
+  r.d=d;w.left-=sim
+  if(w.left<1e-7){
+   if(!w.dispute){
+    const n=w.group.n
+    c.you+=n;c.road+=n;c.groups++
+    if(w.group.trap)r.troubleAt=r.s+min((r.next-r.s)*.68,max(56,r.next-r.s-252))
+    r.events.push({kind:'boarded',n})
+   }else r.events.push({kind:'clear'})
+   r.waiting=null;r.brake=false;r.pressure=0
+  }
+  return true
+ }
+ if(r.troubleAt&&r.s>=r.troubleAt){
+  r.troubleAt=null;c.delays++
+  r.waiting={left:30,dispute:true};r.events.push({kind:'trouble'})
+  r.v=r.heading=r.wheel=r.vx=0
+  return true
+ }
+ if(!g)return false
+ if(k.down||k.space){r.pickup=null;return false}
+ const left=g.s-r.s
+ if(left<=1.4){
+  g.done=true;r.pickup=null
+  if(r.d<-.48&&r.v<=5.5){
+   r.waiting={group:g,left:2.8,dispute:false}
+   r.v=r.heading=r.vx=r.wheel=0;r.brake=true
+  }else r.events.push({kind:'missedGroup'})
+  return true
+ }
+ return false
 }

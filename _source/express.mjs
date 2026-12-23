@@ -48,7 +48,7 @@ export function express({shell,b,soft,box,lens,lamp,brakeMat,indicators,art,bann
    shape('#fff6de',[0,173],[792,170],[1430,0],[1596,0],[824,202],[0,199])
    shape('#ffbe44',[0,210],[845,210],[1600,16],[1600,58],[901,222],[0,222])
    g.restore()
-   txt(d>0?900:700,125,121,'SUTLEJ STAR','#ffffff',730)
+   txt(d>0?900:700,125,121,'SULTAJ STAR','#ffffff',730)
   })
   decal(shell,wrap,8.79,1.245,1.257*d,1.236,0,angle)
   box(1.26*d,1.867,0,.025,.034,8.79,silver)
@@ -104,7 +104,7 @@ export function express({shell,b,soft,box,lens,lamp,brakeMat,indicators,art,bann
    pts.push([384+Math.cos(a)*r,222+Math.sin(a)*r])
   }
   shape('#ffbf3b',...pts)
-  txt(384,420,123,'SUTLEJ STAR','#fff',670)
+  txt(384,420,123,'SULTAJ STAR','#fff',670)
  })
  decal(shell,rear,2.08,1.346,0,2.48,4.612)
  decal(shell,display,1.73,.271,0,2.995,4.628)

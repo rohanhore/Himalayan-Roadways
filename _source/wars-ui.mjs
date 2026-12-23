@@ -1,5 +1,5 @@
 import {towns} from './road.mjs'
-import {queues,score,rivalLabel,bay,formats,accounts,cash,quote,preference,visitFee,partCost,fare} from './contest.mjs'
+import {queues,share,offer,standings,extraFare,entry,rivalLabel,bay,formats,accounts,cash,quote,visitFee,partCost} from './contest.mjs'
 
 export function raceMenu($,start,radio){
  const dispatch=$('dispatch')
@@ -10,8 +10,8 @@ export function raceMenu($,start,radio){
  }
  const choose=value=>{
   format=value;update('formats','format',value)
-  $('headStart').textContent=formats[format].lead+' m head start'
-  $('rivalPlan').textContent=(format==='full'?'Standing start':'Rolling start')+' · '+(format==='trial'?'Watch Star’s indicators.':'Watch for Star’s roadblocks.')
+  $('headStart').textContent=formats[format].lead+' m at launch'
+  $('rivalPlan').textContent='Star starts with '+entry(format).other+' reputation'
  }
  for(const b of $('formats').querySelectorAll('button'))b.onclick=()=>choose(b.dataset.format)
  choose(format)
@@ -32,17 +32,31 @@ export function raceHud($,r){
  $('raceBoard').hidden=!w
  const banner=$('boarding')
  banner.hidden=true
+ const pickup=$('pickup')
+ pickup.hidden=true
  if(!w||!x)return
  const left=Math.max(0,Math.ceil(x.final-r.s))
- const total=queues[x.stop],waiting=x.arrived?total-score(total):total
+ const total=queues[x.stop],waiting=x.arrived?share(r,false,x.time-x.arrival):total
  $('meta').textContent=$('meta').textContent.split('   ·   ').slice(0,2).join('   ·   ')+'   ·   Stop '+(w.rounds.length+1)+' / '+w.legs.length
  const [you,star]=accounts(r,true)
  $('yourCount').textContent=cash(you.net)
  $('starCount').textContent=cash(star.net)
- $('starSpeed').textContent=x.arrived||x.hold>0||r.boarding?'':'Star '+Math.round(x.v*3.6)+' km/h'
+ $('yourRep').textContent=you.rep+' rep'
+ $('starRep').textContent=star.rep+' rep'
+ $('starSpeed').textContent=x.arrived||x.hold>0||x.standby||r.boarding?'':'Star '+Math.round(x.v*3.6)+' km/h'
  $('warTarget').textContent=towns[x.stop]+' · '+(left>=1000?(left/1000).toFixed(2)+' km':left+' m')+' · '+waiting+' waiting'
  $('warGap').textContent=rivalLabel(r)
  $('warGap').classList.toggle('duel',!x.arrived&&(x.defend>0||x.attack||Math.abs(x.s-r.s)<9))
+ const wait=r.waiting,g=r.pickup||offer(r)
+ if(wait||g){
+  pickup.hidden=false;pickup.disabled=!!(r.pickup||wait)
+  pickup.classList.toggle('dispute',!!wait?.dispute)
+  $('pickAction').textContent=wait?(wait.dispute?'Disturbance on board':'Boarding '+wait.group.n+' riders')+' · '+Math.ceil(wait.left)+' s':
+   (r.pickup?'Pulling in':'P  ·  Board '+g.n+' for '+cash(g.n*extraFare))+'  ·  '+Math.ceil(g.s-r.s)+' m'
+  $('pickInfo').textContent=wait?(wait.dispute?'30 s delay  ·  Time running at 5×':'Doors open  ·  Star can pass'):
+   r.pickup?'Automatic stop  ·  Brake to cancel':(g.suspect?'No luggage in sight':'Bags by the roadside')+'  ·  +'+(g.n*5)+' rep'
+  return
+ }
  if(left>158||r.fall||r.boarding)return
  banner.hidden=false
  const fast=Math.abs(r.v)>3.33,wrong=r.d>-.5,inside=left<=bay
@@ -72,39 +86,36 @@ export function raceSheet($,r,check,done,won){
  }
  line('Trip account','You','Star','','columns')
  line('Passengers',you.tickets,star.tickets)
- line('Fares × '+cash(fare),cash(you.gross),cash(star.gross))
+ line('Roadside riders',you.road,star.road,'included')
+ line('Ticket sales',cash(you.gross),cash(star.gross))
  line('Repairs paid',cash(-you.bill),cash(-star.bill))
- line('Damage due',cash(-you.due),cash(-star.due))
- line('Net earnings',cash(you.net),cash(star.net),'','net')
- for(const lap of (check?[row]:c.rounds)){
-  line(towns[lap.stop],'+'+lap.you,'+'+lap.star,lap.miss?'Missed':lap.close?'Chose Star':lap.first?'You first':'Star first','pickup')
+ line('Cash',cash(you.net),cash(star.net))
+ line('Reputation lost',you.loss,star.loss)
+ line('Reputation',you.rep,star.rep,'','net')
+ if(check||finished)for(const lap of (check?[row]:c.rounds)){
+  line(towns[lap.stop],'+'+lap.you,'+'+lap.star,lap.miss?'Missed':lap.close?'Close':lap.first?'You first':'Star first','pickup')
  }
- const story=lap=>lap.miss?'Missed the pickup. Star took all '+lap.star+'.':
-  lap.close?(lap.first?'You led by '+lap.margin.toFixed(1)+' s. ':'Close arrival. ')+'Most chose the newer coach.':
-  lap.first?'First at '+towns[lap.stop]+'! You picked up '+lap.you+'.':'Star got there first. You picked up '+lap.you+'.'
  if(check){
-  const next=c.legs[n][1]
-  $('desc').textContent=story(row)
-  $('serveInfo').textContent='Next · '+towns[next]+' · '+queues[next]+' waiting. Star starts '+formats[c.format].lead+' m ahead and can pull away while you stop.'
+  const next=c.legs[n][1],other=c.starHP<=55?10:0
+  const gap=row.margin+other,price=quote(r.hp)
+  const dispatch=Math.abs(gap)<.05?'Level departure':(gap>0?'Your lead':'Star’s lead')+' · '+Math.abs(gap).toFixed(1)+' s'
+  $('desc').textContent=row.miss?'You missed the stand. Star took all '+row.star+'.':
+   (row.close?'Close call. Most chose the newer coach. ':row.first?'You arrived first. ':'Star arrived first. ')+row.you+' boarded your bus and '+row.star+' chose Star.'
+  $('serveInfo').textContent=dispatch+' before your stop'+(other?' (Star repairs for 10 s)':'')+'. Next up · '+towns[next]+' · '+queues[next]+' waiting.'
   if(r.hp<100){
-   $('repair').querySelector('strong').textContent=cash(quote(r.hp))+' · 10 s'
-   $('both').querySelector('strong').textContent=cash(quote(r.hp))+' · 18 s'
+   $('repair').querySelector('strong').textContent=cash(price)+' · 10 s'
+   $('both').querySelector('strong').textContent=cash(price)+' · 18 s'
+   $('both').disabled=$('repair').disabled=you.net<price
   }
-  $('serviceHint').textContent='Damage costs '+cash(partCost)+' per HP, even at the finish. A repair restores 100 HP and adds a '+cash(visitFee)+' workshop fee.'
+  $('serviceHint').textContent=(price>you.net?'Insufficient cash. ':'')+'Your stop time comes out of your lead. Repairs cost '+cash(visitFee)+' plus '+cash(partCost)+' per lost HP.'
   $('resume').textContent='Next stop  ↵'
  }else if(finished){
-  const diff=you.net-star.net
-  $('title').textContent=diff===0?'Dead heat':diff>0?'You win!':'Sutlej Star wins'
-  const close=c.rounds.filter(l=>l.close).length
-  const extra=n===1?story(row):close?'Star won '+close+' close pickup'+(close===1?'':'s')+'.':''
-  const margin=cash(Math.abs(diff))
-  const lead=diff===0?'Net earnings are tied.':(diff>0?'You finished ':'Star finished ')+margin+' ahead after repairs.'
-  const advantage=you.tickets-star.tickets
-  const reversal=diff<0&&advantage>0?'You carried '+advantage+' more passenger'+(advantage===1?'':'s')+', but repairs put Star '+margin+' ahead.':
-   diff>0&&advantage<0?'Star carried '+(-advantage)+' more passenger'+(advantage===-1?'':'s')+', but you spent less on repairs and won by '+margin+'.':''
-  $('desc').textContent=reversal||lead+' '+extra
+  const diff=standings(r),rep=Math.abs(you.rep-star.rep)
+  $('title').textContent=diff===0?'Dead heat':diff>0?'You win!':'Sultaj Star wins'
+  $('desc').textContent=(rep?(diff>0?'You won':'Star won')+' by '+rep+' reputation points. ':diff?'Tied on reputation. Cash decided it. ':'Tied on reputation and cash. ')+
+   (c.delays?'Disturbances cost you '+(30*c.delays)+' s.':diff<0&&!c.road?'Try a roadside pickup. Look for luggage.':you.road+' roadside riders earned '+cash(you.road*extraFare)+'.')
   $('resume').textContent='Race again'
  }else if(!done){
-  $('desc').textContent=formats[c.format].label+' · '+towns[r.rival.stop]+' in '+Math.ceil(r.next-r.s)+' m. Slow to 12 km/h in the yellow left lane. Beat Star by more than '+preference+' s.'
+  $('desc').textContent=formats[c.format].label+' · '+towns[r.rival.stop]+' in '+Math.ceil(r.next-r.s)+' m. Slow to 12 km/h in the yellow left lane. Press P for a roadside pickup.'
  }
 }

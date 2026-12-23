@@ -31,7 +31,7 @@ export function cockpit(c,w,h,steer,gear,km,radio,time) {
  }
  path([[0,h*.815],[w*.145,h*.79],[w*.84,h*.79],[w,h*.826],[w,h],[0,h]],grad);
  g.textAlign='center';g.fillStyle=gold;g.font='700 '+Math.min(18,w*.016)+'px Title';
- box(w*.18,h*.854,w*.216,h*.064,black);g.fillStyle=gold;g.fillText('♫   '+radio.toUpperCase(),w*.284,h*.897);
+ box(w*.18,h*.854,w*.216,h*.064,black);g.fillStyle=gold;g.fillText('♫   '+radio.toUpperCase(),w*.284,h*.897,w*.20);
  for(let i=-1;i<=1;i++){
   let a=x+i*r*.78,b=y-r*.65;
   circle(a,b,r*.43,'#10161a');circle(a,b,r*.43,'#6e7979',3);

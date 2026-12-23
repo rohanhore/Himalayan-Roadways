@@ -1,323 +1,272 @@
-import {stations} from './stations.mjs'
-
-export function playlistAddress(raw){
- try{
-  const url=new URL(raw.trim())
-  if(url.protocol!=='https:'||url.username||url.password||!['music.youtube.com','www.youtube.com','youtube.com','m.youtube.com','youtu.be'].includes(url.host))return null
-  const list=url.searchParams.get('list')
-  if(!list||!/^[-_a-zA-Z0-9]{2,200}$/.test(list))return null
-  return 'https://music.youtube.com/playlist?list='+list
- }catch{return null}
-}
-export const wrap=(i,n)=>(i%n+n)%n
-export const durationText=t=>Number.isFinite(t)&&t>=0?Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0'):''
-export function volumeFor(level,duck){return Math.round(level*(duck?.27:1))}
-let scriptReady
-function loadYouTube(){
- if(window.YT?.Player)return Promise.resolve(window.YT)
- if(!scriptReady)scriptReady=new Promise((resolve,reject)=>{
-  const script=document.createElement('script')
-  const expire=()=>{script.remove();scriptReady=null;reject(Error('YouTube unavailable'))}
-  const deadline=setTimeout(expire,12000)
-  window.onYouTubeIframeAPIReady=()=>{clearTimeout(deadline);resolve(window.YT)}
-  script.onerror=()=>{clearTimeout(deadline);expire()}
-  script.referrerPolicy='strict-origin-when-cross-origin'
-  script.src='https://www.youtube.com/iframe_api'
-  document.head.append(script)
- })
- return scriptReady
-}
-export function stereo($,mode){
- const box=$('musicBox'),panel=$('radio'),tube=$('tube'),pick=$('stations'),songs=$('songs')
- const input=$('ytList'),link=$('ytOpen'),play=$('musicToggle'),tune=$('tunePlay')
- const audio=new Audio(),web=/^https?:$/.test(location.protocol)
- const roomy=()=>innerWidth>=820&&innerHeight>=540
- const inGame=()=>['play','menu'].includes(document.body.dataset.page)
- const visible=()=>inGame()&&!box.open&&!$('info').open&&!$('dispatch').open&&!document.hidden
- let level=24,ducked=false,timer,files=[],queue=[],station=-1,index=0,active=false,small=false
- let draft=0,chosen=0,currentList='',savedFiles=null,blob='',muted=false,mediaError='',notice=''
- let yt,ready=false,serial=0,loading=false,timeout,slow,attempts=0,autoSkip
- const stream=()=>station>0&&station!==7
- const artist=()=>stations[station]?.name||'Pahadi FM'
- const playing=()=>active&&!muted&&visible()&&(!stream()||roomy())
- const safeRead=(key,fallback)=>{try{return localStorage.getItem('hr62.'+key)??fallback}catch{return fallback}}
- const save=(key,value)=>{try{localStorage.setItem('hr62.'+key,value)}catch{}}
- const num=Number(safeRead('volume','24'))
- if(Number.isFinite(num)&&num>=0&&num<=100)level=num
- input.value=playlistAddress(safeRead('playlist',''))||''
- const trackList=i=>i===7?files.map(f=>['',f.name.replace(/\.[^.]+$/,''),'On this device']):stations[i].tracks||[]
- const address=i=>i===6?playlistAddress(input.value):stations[i].list?'https://music.youtube.com/playlist?list='+stations[i].list:null
+import {stations,tracks,tags,cueAt} from './stations.mjs'
+import {tunnel} from './road.mjs'
+const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem('fm66.'+key))??fallback}catch{return fallback}}
+const remember=(k,v)=>{try{localStorage.setItem('fm66.'+k,JSON.stringify(v))}catch{}}
+const data=key=>'data:audio/mpeg;base64,'+ASSETS[key]
+const stamp=t=>Math.floor(t/60)+':'+String(Math.floor(t)%60).padStart(2,'0')
+export function stereo($,state){
+ const box=$('musicBox'),music=new Audio(),voice=new Audio(),noise=new Audio(data('tune'))
+ const stationsUI=[...$('stations').children],http=/^https?:$/.test(location.protocol)
+ const house=[{title:'Kufri Swing',artist:'Himalayan Roadways',src:data('kufri')},{title:'Sutlej Afterglow',artist:'Himalayan Roadways',src:data('sutlej')}]
+ const theme={title:'Home · Shimla',artist:'Himalayan Roadways',src:'music/home/theme.mp3',home:true}
+ const homeTrack=location.protocol==='file:'?{...house[1],home:true}:theme
+ let enabled=read('on',true),rj=read('rj',true),shuffle=read('random',false),level=read('level',28)
+ let band=4,list=house,index=0,tape=[],current=null,opened=false,manual=false,paused=false
+ let lastCue=-100,seen=new Set(),lastS=0,started=false,run=null,leg=-1,wasTunnel=false,duck=false,announce='',compact,duckTimer,serial=0
+ let request,blobURL='',failed=new Set(),folderVersion=0
+ const name=()=>stations[band][0]+' · '+stations[band][1]
+ const present=()=>box.open||!['pause','done'].includes(state().mode)
+ const canHear=()=>!state().muted&&!document.hidden&&present()
+ const allowed=()=>enabled&&canHear()&&!paused
+ const display=()=>current?.title||'Choose a station'
+ const singer=()=>current?.artist||''
  function volume(){
-  const vol=volumeFor(level,ducked)
-  audio.volume=vol/100
-  if(ready)yt.setVolume(vol)
-  $('dial').value=$('musicLevel').value=level
-  $('levelValue').textContent=level+'%'
+  const g=level/100,base=state().mode==='menu'&&!box.open?.46:state().mode==='checkpoint'?.46:1
+  music.volume=g*base*(duck?.24:1)*(announce?.19:1)*(wasTunnel?.24:1)
+  voice.volume=Math.min(.94,g*1.32);noise.volume=g*.38
+ }
+ function update(){
+  $('bandName').textContent=current?.home?'Home theme':name()
+  $('track').textContent=enabled?display():'Radio off'
+  $('singer').textContent=enabled?singer():''
+  $('chipBand').textContent=announce?'On air · RJ Meera':name()
+  $('chipTrack').textContent=announce?'Pahaadi FM':display()+(singer()?' · '+singer():'')
+  const playing=enabled&&!paused
+  $('playIcon').setAttribute('href',playing?'#nowPause':'#nowPlay')
+  $('chipToggle').textContent=playing?'Ⅱ':'▶'
+  $('chipToggle').setAttribute('aria-label',playing?'Pause music':'Play music')
+  $('fmOff').textContent=enabled?'Radio off':'Radio on'
+  $('openMusic').classList.toggle('chosen',enabled)
+  $('rj').checked=rj;$('shuffle').checked=shuffle;$('musicLevel').value=level
+  $('display').style.setProperty('--mark',[14,38,69,89,49][band]+'%')
+  stationsUI.forEach((b,i)=>b.setAttribute('aria-pressed',String(band===i)))
+  $('originals').setAttribute('aria-pressed',String(band===4))
+  $('songs').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-current',String(current?.home?current.title===list[i]?.title:i===index)))
  }
  function show(){
-  $('openMusic').classList.toggle('chosen',station!==-1)
-  panel.hidden=station===-1||!visible()
-  document.body.classList.toggle('hasRadio',!panel.hidden)
-  document.body.classList.toggle('radioSmall',small)
-  if(station===-1)return
-  time()
-  const video=stream(),n=queue.length
-  panel.classList.toggle('video',video)
-  panel.classList.toggle('fold',small&&!video)
-  tube.hidden=!video||!roomy()||(!yt&&!!mediaError)
-  $('fallback').hidden=!video||!(mediaError||notice.startsWith('Still')||!roomy())
-  panel.style.setProperty('--record',stations[station].color)
-  const collapse=$('packRadio')
-  collapse.title=video?'Turn radio off':small?'Expand radio':'Collapse radio'
-  collapse.setAttribute('aria-label',collapse.title)
-  collapse.querySelector('path').setAttribute('d',video?'M6 6l12 12M6 18 18 6':small?'M6 12h12M12 6v12':'M6 12h12')
-  const track=queue[index]
-  let title=track?.[1]||artist(),sub=track?.[2]||'YouTube playlist'
-  let label=artist()+(n?'  ·  '+(index+1)+'/'+n:'')
-  if(video&&ready&&currentList){
-   const data=yt.getVideoData?.(),pos=yt.getPlaylistIndex?.(),len=yt.getPlaylist?.()?.length
-   if(data?.title)title=data.title
-   if(data?.author)sub=data.author
-   if(pos>=0&&len)label+='  ·  '+(pos+1)+'/'+len
+  update();clearTimeout(compact)
+  $('radio').hidden=state().mode!=='play'||box.open||!enabled
+  compact=setTimeout(()=>{$('radio').hidden=true},4400)
+ }
+ function rows(){
+  $('songs').replaceChildren();$('songs').hidden=!list.length
+  for(const [i,item] of list.entries()){
+   const b=document.createElement('button')
+   b.textContent=(i+1)+'  ·  '+item.title+(item.artist?' — '+item.artist:'')
+   b.onclick=()=>{manual=true;play(i)}
+   $('songs').append(b)
   }
-  if(mediaError||notice||muted||video&&!roomy()){
-   sub=video&&!roomy()?'Enlarge window to continue':muted?'Sound off · M to unmute':mediaError||notice
-  }else if(!active)sub='Paused  ·  '+sub
-  $('bandName').textContent=label
-  $('track').textContent=title;$('track').title=title
-  $('singer').textContent=sub;$('singer').title=sub
-  $('playIcon').setAttribute('href',active?'#nowPause':'#nowPlay')
-  play.title=(active?'Pause':'Play')+' music (K)';play.setAttribute('aria-label',play.title)
-  $('musicNext').disabled=$('musicPrev').disabled=n===1||video&&!ready
-  $('pauseMusic').textContent=active?artist():'Stations & volume'
- }
- function time(){
-  if(station<0||panel.hidden)return
-  const local=!stream(),pos=local?audio.currentTime:ready?yt.getCurrentTime():0
-  const total=local?audio.duration:ready?yt.getDuration():0
-  $('radioTime').textContent=durationText(pos)
-  $('elapsedTrack').firstElementChild.style.width=(total>0?Math.min(100,100*pos/total):0)+'%'
- }
- setInterval(time,500)
- function dispose(){
-  serial++;clearTimeout(timeout);clearTimeout(slow);clearTimeout(autoSkip)
-  ready=loading=false;attempts=0
-  if(yt){yt.destroy();yt=null}
-  tube.replaceChildren()
-  audio.pause();audio.removeAttribute('src');audio.load()
-  if(blob)URL.revokeObjectURL(blob)
-  blob='';mediaError=notice=''
- }
- function error(msg){
-  active=false;mediaError=msg;notice=''
-  clearTimeout(slow);clearTimeout(timeout);clearTimeout(autoSkip)
-  show()
- }
- function hintBlocked(){
-  if(!playing())return
-  notice='Press play to start';active=false;show()
- }
- function monitor(){
-  clearTimeout(slow)
-  slow=setTimeout(()=>{if(ready&&playing()&&yt.getPlayerState()!==1){notice='Still loading · try Next';show()}},12000)
- }
- function startVideo(){
-  if(!ready||!playing()||yt.getPlayerState()===1)return
-  monitor();volume();yt.playVideo()
- }
- async function connect(){
-  if(loading||yt||!playing())return
-  const token=++serial
-  loading=true;notice='Connecting to YouTube…';show()
-  let api
-  try{api=await loadYouTube()}catch{
-   if(serial===token){loading=false;error('Offline · K to retry or J for music')}
-   return
-  }
-  if(serial!==token)return
-  loading=false
-  if(!playing())return
-  const node=document.createElement('div')
-  tube.replaceChildren(node)
-  const live=fn=>e=>{if(token===serial)fn(e)}
-  timeout=setTimeout(()=>{if(!ready&&token===serial){dispose();error('YouTube unavailable · K to retry')}},15000)
-  const options={
-   width:'100%',height:'100%',host:'https://www.youtube-nocookie.com',
-   playerVars:{origin:location.origin,playsinline:1,controls:1,autoplay:0,rel:0,disablekb:1,
-    ...(currentList?{list:currentList,listType:'playlist'}:{})},
-   events:{
-    onReady:live(e=>{
-     clearTimeout(timeout);ready=true;notice=''
-     volume();if(currentList)yt.setLoop(true)
-     if(playing())startVideo()
-     show()
-    }),
-    onStateChange:live(e=>{
-     if(!ready)return
-     if(e.data===3&&playing())monitor()
-     if(e.data===1){
-      if(!visible()||muted||!roomy()){yt.pauseVideo();return}
-      attempts=0;clearTimeout(slow);clearTimeout(autoSkip);active=true;mediaError=notice='';volume()
-     }
-     if(e.data===2&&playing()&&!notice){active=false;clearTimeout(slow)}
-     if(e.data===0&&playing()&&!currentList){advance(1);return}
-     show()
-    }),
-    onAutoplayBlocked:live(hintBlocked),
-    onError:live(e=>{
-     if(e.data===153){error('YouTube needs a site address');return}
-     if(!ready||!active||++attempts>=Math.min(3,queue.length||3)){
-      error('Unavailable · try another station');return
-     }
-     notice='Unavailable · skipping…';show()
-     clearTimeout(autoSkip)
-     autoSkip=setTimeout(()=>{if(token===serial&&playing())advance(1,false)},900)
-    })
-   }
-  }
-  if(!currentList)options.videoId=queue[index][0]
-  try{
-   yt=new api.Player(node,options)
-   const frame=yt.getIframe()
-   frame.title='YouTube • '+artist()
-   frame.setAttribute('referrerpolicy','strict-origin-when-cross-origin')
-  }catch{dispose();error('Player unavailable · K to retry')}
  }
  function sync(){
-  muted=mode().muted
-  const run=playing()
-  if(!run){
-   audio.pause();clearTimeout(slow)
-   if(ready&&yt.getPlayerState()!==2)yt.pauseVideo()
+  if(!opened)return
+  volume()
+  if(!allowed()){
+   music.pause();noise.pause()
+   if(!canHear()||!enabled||state().mode!=='play')voice.pause()
+   else if(announce&&voice.paused)voice.play().catch(endVoice)
+  }else{
+   if(current&&music.src&&music.paused)music.play().catch(e=>{if(e.name==='NotAllowedError')$('fmHelp').textContent='Tap play to start audio.'})
+   if(state().mode!=='play')voice.pause()
+   else if(announce&&voice.paused)voice.play().catch(e=>{if(e.name!=='AbortError')endVoice()})
   }
+  if(!canHear()||state().mode!=='play')$('radio').hidden=true
+  update()
+ }
+ function changeSource(src){
+  if(blobURL)URL.revokeObjectURL(blobURL)
+  blobURL=src.startsWith('blob:')?src:''
+  music.src=src;music.load();sync()
+ }
+ function play(i,user=true){
+  index=i;const item=list[index];if(!item)return
+  request?.abort();request=null
+  const generation=++serial
+  current=item;if(user)paused=false
+  if(user){manual=true;enabled=true;remember('on',true);state().listen()}
+  $('dial').value=0;$('fmTime').textContent='0:00'
+  if(item.file)changeSource(URL.createObjectURL(item.file))
+  else if(item.remote&&http){
+   // Reuse the selected song for metadata and playback. Skip empty slots.
+   music.pause();music.removeAttribute('src');music.load()
+   fetch(item.src,{signal:(request=new AbortController()).signal}).then(async res=>{
+    if(!res.ok)throw new Error('Empty station slot')
+    const blob=await res.blob()
+    if(serial!==generation)return
+    changeSource(URL.createObjectURL(blob))
+    if(item.parsed)return
+    Object.assign(item,await tags(blob,item),{parsed:true})
+    if(serial===generation){rows();update()}
+   }).catch(()=>{if(serial===generation)unplayable()})
+  }else changeSource(item.src)
   show()
-  if(!run)return
-  if(stream()){if(ready)startVideo();else connect();return}
-  if(audio.paused){
-   const ticket=serial
-   audio.play().catch(e=>{if(ticket===serial&&e.name!=='AbortError')error(e.name==='NotAllowedError'?'Press play to start':'Cannot play · try Next')})
-  }
  }
- function local(){
-  serial++;audio.pause()
-  if(blob)URL.revokeObjectURL(blob)
-  blob=''
-  if(station===7){blob=URL.createObjectURL(savedFiles[index]);audio.src=blob}
-  else audio.src='data:audio/mpeg;base64,'+ASSETS[queue[index][0]]
-  volume();time()
+ function staticSound(){
+  if(canHear()&&enabled){noise.currentTime=0;noise.play().catch(()=>{})}
  }
- function off(){
-  dispose();active=small=false;station=-1;queue=[];currentList=''
-  $('pauseMusic').textContent='Stations & volume';sync()
- }
- function advance(delta,user=true){
-  if(station<0||!visible())return
-  if(user)attempts=0
-  clearTimeout(autoSkip)
-  if(stream()&&(!ready||!roomy()||muted))return
-  mediaError=notice='';active=true
-  if(queue.length)index=wrap(index+delta,queue.length)
-  if(stream()){
-
-   if(currentList){if(delta>0)yt.nextVideo();else yt.previousVideo()}
-   else yt.loadVideoById(queue[index][0])
-   volume();monitor();show();time()
-  }else{local();sync()}
- }
- function toggle(){
-  if(station<0){open();return}
-  clearTimeout(autoSkip)
-  if(mediaError&&stream()){dispose()}
-  mediaError=notice='';active=!active;sync()
- }
- function validate(){
-  const addr=address(draft),online=draft!==0&&draft!==7
-  $('linkError').hidden=draft!==6||!input.value.trim()||!!addr
-  link.hidden=!online
-  if(online){
-   const url=addr||(draft===6?'https://music.youtube.com/':'https://music.youtube.com/watch?v='+stations[draft].tracks[chosen][0])
-   link.href=url
-   link.textContent=addr?'Open playlist in YouTube Music':draft===6?'Open YouTube Music':'Open song in YouTube Music'
-  }
-  tune.disabled=online&&(!web||!roomy())||draft===6&&!addr||draft===7&&!files.length
-  $('fmHelp').textContent=online?
-   !web?'Open the game via GitHub Pages or localhost to play YouTube here. You can also open it in a new tab.':
-   !roomy()?'Use a larger window for the video player, or open YouTube Music separately.':
-   'A visible YouTube player stays on screen. Some songs may be unavailable.':
-   draft===7?'Files stay on this device. Select one or more songs.':'Plays offline. Use K to pause and [ or ] to change songs.'
-  tune.textContent=mode().paused?'Resume & play':'Tune in'
-  if(online&&!web)tune.textContent='Web only'
-  else if(online&&!roomy())tune.textContent='Larger view needed'
- }
- function program(i){
-  draft=i;chosen=station===i&&(i!==7||files===savedFiles)?index:0
-  const items=trackList(i)
-  Array.from(pick.children).forEach((el,j)=>el.setAttribute('aria-pressed',i===j))
-  $('stationName').textContent=stations[i].name
-  $('medium').textContent=i===0?'Built in':i===7?'Local audio':i>4?'YouTube playlist':'YouTube · Art Tracks'
-  $('personal').hidden=i!==6;$('playlist').hidden=i!==7
-  songs.replaceChildren();songs.hidden=!items.length
-  items.forEach((item,k)=>{
-   const row=document.createElement('button'),num=document.createElement('span'),d=document.createElement('div'),title=document.createElement('strong'),by=document.createElement('small')
-   num.textContent=String(k+1).padStart(2,'0');title.textContent=item[1];by.textContent=item[2]
-   row.setAttribute('aria-pressed',k===chosen)
-   row.onclick=()=>{songs.children[chosen]?.setAttribute('aria-pressed',false);chosen=k;row.setAttribute('aria-pressed',true);validate()}
-   d.append(title,by);row.append(num,d);songs.append(row)
+ function choose(n,user=true){
+  if(n===3&&!tape.length){$('pickFolder').click();return}
+  if(user)manual=true;band=n;failed.clear()
+  list=n===3?tape:n===4?house:Array.from({length:7},(_,j)=>{
+   const code=String(j+1).padStart(2,'0')
+   return {src:'music/'+stations[n][2]+'/'+code+'.mp3',title:'Track '+code,artist:'',remote:true}
   })
-  songs.scrollTop=0;validate()
-  $('fmOff').hidden=station<0
-  box.style.setProperty('--mark',(i+0.5)/stations.length*100+'%')
+  if(n!==3)remember('band',n)
+  $('fmHelp').textContent=n===3?tape.length+' local tracks · Your files stay on this device.':n===4?'Two original instrumentals. Choose a folder to play your own music.':'Tuning in…'
+  rows();play(0,user);if(user)staticSound()
+ }
+ function advance(delta=1,user=true){
+  if(!list.length||current?.home){choose(4,user);return}
+  let i=index
+  if(shuffle&&list.length>1&&delta>0)i=(i+Math.floor(Math.random()*(list.length-1)))%list.length
+  for(let k=0;k<list.length;k++){
+   i=(i+delta+list.length)%list.length
+   if(!failed.has(i)){play(i,user);return}
+  }
+ }
+ music.onended=()=>{
+  if(current?.home){music.currentTime=0;sync()}
+  else advance(1,false)
+ }
+ music.onloadedmetadata=()=>{if(current?.remote)$('fmHelp').textContent='Station ready · Missing tracks are skipped.'}
+ music.onerror=()=>{if(current&&music.error)unplayable()}
+ function unplayable(){
+  if(current===theme){
+   current={...house[1],home:true};changeSource(current.src);update();return
+  }
+  failed.add(index)
+  if(failed.size<list.length){advance(1,false);return}
+  if(band!==4){
+   const msg=band===3?'No playable tracks in this selection.':'This station has no playable files yet.'
+   const previous=band
+   choose(4,false);if(previous!==3)remember('band',4)
+   $('fmHelp').textContent=msg+' Playing Roadways Originals.'
+  }else{paused=true;$('fmHelp').textContent='Audio unavailable. Try another file.';update()}
+ }
+ music.ontimeupdate=()=>{
+  if(!box.open)return
+  $('dial').value=music.duration?Math.floor(music.currentTime/music.duration*1000):0
+  $('fmTime').textContent=stamp(music.currentTime)
+ }
+ function setVolume(value){
+  level=Math.min(100,Math.max(0,value));remember('level',level);volume();update()
+ }
+ $('dial').oninput=e=>{if(Number.isFinite(music.duration))music.currentTime=music.duration*e.target.value/1000}
+ $('musicLevel').oninput=e=>setVolume(+e.target.value)
+ $('shuffle').onchange=e=>{shuffle=e.target.checked;remember('random',shuffle)}
+ function toggle(){
+  if(!current){choose(4);return}
+  if(!enabled){enabled=true;paused=false;remember('on',true)}
+  else paused=!paused
+  if(!paused)state().listen()
+  sync();show()
  }
  function open(){
-  if(box.open||!['menu','play','pause'].includes(document.body.dataset.page))return
-  mode().pauseIfDriving()
-  box.showModal();program(station<0?0:station);sync()
+  if(box.open)return
+  boot();const driving=state().mode==='play'
+  if(driving)state().pauseIfDriving()
+  box.showModal();box.scrollTop=0;box.dataset.drive=driving?'1':'0'
+  $('tunePlay').textContent=driving?'Back to road':'Done'
+  $('radio').hidden=true;rows();sync()
  }
- stations.forEach(({name,sub,color},i)=>{
-  const el=document.createElement('button')
-  el.innerHTML='<svg class="album"><use href="#'+(['fmArt','fmPeaks','fmTape','fmField','fmStars'][i]||'radioIcon')+'"/></svg><span><strong></strong><small></small></span>'
-  el.style.setProperty('--record',color)
-  el.querySelector('strong').textContent=name;el.querySelector('small').textContent=sub
-  el.onclick=()=>{program(i);if(innerWidth<661)$('stationName').scrollIntoView({block:'nearest'})}
-  pick.append(el)
- })
- tune.onclick=()=>{
-  if(tune.disabled)return
-  const list=address(draft)?.split('list=')[1]||''
-  if(station!==draft||chosen!==index||list!==currentList||draft===7&&files!==savedFiles||mediaError){
-   dispose();station=draft;index=chosen;queue=trackList(draft);currentList=list
-   if(station===6)save('playlist',address(6))
-   if(station===7)savedFiles=files
-   if(!stream())local()
+ box.onclose=()=>{if(box.dataset.drive==='1'&&state().mode==='pause')state().resume();sync();show()}
+ $('fmChip').onclick=$('pauseMusic').onclick=$('openMusic').onclick=open
+ $('musicBack').onclick=$('tunePlay').onclick=()=>box.close()
+ $('fmOff').onclick=()=>{
+  enabled=!enabled;remember('on',enabled);paused=false
+  if(!enabled)endVoice()
+  else if(!current){choose(4);return}
+  else state().listen()
+  sync();show()
+ }
+ $('chipToggle').onclick=$('musicToggle').onclick=toggle
+ $('chipNext').onclick=$('musicNext').onclick=()=>advance()
+ $('chipPrev').onclick=$('musicPrev').onclick=()=>advance(-1)
+ $('originals').onclick=()=>choose(4)
+ stationsUI.forEach((b,i)=>b.onclick=()=>choose(i))
+ $('folderButton').onclick=()=>$('pickFolder').click()
+ $('fileButton').onclick=()=>$('pickFiles').click()
+ async function add(files,replace){
+  const batch=tracks(files,music)
+  if(!batch.length){$('fmHelp').textContent='No playable audio found. Try an MP3 or another folder.';return}
+  if(replace)folderVersion++
+  const id=folderVersion,offset=replace?0:tape.length
+  tape=replace?batch:tape.concat(batch)
+  choose(3)
+  for(let i=0;i<batch.length;i++){
+   const item=batch[i]
+   Object.assign(item,await tags(item.file,item))
+   if(id!==folderVersion)return
+   if(band!==3)continue
+   const row=$('songs').children[offset+i]
+   if(row)row.textContent=(offset+i+1)+'  ·  '+item.title+(item.artist?' — '+item.artist:'')
+   if(current===item)update()
+   if(i%8===7)await new Promise(resolve=>setTimeout(resolve,0))
   }
-  active=true;small=false
-  box.close();mode().listen()
  }
- $('fallback').onclick=()=>{dispose();station=index=0;queue=trackList(0);currentList='';active=true;small=false;local();mode().listen()}
- $('fmOff').onclick=()=>{off();box.close()}
- $('musicBack').onclick=()=>box.close()
- box.onclose=()=>{if(!box.open){document.activeElement?.blur();sync()}}
- link.onclick=off
- input.oninput=()=>{if(!input.value)save('playlist','');validate()}
- input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();tune.click()}}
- $('localSongs').onchange=e=>{
-  if(!e.target.files?.length)return
-  files=[...e.target.files];e.target.value='';program(7)
+ for(let id of ['pickFiles','pickFolder'])$(id).onchange=e=>{add([...e.target.files],id==='pickFolder');e.target.value=''}
+ function boot(){
+  if(opened)return
+  opened=true
+  if(enabled){current=homeTrack;changeSource(current.src)}
+  sync()
  }
- $('addFiles').onclick=()=>$('localSongs').click()
- $('openMusic').onclick=$('pauseMusic').onclick=$('tune').onclick=open
- $('packRadio').onclick=()=>{if(stream()){off();return}small=!small;show()}
- $('musicLevel').oninput=$('dial').oninput=e=>{level=Number(e.target.value);save('volume',String(level));volume()}
- $('dial').onchange=()=>$('dial').blur()
- play.onclick=toggle;$('musicPrev').onclick=()=>advance(-1)
- $('musicNext').onclick=audio.onended=()=>advance(1)
- audio.onerror=()=>{if(!stream()&&station>=0&&audio.hasAttribute('src'))error('Cannot play · try Next')}
- window.addEventListener('resize',()=>{if(box.open)validate();if(stream()&&roomy()===tube.hidden)sync()})
+ for(const event of ['pointerdown','keydown'])window.addEventListener(event,boot,{capture:true,once:true})
  document.addEventListener('visibilitychange',sync)
- volume();show()
- return {sync,open,toggle,advance,duck(){
-   if(!level||!active)return
-   clearTimeout(timer);ducked=true;volume()
-   timer=setTimeout(()=>{ducked=false;volume()},475)
+ function endVoice(){voice.pause();announce='';volume();update()}
+ voice.onended=voice.onerror=endVoice
+ $('rj').onchange=e=>{rj=e.target.checked;remember('rj',rj);if(!rj)endVoice()}
+ function say(key,priority=0){
+  if(!key||!run||!ASSETS.rj[key]||!rj||!enabled||!canHear()||seen.has(key)||state().mode!=='play')return
+  if(!priority&&(announce||run.elapsed-lastCue<(key==='stop'?4:14)))return
+  if(priority===1&&announce&&['slide','gate','trouble'].includes(announce))return
+  lastCue=run.elapsed;seen.add(key);announce=key
+  voice.src=dataVoice(key);volume();show()
+  voice.play().catch(e=>{if(e.name!=='AbortError')endVoice()})
+ }
+ function dataVoice(k){return 'data:audio/mpeg;base64,'+ASSETS.rj[k]}
+ function page(r){
+  if(state().mode==='menu'){
+   endVoice();wasTunnel=false;run=null
+   if(opened&&enabled&&!manual&&!current?.home){++serial;request?.abort();current=homeTrack;changeSource(current.src)}
+   return
+  }
+  if(state().mode!=='play'){if(state().mode!=='pause')endVoice();return}
+  if(!opened)boot()
+  if(r!==run||leg!==r.stage){
+   const fresh=run!==r
+   run=r;leg=r.stage;seen.clear();lastS=r.s;started=false;lastCue=r.elapsed-30
+   if(fresh){endVoice();wasTunnel=false;if(enabled&&!manual&&!paused)choose(read('band',4),false)}
+  }
+ }
+ function tick(r,mist){
+  if(!r.started||r.result||r.fall||r.pending)return
+  if(leg!==r.stage)page(r)
+  if(!started){
+   started=true
+   if(!r.splits.length)say(r.cup?'wars':r.timed?'apples':'hello')
+   else if(r.stage===6)say('night')
+   else if(r.stage%2===0)say('station')
+  }
+  const inside=tunnel(r.s)
+  if(wasTunnel!==inside){
+   wasTunnel=inside;volume();if(inside)staticSound()
+  }
+  say(cueAt(lastS,r.s,mist,band));lastS=r.s
+  if(r.cup&&r.rival&&!r.rival.standby&&!r.rival.arrived&&r.s>r.rival.s+13&&!r.leadChange){
+   r.leadChange=true;say('pass')
+  }
+ }
+ function key(k){
+  if(box.open&&/^Digit[123]$/.test(k)){choose(Number(k.at(-1))-1);return true}
+  if(['Equal','Minus','NumpadAdd','NumpadSubtract'].includes(k)){
+   setVolume(level+(['Equal','NumpadAdd'].includes(k)?5:-5));return true
+  }
+  return false
+ }
+ box.addEventListener('keydown',e=>{if(key(e.code)){e.preventDefault();e.stopPropagation()}})
+ $('fmHelp').textContent='Choose a music folder or add individual files. Audio stays on your device.'
+ update()
+ return {open,sync,advance,toggle,say,page,tick,key,display:()=>!enabled?'Radio off':announce?'RJ Meera · Pahaadi FM':(band===3?'Tape':stations[band][0])+' · '+display(),duck(){
+  duck=true;clearTimeout(duckTimer);volume();duckTimer=setTimeout(()=>{duck=false;volume()},650)
  }}
 }

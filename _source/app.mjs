@@ -1,4 +1,5 @@
-import {entry,queues,score,cash,partCost} from './contest.mjs'
+import {entry,share,cash,extraFare,offer,accept} from './contest.mjs'
+import {briefings} from './brief.mjs'
 import {raceMenu,raceHud,raceSheet} from './wars-ui.mjs'
 import {Resolution} from './adaptive.mjs'
 import {tripLog} from './log.mjs'
@@ -130,7 +131,7 @@ function arrange(dt){
  camera.position.copy(pos);camera.rotation.set(atan2(dir.y,Math.hypot(dir.x,dir.z))+pitch,-atan2(dir.x,-dir.z)-yaw,tilt,'YXZ')
  camera.fov=fov;camera.updateProjectionMatrix()
  document.body.classList.toggle('inside',cam===1&&!home&&!lookBack&&!r.fall&&!r.parked)
- if(cam===1&&!home&&!lookBack&&!r.fall&&!r.parked)cockpit(cab,cab.width,cab.height,r.steer,gear(),Math.round(speed*3.6),'KALPA  •  '+stampAt(s),time)
+ if(cam===1&&!home&&!lookBack&&!r.fall&&!r.parked)cockpit(cab,cab.width,cab.height,r.steer,gear(),Math.round(speed*3.6),radio?.display()||'KALPA  •  '+stampAt(s),time)
  animate(time,hero.group.position,p.a+bodySpin,s,home?null:r);
  renderer.render(scene,camera)
 }
@@ -226,14 +227,15 @@ function clock(seconds){
 }
 function advisory(){
  const r=run,s=r.s
- if(r.fall)return ''
+ if(r.fall||r.waiting)return ''
  if(r.auto)return ''
  if(r.hazard){
   const h=r.hazard,left=h.s-s
   if(left> -12){
    const metres=left>6?' · '+Math.round(left)+' m':''
    if(loose(h)){
-    const speed=abs(r.v)*3.6>slideLimit?'Brake to 45 km/h':'Hold ≤ 45 km/h'
+    const target=r.cup?35:slideLimit
+    const speed=(abs(r.v)*3.6>target?'Brake to ':'Hold ≤ ')+target+' km/h'
     const lane=h.kind==='block'?' · Pass right':''
     if(h.hit&&r.d<.6)return 'Blocked · Reverse, then pass right · ≤ 45 km/h'
     return 'Landslide'+metres+' · '+speed+lane
@@ -253,7 +255,7 @@ function advisory(){
  if(weak)return 'Weak rail on the '+(weak[2]<0?'left':'right')+'  ·  Slow down'
  if(bends.some(c=>c-s>57&&c-s<130))return 'Hairpin ahead  ·  Slow down'
  if(tunnel(s,43)&&!tunnel(s))return 'Tunnel  ·  Automatic lights'
- if(roadKind(s+42)===2&&roadKind(s)!==2)return 'Gravel ahead  ·  Brake early'
+ if(roadKind(s+42)===2&&roadKind(s)!==2)return run.cup?'Gravel ahead  ·  Brake to 45 km/h':'Gravel ahead  ·  Brake early'
  if(roadKind(s+42)===5&&roadKind(s)!==5)return 'Ruts ahead  ·  Slow down'
  if(r.rail)return 'Steer away from the roadside'
  if(r.started&&r.fleet.some(c=>c.dir===1&&c.s-s>11&&c.s-s<60&&!c.yieldFor&&r.d<-.45))return 'H  ·  Ask for room to pass'
@@ -275,9 +277,10 @@ function hud(){
  $('velocity').textContent=loose(run.hazard)&&abs(v)*3.6>slideLimit?Math.ceil(abs(v)*3.6):Math.round(abs(v)*3.6);$('gear').textContent=gear();
  $('take').hidden=!auto;document.body.classList.toggle('auto',auto)
  $('tip').hidden=auto||run.started
- $('tip').textContent=run.cup?(run.cup.format!=='full'?'Rolling start   ·   ↑ Chase Star   ·   B Look back':'↑ Give chase   ·   B Look back'):run.timed?'↑ Start clock   ·   Clean pass +2 s   ·   Impact −3 s':'↑ Accelerate   ·   ↓ Brake   ·   Space Handbrake'
+ $('tip').textContent=run.cup?(run.cup.rounds.length?'↑ Depart   ·   P Roadside pickup':'↑ Chase Star   ·   B Look back'):run.timed?'↑ Start clock   ·   Clean pass +2 s   ·   Impact −3 s':'↑ Accelerate   ·   ↓ Brake   ·   Space Handbrake'
  $('schedule').hidden=auto||!!run.cup
  raceHud($,run)
+ if(run.started&&!run.pickup&&offer(run))radio.say('stop')
  $('condition').hidden=auto
  $('deadline').hidden=!run.timed
  $('clock').textContent=clock(run.clock)
@@ -353,15 +356,15 @@ function page(next){
   if(r.cup)raceSheet($,r,check,done,won)
   $('overlay').querySelector('.sheet').scrollTop=0
  }
- document.activeElement?.blur();sound()
+ document.activeElement?.blur();radio.page(r);sound()
  if(mode==='play')hud()
  arrange(-1);stamp=performance.now();if(!raf&&mode==='play')raf=requestAnimationFrame(frame)
 }
 function begin(auto=false,start=Number($('start').value),timed=false){
- startAt=start;run=new Run(start,auto,timed);page('play')
+ change(timed?3:0);startAt=start;run=new Run(start,auto,timed);page('play')
 }
 function startCup(format){
- const cup=entry(format);startAt=cup.legs[0][0]
+ change(0);const cup=entry(format);startAt=cup.legs[0][0]
  run=new Run(startAt,false,false,null,undefined,cup)
  page('play')
 }
@@ -372,6 +375,7 @@ function retry(){
 function order(choice){
  if(!run.resolve(choice))return
  page('play')
+ if(['repair','both'].includes(choice))radio.say('repair',1)
  const spent=meals[choice]
  const summary=({skip:'Back on the road',repair:'Bus repaired',chai:'Chai break',meal:'Fully rested',both:'Bus repaired  ·  Fully rested'})[choice]
  status(summary+(spent?'  ·  '+spent+' s stop':''))
@@ -385,7 +389,7 @@ function toggle(){
   else if(run.result==='arrived')begin(run.auto,startAt,run.timed)
   else retry()
  }
- else if(mode==='menu')begin(false,undefined,true)
+ else if(mode==='menu')$('race').click()
 }
 function take(){run.take();keys={};hud();status('You’re driving  ·  Keep left',1.8)}
 function mist(on){
@@ -400,13 +404,20 @@ function step(dt){
  time+=dt
  for(let q=dt;q>0;q-=1/90){
   run.tick(keys,Math.min(1/90,q))
+  radio.tick(run,showForest())
   for(let e of run.events){
    if(e.kind==='hit'){
     thump(e.hp)
-    status((e.hp===10?'Collision':'Roadside impact')+'  ·  −'+e.hp+' HP'+(run.cup?'  ·  −'+cash(e.hp*partCost):run.timed?'  ·  −3 s':''),2,true)
+    status((e.hp===10?'Collision':'Roadside impact')+'  ·  −'+e.hp+' HP'+(run.cup?'  ·  −'+(e.hp===10?5:2)+' rep':run.timed?'  ·  −3 s':''),2,true)
    }
    if(e.kind==='fall'||e.kind==='rollImpact')thump(10)
    if(e.kind==='jolt')thump(4)
+   if(e.kind==='slide'&&e.type!=='works')radio.say(e.type==='barricade'?'gate':'slide',1)
+   if(e.kind==='rough'){status('Rough ride  ·  −'+e.loss+' rep',2,true);radio.say('bump')}
+   if(e.kind==='trouble')radio.say('trouble',2)
+   if(e.kind==='clear')status('Dispute settled  ·  ↑ Accelerate',2.3)
+   if(e.kind==='boarded')status(e.n+' aboard  ·  +'+cash(e.n*extraFare)+'  ·  +'+(e.n*5)+' rep',2.6)
+   if(e.kind==='missedGroup')status('Missed the pickup',1.7,true)
    if(e.kind==='slide'&&e.type!=='barricade'&&!muted&&context?.state==='running'){
     const base=context.currentTime
     for(let j=0;j<12;j++){
@@ -417,10 +428,10 @@ function step(dt){
      a.connect(g).connect(context.destination);a.start(t);a.stop(t+.5)
     }
    }
-   if(e.kind==='debris')status((e.barrier?'Roadblock':'Rock impact')+'  ·  −10 HP'+(run.cup?'  ·  −'+cash(10*partCost):run.timed?'  ·  −3 s':''),1.4,true)
+   if(e.kind==='debris')status((e.barrier?'Roadblock':'Rock impact')+'  ·  −10 HP'+(run.cup?'  ·  −5 rep':run.timed?'  ·  −3 s':''),1.4,true)
    if(e.kind==='starArrived'&&!run.boarding){
-    const n=queues[run.rival.stop]
-    status('Star arrived  ·  '+(n-score(n))+' still waiting',2.7)
+    const n=share(run,false)
+    status('Star arrived  ·  '+n+' still waiting',2.7)
    }
    if(e.kind==='pass')status('Clean pass'+(run.timed?'  ·  +2 s':''),1.7)
    if(e.kind==='checkpoint')log.record(run)
@@ -454,9 +465,10 @@ function input(k){
 }
 function wire(){
  radio=stereo($,()=>({
-  muted,paused:mode==='pause',
+  muted,mode,
   pauseIfDriving(){if(mode==='play')page('pause')},
-  listen(){muted=false;if(mode==='pause')page('play');else sound()}
+  resume(){if(mode==='pause')page('play')},
+  listen(){muted=false;sound()}
  }))
  for(let [dist,label] of stops){
   for(let el of ['start','stage']){
@@ -471,12 +483,13 @@ function wire(){
  $('watch').onclick=()=>begin(true,+$('stage').value)
  
  raceMenu($,startCup,radio)
- $('race').onclick=()=>begin(false,undefined,true)
+ briefings($,begin)
 
  $('forestSwitch').onchange=e=>mist(e.target.checked)
  for(const id of ['repair','meal','chai','both'])$(id).onclick=()=>order(id)
  $('retry').onclick=retry
- $('drive').onclick=()=>begin();$('ride').onclick=()=>begin(true)
+ $('overlay').onclick=e=>{if(mode==='pause'&&e.target===$('overlay'))page('play')}
+ $('pickup').onclick=()=>{if(mode==='play'&&accept(run)){keys.down=keys.space=false;$('pickup').blur()}}
  $('take').onclick=()=>{take();$('take').blur()};$('menu').onclick=home;$('resume').onclick=$('pause').onclick=toggle;
  $('cam').onclick=()=>change(cam+1);$('camera').onchange=e=>change(e.target.selectedIndex)
  $('quality').onchange=e=>{setting=e.target.selectedIndex;quality.value=1;quality.reset();resize()}
@@ -493,7 +506,7 @@ function wire(){
  })
  const map={KeyW:'up',KeyS:'down',KeyA:'left',KeyD:'right',ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',Space:'space',KeyB:'back',KeyH:'horn'}
  window.addEventListener('keydown',e=>{
-  if(e.altKey||e.ctrlKey||e.metaKey||$('info').open||$('musicBox').open||$('dispatch').open)return
+  if(e.altKey||e.ctrlKey||e.metaKey||$('info').open||$('musicBox').open||$('dispatch').open||$('brief').open)return
   const k=e.code
   if(e.target===$('dial')&&k!=='Tab')$('dial').blur()
   if(['INPUT','SELECT'].includes(e.target.tagName)&&e.target!==$('dial')&&k!=='Escape')return;
@@ -502,6 +515,8 @@ function wire(){
   if(e.repeat)return
   if(k==='KeyV'&&mode==='menu'){$('wars').click();return}
   if(k==='KeyJ'){radio.open();return}
+  if(radio.key(k)){e.preventDefault();return}
+  if(k==='KeyP'&&mode==='play'&&run.cup){$('pickup').click();return}
   if(['play','menu'].includes(mode)){
    if(k==='KeyK'){radio.toggle();return}
    if(k==='BracketRight'||k==='BracketLeft'){radio.advance(k==='BracketRight'?1:-1);return}
@@ -516,13 +531,13 @@ function wire(){
   }
   if(k==='Enter'){if(mode==='play'&&run.auto)take();else toggle();return}
   if(k==='Escape'||k==='KeyP'){if(mode==='done')home();else if(['play','pause'].includes(mode))toggle();return}
-  if(mode==='menu'&&map[k]==='up')begin(false,undefined,true)
+  if(mode==='menu'&&map[k]==='up')$('race').click()
   if(map[k])input(map[k])
  })
  window.addEventListener('keyup',e=>{release(map[e.code])})
  window.addEventListener('blur',()=>{
   keys={}
-  setTimeout(()=>{if(mode==='play'&&!document.hasFocus()&&document.activeElement?.tagName!=='IFRAME')page('pause')},0)
+  setTimeout(()=>{if(mode==='play'&&!document.hasFocus())page('pause')},0)
  })
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='play')page('pause')})
  window.addEventListener('resize',resize)

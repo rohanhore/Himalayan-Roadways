@@ -8,8 +8,9 @@ const {tripLog}=await import('./log.mjs')
 const data=await unpack()
 forestEdge(data)
 const {list}=planBlossoms(data.edge,data.trees)
+console.log("by leg",[0,3000,6000,10000,13000,16000,19000].map((s,i,a)=>list.filter(t=>t.s>=s&&t.s<(a[i+1]||21000)).length))
 console.log('Flowering trees',list.length,'petal sources',list.filter(t=>t.petals).length)
-assert(list.length>=30&&list.length<70)
+assert(list.length>=70&&list.length<480)
 for(const p of list){
  assert(Math.abs(p.d)>5.9)
  assert(list.every(t=>p===t||Math.hypot(p.s-t.s,p.d-t.d)>=4.14))
@@ -45,14 +46,14 @@ for(const [from,end,name] of [[1810,2320,'Kufri'],[19373,19920,'Kalpa']]){
   for(let i=0;i<14000&&run.s<end&&!run.result;i++){
    if(i%9===0){
     const yaw=clamp((-1.92-run.d)/7,-.16,.16)
-    const u=(yaw-run.heading)*7.5+curvature(run.s+.14*run.v)*run.v
+    const u=(yaw-run.heading)*7.5+.82*curvature(run.s+.14*run.v)*run.v
     const next={left:u<-.06,right:u>.06,up:run.v<11.4,down:run.v>12}
     if(next.left!==input.left||next.right!==input.right)changes++
     input=next;count++;error+=Math.abs(run.d+1.92)
    }
    run.tick(input,1/90)
   }
-  console.log(name,'Direct',changes,'key changes, mean lane error',(error/count).toFixed(3),'m, impacts',run.hits)
+  console.log(name,'Light',changes,'key changes, mean lane error',(error/count).toFixed(3),'m, impacts',run.hits)
   assert(run.s>=end&&!run.result&&!run.hits)
  }
 }

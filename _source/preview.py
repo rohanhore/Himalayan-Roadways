@@ -1,20 +1,29 @@
-"""Preview the game via HTTP on this computer. Serves only index.html."""
+"""Preview the game via HTTP on this computer. Serves the game and its music folders."""
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import shutil
+import re
 import webbrowser
 
 game = Path(__file__).resolve().parent.parent / 'index.html'
 
 class GamePage(BaseHTTPRequestHandler):
     def do_GET(self):
-        if self.path.split('?')[0] not in ('/', '/index.html'):
+        path = self.path.split('?')[0]
+        if path in ('/', '/index.html'):
+            file = game
+        elif re.fullmatch(r'/music/(home/theme|(pahaadi|musafir|yaadein)/0[1-7])\.mp3', path):
+            file = game.parent / path[1:]
+        else:
             self.send_error(404)
             return
-        with game.open('rb') as f:
+        if not file.is_file():
+            self.send_error(404)
+            return
+        with file.open('rb') as f:
             self.send_response(200)
-            self.send_header('Content-Type', 'text/html; charset=utf-8')
-            self.send_header('Content-Length', str(game.stat().st_size))
+            self.send_header('Content-Type', 'audio/mpeg' if file.suffix == '.mp3' else 'text/html; charset=utf-8')
+            self.send_header('Content-Length', str(file.stat().st_size))
             self.send_header('Cache-Control', 'no-store')
             self.end_headers()
             shutil.copyfileobj(f, self.wfile)

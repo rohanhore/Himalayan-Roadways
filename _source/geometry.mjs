@@ -62,3 +62,30 @@ for(let k of ['car','taxi','bus','lorry']){
  console.log(k,'tyre clearance m',low,high)
  assert(Math.max(-low,high)<.023)
 }
+
+// Render each pickup state with real Three.js geometry and a lightweight
+// canvas proxy. This catches failures missed by the races without a renderer.
+{
+ const {stands}=await import('./stands.mjs')
+ const {entry,accept}=await import('./contest.mjs')
+ const {Run}=await import('./drive.mjs')
+ const scene=new T.Scene(),show=stands(scene)
+ show(null)
+ for(const format of ['trial','sprint','full']){
+  const cup=entry(format),run=new Run(cup.legs[0][0],false,false,null,42,cup)
+  const group=run.pickups[0];assert(group)
+  const riders=scene.children[0],tag=riders.children.find(x=>x.isSprite)
+  run.s=group.s-180;show(run);assert(riders.visible&&!tag.visible)
+  run.s=group.s-145;show(run);assert(riders.visible&&tag.visible)
+  assert(Number.isFinite(tag.scale.x)&&tag.scale.x>=3.3)
+  const bags=riders.children[10]
+  assert(bags.visible);group.suspect=true;show(run);assert(!bags.visible)
+  assert(accept(run));show(run);assert(!tag.visible)
+  run.pickup=null;group.done=true;show(run);assert(!riders.visible)
+  run.s=run.next-45;show(run)
+  run.rival.arrived=true;show(run)
+  run.pending=true;show(run)
+  assert(!scene.children.some(x=>x.visible))
+ }
+ console.log('Roadside passengers, luggage, marker, approach and stand visibility passed')
+}

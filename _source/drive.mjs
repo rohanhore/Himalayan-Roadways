@@ -1,4 +1,4 @@
-import {dispatch,service,settle,sabotage,moveStar,rivalContact,copyCup} from './contest.mjs'
+import {curbTick,loseTrust,quote,accounts,dispatch,service,settle,sabotage,moveStar,rivalContact,copyCup} from './contest.mjs'
 import {split} from './log.mjs'
 import {END,bridge,roadKind,surfaceInfo,town,bends,tunnel} from './road.mjs'
 export const clamp=(a,l=0,h=1)=>Math.max(l,Math.min(h,a)),lerp=(a,b,t)=>a+(b-a)*t;
@@ -152,6 +152,9 @@ export class Run{
     if(abs(dist-offset)>.75){if(h.last===axle)h.last=0;continue}
     if(h.last===axle||abs(this.v)<.2)continue
     h.last=axle
+    if(this.cup&&this.shockMark!==h.s&&abs(this.v)>35/3.6){
+     this.shockMark=h.s;loseTrust(this,3)
+    }
     this.axle=axle;this.shock=.39
     this.shake=max(this.shake,.23+abs(this.v)*.032)
     this.v*=.94
@@ -191,6 +194,7 @@ export class Run{
  }
  resolve(choice){
   const cost=meals[choice],fix=choice==='repair'||choice==='both'
+  if(this.cup&&fix&&quote(this.hp)>accounts(this)[0].net)return false
   if(!this.pending||typeof cost!=='number'||(fix&&this.hp===100)||this.timed&&this.clock<=cost)return false
   this.pending=false;this.elapsed+=cost
   if(this.timed)this.clock-=cost
@@ -217,6 +221,7 @@ export class Run{
  }
  hit(hp){
   if(this.result)return
+  if(this.cup)this.cup.loss+=hp===10?5:2
   this.hp=max(0,this.hp-hp);this.hits++;this.shake=hp===10?1:.58
   if(this.timed)this.clock-=3
   for(const c of this.fleet)if(c.dir===1&&abs(c.s-this.s)<22)c.passed=true
@@ -250,7 +255,7 @@ export class Run{
    // distant cars match a common cruising speed to prevent long convoys.
    const cruiseSpeed=c.dir<0?lerp(c.base,13.4,ease(84,245,delta)):this.auto?16.7:lerp(c.base,11.1,ease(87,235,delta))
    let target=cruiseSpeed*(c.yieldFor>0?.67:1)
-   const star=this.rival
+   const star=this.rival?.standby?null:this.rival
    const hazard=this.hazard||(star&&this.slides.find(h=>Math.abs(h.s-star.s)<156&&h.kind!=='gravel'))
    if(hazard&&hazard.kind!=='gravel'){
     const dist=hazard.s-this.s
@@ -379,8 +384,9 @@ export class Run{
    if(this.fall.age>=(this.fall.topple?1.95:1.31))return this.end(this.fall.topple?'toppled':'fell')
    return
   }
+  if(this.cup&&curbTick(this,k,dt))return this.result
   if(this.boarding){settle(this,dt);return this.result}
-  if(!this.started&&!k.up&&!k.down)return
+  if(!this.started&&!k.up&&!k.down&&!this.pickup)return
   this.started=true;this.elapsed+=dt
   this.shake=max(0,this.shake-dt*1.64)
   if(this.timed&&(this.clock-=dt)<=0)return this.end('late')
@@ -400,6 +406,12 @@ export class Run{
    if(this.hazard&&abs(this.s-this.hazard.s)<80)target=min(target,10)
    target=max(0,min(target,Math.sqrt(max(0,END-this.s)*7.2)))
    this.v+=clamp((target-this.v)*2.6,-6,3.7)*dt
+  }else if(this.pickup){
+   const room=max(0,this.pickup.s-this.s-1)
+   let target=min(17,Math.sqrt(11.9*room))
+   for(const c of [...this.fleet,this.rival])if(c&&c.dir!==-1&&c.d<.4&&c.s>this.s&&c.s-this.s<48)
+    target=min(target,max(0,c.v+(c.s-this.s-15)*.7))
+   this.v=max(0,this.v+clamp(target-this.v,-10*dt,3.6*dt))
   }else if(k.space){this.v=sign(old)*max(0,abs(old)-dt*13*grip);this.stop=0}
   else if(k.down){
    if(this.v>0){this.v=max(0,this.v-(3.6+this.pressure*6.8*grip+grade*9.81)*dt);this.stop=0}
@@ -409,7 +421,7 @@ export class Run{
    if(k.up)this.v=min(25,this.v+dt*(this.v<0?7.3:4.94*grip-9.81*grade-.0047*old**2-.051*old))
    else this.v=sign(old)*max(0,abs(old)-dt*(.58+max(0,grade*9.81*sign(old))))
   }
-  this.brake=!!(k.down||k.space||this.auto&&(this.v-old)<-.9*dt)
+  this.brake=!!(k.down||k.space||(this.auto||this.pickup)&&(this.v-old)<-.9*dt)
   const smooth=(a,b,h)=>lerp(a,b,1-Math.exp(-dt*h))
   const speed=abs(this.v),rate=clamp(1-this.d*turn,.89,1.11)
   this.wheel=smooth(this.wheel,steer,steer?8.6:12)
@@ -420,12 +432,15 @@ export class Run{
    const lane=-2.03+4.1*ease(-87,-48,x)*ease(40,9,x)
    this.vx=smooth(this.vx,clamp((lane+.12*sin(this.s/29)-this.d)*1.5,-2.3,2.3),6.7)
    this.heading=Math.atan2(this.vx,max(7,speed))
+  }else if(this.pickup){
+   const aim=clamp((-2.52-this.d)*1.3,-2.95,2.95)
+   this.vx=smooth(this.vx,aim,5.3)*clamp(speed/3)
+   this.heading=Math.atan2(this.vx,max(6,speed));this.wheel=0
   }else{
-   // Direct steering. Releasing the keys straightens the wheels, but
-   // neither bends nor a timer steer the bus back towards the centreline.
+   // Supply 18% of the curve yaw. Leave the lane and line to the driver.
    const gain=min(.055, .53/max(1,speed))*grip*(.91+.09*ease(0,25,this.energy))
    const rut=type===5?.021*sin(this.s*.32):0
-   this.heading+=this.wheel*gain*this.v*dt-curve+rut*dt*clamp(speed/6)
+   this.heading+=this.wheel*gain*this.v*dt-.82*curve+rut*dt*clamp(speed/6)
    this.heading=clamp(this.heading,-1.15,1.15)
    this.vx=this.v*sin(this.heading)
   }
@@ -435,6 +450,13 @@ export class Run{
   if(!this.auto)this.edge(dt)
   if(this.result||this.fall)return this.result
   this.slideContact();if(this.result||this.fall)return this.result
+  if(this.cup){
+   if(type!==2)this.gravelHit=false
+   if(type===2&&speed>45/3.6&&!this.gravelHit){
+    this.gravelHit=true;this.shake=max(this.shake,.48)
+    this.axle=1;this.shock=.36;loseTrust(this,3)
+   }
+  }
   this.contacts()
   if(this.cup&&!this.result)rivalContact(this)
   if(this.result)return this.result

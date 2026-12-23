@@ -1,4 +1,4 @@
-# Himalayan Roadways V6.5 source
+# Himalayan Roadways V6.6 source
 
 The playable game is in the repository root. Edit the files in this directory to change the game.
 
@@ -12,11 +12,11 @@ npm run build
 npm test
 ```
 
-The first command downloads the build dependencies. The build writes `../index.html`. This file contains all scripts, fonts, scenery and recordings. Open it locally in a recent browser with WebGL 2 and gzip decompression support. The optional YouTube player needs a web origin. Run `python3 preview.py` here to test the release via localhost.
+The first command downloads the build dependencies. Run `python3 verify.py` to validate the release assets. The build writes `../index.html`. This file contains all scripts, fonts, scenery and recordings. Open it locally in a recent browser with WebGL 2 and gzip decompression support. The numbered station tracks and home MP3 use a web origin. My Cassette also works offline. Run `python3 preview.py` here to test the release via localhost.
 
 ## Check race balance
 
-Run `node test-wars.mjs --balance` inside this directory for a longer sweep of 48 full-route races. The inputs vary the top speed, the gap before a pass and the rockfall plan. The test reports net earnings, defensive moves, lead changes, barricades and the share of distance Star spent at 75 km/h or more. It also checks the rival against nearby traffic for overlaps. This is a reproducible driving test. Human win rates will differ.
+Run `node test-wars.mjs --balance` for 18 scripted races covering three formats, three pickup strategies and two route seeds. The test reports reputation, passengers collected on the road, disruption counts, traffic overlaps and the percentage of moving distance above 50 km/h. Human win rates will differ.
 
 ## Edit the drive
 
@@ -24,20 +24,20 @@ Run `node test-wars.mjs --balance` inside this directory for a longer sweep of 4
 - `stands.mjs` draws the yellow lane, stop signs, passengers and the rival marker. `wars-ui.mjs` manages route selection, the scoreboard and the ticket summary.
 - `test-wars.mjs` covers signals, blocks, counter-passes, oncoming traffic, missed pickups, winning and losing splits, collision damage, service costs and retries. Its driving tests only send steering, throttle, horn, braking and stop decisions.
 
-- `page.html.in`, `style.css` and `app.mjs` contain the menus, input, cameras, sound and jump points.
-- `road.mjs` and `drive.mjs` contain the route clock, checkpoints, bidirectional traffic simulation, collisions, direct steering and tour speed profile. In `drive.mjs`, `slideLimit` controls rollover speed and `slideContact` applies a separate jolt to each axle.
+- `page.html.in`, `brief.mjs`, `style.css` and `app.mjs` contain the menus, input, cameras, sound and jump points.
+- `road.mjs` and `drive.mjs` contain the route clock, checkpoints, bidirectional traffic simulation, collisions, 18% curve assistance and tour speed profile. In `drive.mjs`, `slideLimit` controls rollover speed and `slideContact` applies a separate jolt to each axle.
 - `express.mjs` builds the rival’s panoramic windows, bodywork, roof fans, route displays and lights.
 - `vehicle.mjs`, `traffic.mjs` and `cabin.mjs` define the vehicles, oncoming traffic, dashboard and tyre contact.
-- `stereo.mjs` manages Pahadi FM. Edit the station names, track IDs and credits in `stations.mjs`. Local files are never uploaded. The only built-in recordings are the two instrumentals and bus effects. YouTube loads only after a song or playlist is chosen for streaming. Separate links can also open YouTube Music.
+- `stereo.mjs` controls Pahaadi FM, volume, announcements and local playback. `stations.mjs` reads tags, interprets filenames and locates route cues. See [the music guide](../music/README.md). Rebuild to update embedded Meera clips or the tuning sound.
 - `log.mjs` builds per-leg summaries and the in-browser first arrival record. `adaptive.mjs` adjusts automatic resolution.
-- `test-stereo.mjs` tests local playback and YouTube events with simulated media players. `test-hills.mjs` checks tree placement, checkpoint timing, steering and resolution controls. Live playback and GPU testing remain separate checks.
+- `test-stereo.mjs` checks ID3 parsing, Unicode, local folder loading, audio controls, RJ cues and missing tracks with a simulated media player. `test-hills.mjs` checks tree placement, checkpoint timing, steering and resolution controls. Live playback and GPU testing remain separate checks.
 - `tunnels.mjs` builds the curved tunnel lining, the exterior rock cut and the open gallery. `season.mjs` draws blossoms, moving petals and orchard fruit.
 - `slides.mjs` renders loose shale, rocks, dust, the work site and the striped roadblock. The event plan and impact rules live in `drive.mjs`. The optional fifth argument to the Run constructor fixes a seed for tests.
 - `cascade.mjs` builds the waterfall, spray and wet ledges.
 - `forest.mjs`, `world.mjs` and `atmosphere.mjs` draw the valley, water, trees, sky, shadows and lighting.
 - `roadside.mjs`, `places.mjs` and `mesh.mjs` construct the road, signs, settlements and landmarks.
 - `assets/` contains the texture, font and sound files, along with licences. The bus uses one recorded horn.
-- `geometry.mjs` checks road coverage and contact geometry. `test.mjs` checks route completion and controls. Run `node pack.mjs --qa` for a local preview with gameplay test buttons in `qa-preview.html`. This leaves the release file untouched.
+- `geometry.mjs` checks road coverage, contact geometry and visibility of roadside pickups. `test.mjs` checks route completion and controls. Run `node pack.mjs --qa` for a local preview with gameplay test buttons in `qa-preview.html`. This leaves the release file untouched.
 
 ## Optional terrain regeneration
 

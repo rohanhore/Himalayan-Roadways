@@ -255,7 +255,7 @@ export function roadside(scene,rock,clock,coach,attach,drop,small,apple){
   const [x,y,z,s,d]=edge.subarray(i,i+5);
   if(tunnel(s)||bridge(s)||abs(d)<4.79)continue
   if(orchard.trees.has(i))floweringTree(blocks,bloom,x,y,z,orchard.trees.get(i))
-  if(((s>6190&&s<6460)||(s>6585&&s<6820)||(s>7750&&s<7930))&&d>5.97&&d<12.1){
+  if(!orchard.trees.has(i)&&((s>6190&&s<6460)||(s>6585&&s<6820)||(s>7750&&s<7930))&&d>5.97&&d<12.1){
    const cell=(s/4.9|0)*2+(d>8.9?1:0)
    if(!grove.has(cell)){
     grove.add(cell)

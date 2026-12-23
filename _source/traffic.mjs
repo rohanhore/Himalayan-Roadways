@@ -18,7 +18,7 @@ export function traffic(scene){
   showStop(home?null:r)
   if(coach)coach.group.visible=tag.visible=false
   const x=r.rival
-  if(!home&&x&&!r.result){
+  if(!home&&x&&!x.standby&&!r.result){
    if(!coach){coach=vehicle('bus',1,false,true);scene.add(coach.group);tag=marker(scene)}
    const u=x.s,d=x.d
    const dist=Math.abs(u-r.s)

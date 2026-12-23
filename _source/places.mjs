@@ -396,8 +396,8 @@ export function places({lo,hi,turf,blocks,glass,bulbs,stone,flags,unit,sign,post
 }
 
 export function passengers(blocks,rnd,pick){
- function people(s,d,base,shirt,scale){
-  const k=scale||.89+.16*rnd(),ya=-route(s).a+rnd()*4.71
+ function people(s,d,base,shirt,scale,waving=false){
+  const k=scale||.89+.16*rnd(),ya=waving?0:-route(s).a+rnd()*4.71
   const [x,y,z]=base||at(s,d,-.05)
   const pt=(u,v,w)=>[x+k*(cos(ya)*u+sin(ya)*w),y+k*v,z+k*(-sin(ya)*u+cos(ya)*w)]
   const skin=pick([0xa76340,0x964d2f,0xc58451,0x874330])
@@ -407,6 +407,7 @@ export function passengers(blocks,rnd,pick){
   for(let e of [-1,1]){
    blocks.beam(pt(e*.103,.91,0),pt(e*.148,.09,e*.076),.139,.168,pants)
    blocks.box(...pt(e*.148,.07,.052+e*.076),.158,.113,.28,iron,ya)
+   if(waving&&e===1)continue
    let f=.02+rnd()*.27
    blocks.beam(pt(e*.17,1.33,0),pt(e*.265,1.05,.05),.143,.145,cloth)
    blocks.beam(pt(e*.265,1.05,.05),pt(e*.21,.8+f,.09+f*.6),.112,.116,cloth)

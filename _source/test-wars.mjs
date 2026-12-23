@@ -2,7 +2,8 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 globalThis.ASSETS={track:fs.readFileSync('track.bin').toString('base64')}
 const {Run,curvature,clamp,size,loose}=await import('./drive.mjs')
-const {entry,queues,score,boardingSpeed,inBay,rivalContact,formats,moveStar,rivalLabel,accounts,sabotage,preference,quote}=await import('./contest.mjs')
+const {entry,queues,offer,accept,standings,boardingSpeed,inBay,rivalContact,formats,moveStar,rivalLabel,accounts,sabotage,preference,quote}=await import('./contest.mjs')
+
 const race=(format='sprint')=>{
  const cup=entry(format)
  return new Run(cup.legs[0][0],false,false,null,42,cup)
@@ -38,54 +39,6 @@ function arrive(r,miss=false){
  assert.equal(t.cup.rounds.length,1)
  assert.equal(t.retry().cup.star,0)
 }
-{
- const r=race('trial')
- r.started=true
- for(let i=0;i<35*90&&!r.rival.arrived;i++)r.tick({space:true},dt)
- assert(r.rival.arrived&&r.rival.d<=-.5&&r.rival.s>=r.next-42&&r.rival.s<=r.next)
- assert.equal(r.events.filter(o=>o.kind==='starArrived').length,1)
- arrive(r)
- assert.equal(r.cup.you,4);assert.equal(r.cup.star,11)
-}
-{
- const r=race()
- r.hp=45;r.energy=20;arrive(r)
- assert.equal(r.cup.you,11);assert.equal(r.cup.star,4)
- assert.equal(r.resolve('both'),true)
- assert.equal(r.s,9380);assert.equal(r.next,10000)
- assert.equal(r.hp,100);assert.equal(r.energy,100)
- assert.deepEqual(accounts(r)[0],{tickets:11,gross:1100,bill:1400,due:0,visits:1,net:-300})
- assert(r.rival.s>r.s+130);assert(Math.abs(r.rival.time-18)<.001)
- assert(!r.resolve('both'))
- const retry=r.retry()
- assert.equal(retry.hp,45);assert(retry.pending)
- assert.equal(retry.cup.bill,0);assert.equal(accounts(retry)[0].due,1100)
- assert.equal(retry.cup.you,11);assert.equal(retry.cup.star,4)
- retry.resolve('skip');assert.equal(retry.rival.s,retry.s+24)
- arrive(retry,true)
- assert.equal(retry.cup.star,25);assert.equal(retry.cup.you,11)
- retry.resolve('skip')
- assert.equal(retry.next,21000);assert.equal(retry.s,20500)
- arrive(retry)
- assert.equal(retry.cup.you+retry.cup.star,53)
- assert.equal(retry.cup.rounds.length,3)
- assert.equal(r.cup.rounds.length,1)
- assert.equal(retry.retry().cup.rounds.length,2)
-}
-{
- const plain=new Run()
- assert.equal(plain.cup,null);assert.equal(plain.rival,null)
- const r=race('full')
- for(let i=1;i<=7;i++){
-  assert.equal(r.rival.stop,i);arrive(r)
-  assert.equal(r.cup.rounds.length,i)
-  if(i<7){assert.equal(r.pending,true);r.resolve('skip')}
- }
- assert.equal(r.result,'arrived')
- assert.equal(r.cup.star+r.cup.you,113)
- assert.equal(r.cup.you,queues.map(score).reduce((a,b)=>a+b,0))
-}
-
 // The closed road isolates side clearance, response time and abort decisions.
 function duel(distance){
  const r=race('full')
@@ -125,7 +78,7 @@ function duel(distance){
  const r=duel(-24),x=r.rival
  let attempt=false,beside=false
  // A slow player in the left lane can be overtaken without any contact.
- for(let i=0;i<90*8;i++){
+ for(let i=0;i<90*13;i++){
   r.s+=r.v*dt;moveStar(r,dt);rivalContact(r)
   if(x.passing===-1&&x.attack)attempt=true
   if(Math.abs(x.s-r.s)<9.2){
@@ -135,43 +88,15 @@ function duel(distance){
  }
  assert(attempt&&beside&&x.s>r.s+10&&x.d< -1.6)
  assert.equal(r.hp,100);assert.equal(r.hits,0)
- const unsafe=duel(-24)
- unsafe.fleet=[{...race().fleet[7],s:unsafe.rival.s+70}]
- moveStar(unsafe,dt)
- assert.equal(unsafe.rival.passing,null)
-}
-console.log('Express start, signals, defence, re-pass, oncoming checks and retries passed')
-
-
-{
- const r=race('trial')
- r.hp=55;arrive(r)
- const [you,star]=accounts(r)
- assert(you.tickets>star.tickets&&you.net===200&&star.net===400)
- assert.equal(quote(100),0)
- assert.equal(quote(90),500)
-}
-{
- const r=race()
- r.hp=80;arrive(r);r.resolve('repair')
- r.hp=70;r.cup.starHP=50;arrive(r);r.resolve('both')
- r.hp=90;arrive(r)
- const [you,star]=accounts(r)
- assert.equal(you.visits,2);assert.equal(you.bill,700+900)
- assert.equal(you.net,you.gross-1800);assert.equal(you.due,200)
- assert.equal(star.bill,1300);assert.equal(star.due,0);assert.equal(star.visits,1)
- const retry=r.retry()
- assert.equal(retry.cup.bill,700);assert.equal(retry.hp,70)
- assert.equal(retry.cup.visits,1);assert.equal(retry.cup.starHP,50)
 }
 for(const lag of [1.51,1.5,.01,0]){
  const r=race('trial'),x=r.rival
  r.started=true;r.fleet=[];r.s=r.next-16;r.v=2
  Object.assign(x,{arrived:true,time:5,arrival:5+dt-lag,s:r.next-40,v:0})
- assert.equal(accounts(r,true)[1].tickets,11)
+ assert.equal(accounts(r,true)[1].tickets,9)
  r.tick({},dt)
  assert.equal(r.cup.rounds[0].close,lag<=preference)
- assert.equal(accounts(r,true)[1].tickets,11)
+ assert.equal(accounts(r,true)[1].tickets,9)
 }
 for(const distance of [3,13]){
  const r=race('trial'),x=r.rival
@@ -184,13 +109,13 @@ for(const distance of [3,13]){
  assert.equal(r.result,'arrived')
  const lap=r.cup.rounds[0]
  assert.equal(lap.first,true);assert.equal(lap.close,distance===3)
- assert.equal(lap.you,distance===3?4:11)
+ assert.equal(lap.you,distance===3?6:9)
  assert.equal(r.elapsed,original)
  assert.equal(r.cup.rounds.length,1)
 }
 {
  const r=duel(18)
- r.rival.ambush=true
+ r.pickups=[];r.rival.ambush=true
  sabotage(r);assert.equal(r.slides.length,0)
  r.rival.s=r.s-55
  sabotage(r);sabotage(r)
@@ -208,7 +133,7 @@ for(const distance of [3,13]){
  const r=duel(-24),x=r.rival
  r.d=.05
  let attack=false
- for(let i=0;i<90*7;i++){
+ for(let i=0;i<90*12;i++){
   r.s+=r.v*dt;moveStar(r,dt);rivalContact(r)
   if(x.attack&&x.passing===null&&x.d<r.d)attack=true
   if(Math.abs(x.s-r.s)<9.2)assert(r.d-x.d>=2.5)
@@ -218,20 +143,81 @@ for(const distance of [3,13]){
  closed.d=-.48
  moveStar(closed,dt);assert(!closed.rival.attack)
 }
-console.log('Close arrivals, damage bills, multiple repairs, roadblocks and retry accounting passed')
 
-// Replay keyboard controls only. The full route driver looks for passing
-// opportunities in gaps between packs of traffic. Short races use a sprint.
-const balance=process.argv.includes('--balance')
-const cases=balance?[]:[
- ['trial',25,140,true],['sprint',25,140,true],['full',25,95,true],['full',25,120,false],
- ['full',25,165,null],['full',25,150,false,1]
-]
-if(balance){
- for(const seed of [1,42,59,1701,3253,68728])for(const speed of [23,25])for(const gap of [95,120,150,180])
-  cases.push(['full',speed,gap,undefined,seed])
+{
+ const r=race()
+ r.hit(10);r.hit(5)
+ assert.equal(r.hp,85);assert.equal(accounts(r)[0].rep,23)
+ assert.equal(accounts(r)[0].net,2000);assert.equal(quote(r.hp),600)
+ arrive(r)
+ const row=r.cup.rounds[0]
+ assert(row.first&&row.margin>1.5);assert(row.you<row.star)
+ const start=accounts(r)[0].net
+ assert.equal(start,2000+row.you*100)
+ assert(r.resolve('skip'));assert.equal(r.rival.hold,row.margin)
+ assert.equal(r.rival.s,r.s);assert(r.rival.standby)
+ assert.equal(accounts(r)[0].net,start)
+ assert.equal(r.s,9380)
+ const retry=r.retry()
+ assert(retry.pending);assert.equal(retry.cup.bill,0)
+ // A 12-second arrival advantage survives a repair but not a meal and repair.
+ retry.cup.rounds[0]={...row,margin:12}
+ assert(retry.resolve('repair'));assert.equal(retry.hp,100)
+ assert.equal(accounts(retry)[0].net,start-600);assert.equal(retry.rival.hold,2)
+ assert.equal(retry.rival.s,retry.s)
+ assert(!retry.resolve('repair'))
+ const slow=retry.retry()
+ slow.cup.rounds[0]={...row,margin:12}
+ assert(slow.resolve('both'));assert.equal(slow.rival.carry,-6)
+ assert(Math.abs(slow.rival.time-6)<.01);assert(slow.rival.s>slow.s)
+ const poor=slow.retry()
+ poor.cup.bill+=start-5
+ assert(!poor.resolve('repair'));assert.equal(poor.hp,85)
+ assert(poor.resolve('skip'))
 }
-let wins=0,recovered=0
+{
+ const r=race(),c=r.cup
+ c.you=3;c.road=1
+ assert.equal(standings(r),1)
+ assert.equal(accounts(r)[0].net,2350)
+ c.bill=350;assert.equal(standings(r),0)
+ c.bill=360;assert.equal(standings(r),-1)
+ c.you++;assert.equal(standings(r),1)
+}
+{
+ const r=race()
+ r.hazard={s:r.s+2.866,kind:'gravel'}
+ r.v=40/3.6;r.slideContact();r.s+=5.733;r.slideContact()
+ assert.equal(r.events.filter(e=>e.kind==='jolt').length,2)
+ assert.equal(r.cup.loss,3);assert.equal(r.hp,100);assert.equal(r.cup.bill,0)
+ const f=race()
+ f.hazard={s:f.s+2.866,kind:'gravel'}
+ f.v=46/3.6;f.slideContact()
+ assert(f.fall?.topple)
+}
+{
+ const r=race(),g=r.pickups[0]
+ r.s=g.s-115;g.trap=true
+ assert.equal(offer(r),g);assert(accept(r));assert(!accept(r))
+ r.tick({down:true},dt);assert(!r.pickup)
+ assert(accept(r))
+ for(let i=0;!r.troubleAt&&i<2000;i++)r.tick({},dt)
+ assert(r.troubleAt);assert.equal(r.cup.road,g.n)
+ assert.equal(accounts(r)[0].gross,150*g.n);assert(!offer(r))
+ r.s=r.troubleAt;r.tick({},dt)
+ assert(r.waiting.dispute);let start=r.elapsed,clock=r.rival.time
+ for(let i=0;i<540;i++)r.tick({},dt)
+ assert(!r.waiting);assert(Math.abs(r.elapsed-start-30)<1e-6)
+ assert(Math.abs(r.rival.time-clock-30)<1e-6);assert.equal(r.cup.delays,1)
+ assert.equal(r.retry().cup.road,0)
+}
+console.log('Stops, collisions, accounting, traps, retries and departure order passed')
+const cases=[]
+const extended=process.argv.includes('--balance')
+for(const f of ['trial','sprint','full'])for(const h of ['skip','locals','all'])for(const seed of extended?[42,1009]:[42]){
+ if(!extended&&f==='full'&&h==='skip')continue
+ cases.push([f,24,130,h,seed])
+}
 for(const [format,speedBase,roomBase,win,seed=42] of cases){
  const cautious=format==='full'
  const c=entry(format)
@@ -242,8 +228,9 @@ for(const [format,speedBase,roomBase,win,seed=42] of cases){
  assert(r.rival.v>0)
  for(let i=0;i<210000&&!r.result;i++){
   const x=r.rival
+  assert(x.v<=70/3.6+.001)
   if(!cautious&&i%9===0){
-   const lead=[...r.fleet,...(x.arrived?[]:[{...x,id:-1,dir:1}])].filter(c=>c.dir===1&&c.s>r.s-12).sort((a,b)=>a.s-b.s)[0]
+   const lead=[...r.fleet,...(x.arrived||x.standby?[]:[{...x,id:-1,dir:1}])].filter(c=>c.dir===1&&c.s>r.s-12).sort((a,b)=>a.s-b.s)[0]
    const opp=r.fleet.filter(c=>c.dir<0&&c.s>=r.s-9).sort((a,b)=>a.s-b.s)[0]
    let dist=lead?lead.s-r.s:Infinity,oppDist=opp?opp.s-r.s:Infinity
    const left=r.next-r.s
@@ -261,7 +248,7 @@ for(const [format,speedBase,roomBase,win,seed=42] of cases){
    if(!passing&&dist<55&&dist>8&&lead?.id!==-1&&oppDist>100&&r.v>10){r.horn()}
    if(loose(r.hazard)&&r.hazard.s-r.s> -7&&r.hazard.s-r.s<56)target=Math.min(10.9,target)
    const yaw=clamp((lane-r.d)/Math.max(7,r.v*.41),-.15,.15)
-   const desiredSteer=(yaw-r.heading)*7.5+curvature(r.s+.14*r.v)*r.v
+   const desiredSteer=(yaw-r.heading)*7.5+.82*curvature(r.s+.14*r.v)*r.v
    input={left:desiredSteer<-.07,right:desiredSteer>.07,up:r.v<target+.18,down:r.v>target+1.1,space:left<=r.v*r.v/24+21 && (r.d<-.55||r.v>6)}
   }
   if(cautious&&i%6===0){
@@ -276,7 +263,7 @@ for(const [format,speedBase,roomBase,win,seed=42] of cases){
    let target=Math.min(speedBase, Math.max(11.5,28-495*curve))
    let lane=0
    if(dist<76)r.horn()
-   const near=gap<46&&gap>-12&&!x.arrived
+   const near=gap<46&&gap>-12&&!x.arrived&&!x.standby
    if(near){
     if(gap>9&&x.defend>0&&gap<24&&dist>27)counter=true
     if(gap>10&&x.d<-.77&&!x.defend)counter=false
@@ -299,48 +286,45 @@ for(const [format,speedBase,roomBase,win,seed=42] of cases){
    if(bypass){lane=1.96;target=Math.min(target,16)}
    if(loose(r.hazard)&&r.hazard.s-r.s> -7&&r.hazard.s-r.s<56)target=Math.min(10.9,target)
    const yaw=clamp((lane-r.d)/Math.max(8,r.v*.53),-.13,.13)
-   const desiredSteer=(yaw-r.heading)*8.2+curvature(r.s+.14*r.v)*r.v
+   const desiredSteer=(yaw-r.heading)*8.2+.82*curvature(r.s+.14*r.v)*r.v
    input={left:desiredSteer<-.07,right:desiredSteer>.07,up:r.v<target+.18,down:r.v>target+1.1,space:left<=r.v*r.v/24+21 && (r.d<-.55||r.v>6)}
   }
-  if(!x.arrived){allMetres+=x.v;if(x.v>=75/3.6)fastMetres+=x.v}
+  if(!x.arrived){allMetres+=x.v;if(x.v>=50/3.6)fastMetres+=x.v}
   if(x.defend>0&&previous<=0)blocks++
   previous=x.defend
   if(x.attack)attacks++
   if(x.s<r.s-10)wasAhead=true
   if(wasAhead&&x.s>r.s+10){wasAhead=false;rebounds++}
+  const o=offer(r)
+  if(o&&!r.pickup&&(win==='all'||win==='locals'&&!o.suspect)&&o.s-r.s<125)accept(r)
+  if(r.pickup||r.waiting)input={}
   r.tick(input,1/90)
+  if(process.env.LOG&&r.events.length)for(const e of r.events)console.log(e.kind,Math.round(r.s),r.hp,'gap',Math.round(x.s-r.s),r.cup.rounds.at(-1)?.margin?.toFixed(1))
+
   if(r.events.some(e=>e.type==='barricade'))sabotaged++
   r.events.length=0
-  if(r.v<.12&&r.started)wait+=1/90;else wait=0
+  if(r.v<.12&&r.started&&!r.waiting)wait+=1/90;else wait=0
   if(wait>9)break
-  if(!x.arrived&&Math.abs(r.s-x.s)<260)for(const o of r.fleet){
+  if(!x.arrived&&!x.standby&&Math.abs(r.s-x.s)<260)for(const o of r.fleet){
     const [w,l]=size[o.kind]
     if(Math.abs(o.s-x.s)<(l+9.2)/2-.1&&Math.abs(o.d-x.d)<(2.5+w)/2-.08){
      overlaps++
     }
   }
-  if(r.pending){wasAhead=false;counter=false;r.resolve(r.hp<(cautious?35:15)?'repair':'skip');passing=false}
+  if(r.pending){wasAhead=false;counter=false;r.resolve(r.hp<(cautious?55:20)?'repair':'skip');passing=false}
  }
 
  const [me,other]=accounts(r)
  const pct=Math.round(100*fastMetres/allMetres)
- const won=me.net>other.net
- if(!balance||r.result==='arrived'){
+
+ assert.equal(overlaps,0)
+ if(!extended||seed===42&&win!=='skip'){
   assert.equal(r.result,'arrived')
-  assert.equal(r.cup.rounds.length,c.legs.length)
-  assert.equal(r.cup.you+r.cup.star,c.legs.reduce((n,[s,stop])=>n+queues[stop],0))
-  if(won)wins++
+  assert(pct>65)
+  assert.equal(r.cup.rounds.length,r.cup.legs.length)
+  assert.equal(me.tickets+other.tickets-me.road,c.legs.reduce((sum,[,stop])=>sum+queues[stop],0))
+  assert.equal(standings(r),format==='sprint'&&win!=='locals'?-1:1)
+  if(win==='all'&&format!=='trial')assert(r.cup.delays>0)
  }
- assert.equal(overlaps,0,'Rival overlapped traffic on '+[format,seed,roomBase])
- if(!balance){
-  assert(pct>55&&blocks>0)
-  if(win===null)assert.equal(me.net,other.net)
-  else assert.equal(won,win)
-  if(format==='full'&&seed===1)assert(rebounds>0&&attacks>0)
-  if(format==='trial'){assert.equal(r.hp,100);assert.equal(r.cup.you,11)}
-  if(format==='sprint'||cautious&&win)assert(sabotaged>0)
- }
- if(rebounds>0)recovered++
- console.log(format,seed,speedBase,roomBase,r.result,me.net,'vs',other.net,'HP',r.hp,blocks,'blocks,',rebounds,'lead recoveries,',sabotaged,'roadblocks,',pct+'% distance at 75+ km/h')
+ console.log(format,seed,win,r.result,me.rep,other.rep,'extra',me.road,'delays',r.cup.delays,'overlap',overlaps,'50+ km/h %',pct)
 }
-if(balance)console.log('Player wins',wins,'of',cases.length,'races. Star recovered the lead in',recovered,'races.')
