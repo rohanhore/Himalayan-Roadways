@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en"><head><meta charset="UTF-8">
+<title>Shimla to Kalpa · Himalayan Roadways</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>/*STYLE*/</style></head>
+<body data-page="menu">
+<canvas id="view" aria-label="Three-dimensional drive from Shimla to Kalpa"></canvas>
+<canvas id="cab"></canvas>
+<div id="lens"></div>
+<main>
+<header>
+ <div class="brand"><svg viewBox="0 0 66 32"><path d="m1 27 15-17 6 6L35 2l11 12 5-4 14 17M13 27l14-16m-7 16L35 9l6 7 4-3M35 9l-2 9 8 1-1 3 10 5M13 27h17m25 0h8"/></svg>Himalayan Roadways</div>
+ <div id="actions">
+ <button id="openMusic" aria-label="Road music" title="Road music"><svg viewBox="0 0 24 24"><path d="M9 17V5l11-2v12M9 9l11-2"/><ellipse cx="6" cy="17.5" rx="3.1" ry="2.6"/><ellipse cx="17" cy="15.5" rx="3.1" ry="2.6"/></svg></button>
+ <button id="sound" aria-label="Turn sound off" title="Sound (M)"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="wave" d="M16 8q4 4 0 8m3-11q7 7 0 14"/><path class="off" d="m16 9 6 6m0-6-6 6"/></svg></button>
+ <button id="cam" title="Change camera (C)" aria-label="Change camera"><svg viewBox="0 0 24 24"><path d="M2 6h5l2-3h6l2 3h5v14H2Z"/><circle cx="12" cy="13" r="4"/></svg></button>
+ <button id="full" title="Fullscreen" aria-label="Toggle full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
+ <button id="pause" title="Pause (Esc)" aria-label="Pause"><svg viewBox="0 0 24 24" style="stroke-width:4"><path d="M8 5v14m8-14v14"/></svg></button>
+ </div>
+</header>
+<section id="home">
+ <div class="eyebrow"><i></i> HIMACHAL PRADESH &nbsp; / &nbsp; NH 05</div>
+ <h1>Shimla<br><em>to</em> Kalpa</h1>
+ <div class="facts">21 km <b></b> Seven legs <b></b> Afternoon to night</div>
+ <div id="choose"><label for="start">Depart from</label><select id="start"></select></div>
+ <div id="cta"><button class="primary" id="drive">Drive <svg viewBox="0 0 22 22"><path d="M3 11h16m-7-7 7 7-7 7"/></svg></button><button id="ride"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m10 8 6 4-6 4Z" fill="currentColor"/></svg> Watch the drive</button></div>
+</section>
+<div id="legend"><span><kbd>↑</kbd> <kbd>↓</kbd> Speed</span><span><kbd>←</kbd> <kbd>→</kbd> Steer</span><span><kbd>C</kbd> Camera</span><span><kbd>H</kbd> Horn</span></div>
+<button id="about">About this drive</button>
+<div id="inGame">
+ <div id="progress"><strong id="stretch">River road</strong><small id="distance"></small><div id="bar"><b id="fill"></b></div><div id="meta"></div></div>
+ <div id="speed"><strong id="velocity">0</strong><span>KM/H<br><b id="gear">N</b></span></div>
+ <div id="hint"></div>
+ <button id="take">Take the wheel <kbd>Enter</kbd></button>
+ <div id="tip"><b>↑</b> Accelerate &nbsp;·&nbsp; <b>↓</b> Brake &nbsp;·&nbsp; <b>Space</b> Handbrake</div>
+ <div id="touch"><div><button data-input="left">←</button><button data-input="right">→</button><button data-input="horn">H</button></div><div><button data-input="down">↓</button><button data-input="up">↑</button></div></div>
+</div>
+<section id="overlay" hidden>
+ <div class="sheet">
+ <div class="eyebrow"><i></i> SHIMLA &nbsp; / &nbsp; KALPA</div>
+ <h2 id="title">Paused</h2><p id="desc"></p>
+ <div class="opt"><label for="camera">Camera</label><select id="camera"><option>Scenic chase</option><option>Driver’s seat</option><option>Valley view</option><option>Road view</option></select></div>
+ <div class="opt"><label for="quality">Graphics</label><select id="quality"><option>Automatic</option><option>Performance</option><option>High detail</option></select></div>
+ <div class="opt"><label for="engineLevel">Engine</label><input id="engineLevel" type="range" min="0" max="100" value="24"></div>
+ <div class="opt"><label for="hornLevel">Horn</label><input id="hornLevel" type="range" min="0" max="100" value="68"></div>
+ <div class="opt"><span>Road music</span><button id="pauseMusic">Songs &amp; volume ↗</button></div>
+ <div class="opt"><label for="stage">Jump to</label><select id="stage"></select></div>
+ <div id="jump"><button id="move">Drive from here</button><button id="watch">Watch from here</button></div>
+ <p class="instructions">Use arrows or WASD to drive. Hold ↓ after stopping to reverse. Space brakes hard. H sounds the horn. C changes view. Hold B to look back. R restarts.</p>
+ <div id="buttons"><button id="resume" class="primary">Resume</button><button id="menu">Title screen</button></div>
+ </div>
+</section>
+<dialog id="musicBox" aria-labelledby="musicTitle">
+ <div class="eyebrow"><i></i> Himalayan Roadways</div>
+ <h2 id="musicTitle">Road music</h2>
+ <div class="source">On this device</div>
+ <p id="track" aria-live="polite"></p>
+ <div id="playlist">
+  <input hidden id="localSongs" type="file" accept="audio/*" multiple>
+  <button id="addFiles">Choose songs</button>
+  <button id="musicToggle" hidden></button>
+  <button id="musicNext" hidden>Next</button>
+ </div>
+ <div class="opt"><label for="musicLevel">Music volume</label><input type="range" min="0" max="100" value="22" id="musicLevel"></div>
+ <hr>
+ <label class="source" for="ytList">YouTube Music</label>
+ <p>Open a playlist in a new tab. Start playback and set the volume there, then return to the drive.</p>
+ <input type="url" id="ytList" placeholder="Paste a playlist link (optional)" autocomplete="off" spellcheck="false">
+ <p id="linkError" hidden>Paste a YouTube or YouTube Music playlist link with a list ID.</p>
+ <a id="ytOpen" target="_blank" rel="noopener noreferrer"></a>
+ <button class="primary" id="musicBack">Back</button>
+</dialog>
+<dialog id="info"><h2>About this drive</h2><p>Himalayan Roadways · V5.1.1. A compressed 21 km interpretation of the road from Shimla to Kalpa. The clock follows your distance from Shimla. This scenic drive has no timer or damage system.</p>
+<p>Arrows or WASD control speed and lane position. Steering follows the bends, with help keeping left around oncoming traffic. Hold the down arrow to reverse. Space applies the handbrake. C changes camera. Esc pauses. R restarts. M toggles sound.</p>
+<p>While watching, press Enter or use the arrows to take over. Press Esc for scene selection, camera and graphic settings.</p>
+<p>Engine and short horn edited from India Bus Ride by Alcappuccino on Freesound (CC0). Built with Three.js. Typefaces include Fraunces, Eczar, Barlow Condensed and DM Sans.</p><button class="primary" id="close">Back</button></dialog>
+</main>
+<div id="loader"><strong>Himalayan Roadways</strong><span id="loadStatus">Preparing the road to Kalpa…</span></div>
+<!--CREDITS-->
+<script>/*JS*/</script></body></html>

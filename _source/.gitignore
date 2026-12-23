@@ -1,0 +1,7 @@
+node_modules/
+__pycache__/
+*.pyc
+*.bin
+!track.bin
+qa-preview.html
+.DS_Store

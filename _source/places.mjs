@@ -1,0 +1,397 @@
+import * as T from 'three'
+import {Batch,decal} from './mesh.mjs'
+import {at,route,ease,lerp} from './drive.mjs'
+import {town,bridge,tunnel,plazas,temples,bridges,caves,pairs,openSide,bends,km,hindi,towns,damU} from './road.mjs'
+const {PI,cos,sin,abs}=Math
+const wood=0x58371f,ochre=0xe99421,iron=0x374142,cream=0xffedd0
+const shops=[
+ ['चाय','HOT CHAI'],['पहाड़ी ढाबा','PAHADI DHABA'],['सेब','FRESH APPLES'],['दवा','CHEMIST'],['परिवहन','BUS BOOKING'],['ऊन','HILL WOOLLENS'],['फल','FRUIT MART'],['मिठाई','SWEET HOUSE'],['टायर','TYRE REPAIR'],['भोजनालय','BHOJANALAYA'],['किराना','GENERAL STORE'],['चाय घर','TEA HOUSE'],['होटल','HOTEL SNOW VIEW'],['सेब मंडी','APPLE MARKET'],['बस अड्डा','BUS STAND'],['पेट्रोल','FUEL POINT'],['किन्नौर','KINNAUR HANDLOOM']]
+export function places({lo,hi,turf,blocks,glass,bulbs,stone,flags,unit,sign,poster,pick,rnd,lamps,falls}){
+ const contains=s=>s>=lo&&s<hi
+ const add=(s,d,y,a,b,c,col,ry=0,rx=0,rz=0,batch=blocks)=>batch.box(...at(s,d,y),a,b,c,col,ry-route(s).a,rx,rz)
+ const beam=(s,d,h,t,e,g,w,c,b=blocks)=>b.beam(at(s,d,h),at(t,e,g),w,w,c)
+ function people(s,d,base,shirt,scale){
+  const k=scale||.89+.16*rnd(),ya=-route(s).a+rnd()*4.71
+  const [x,y,z]=base||at(s,d,-.05)
+  const pt=(u,v,w)=>[x+k*(cos(ya)*u+sin(ya)*w),y+k*v,z+k*(-sin(ya)*u+cos(ya)*w)]
+  const skin=pick([0xa76340,0x964d2f,0xc58451,0x874330])
+  const cloth=shirt||pick([0xcd5634,0xb1242d,0x216a82,0xefae30,0xa9487e,0x35937c,0xebd6ae,0x255277])
+  const pants=pick([0x363235,0x263952,0x4a3823,0x41394d])
+  const shape=(u,v,w,a,b,c,col)=>blocks.rock(...pt(u,v,w),a*k,b*k,c*k,col,ya)
+  for(let e of [-1,1]){
+   blocks.beam(pt(e*.103,.91,0),pt(e*.148,.09,e*.076),.139,.168,pants)
+   blocks.box(...pt(e*.148,.07,.052+e*.076),.158,.113,.28,iron,ya)
+   let f=.02+rnd()*.27
+   blocks.beam(pt(e*.17,1.33,0),pt(e*.265,1.05,.05),.143,.145,cloth)
+   blocks.beam(pt(e*.265,1.05,.05),pt(e*.21,.8+f,.09+f*.6),.112,.116,cloth)
+   shape(e*.207,.78+f,.09+f*.6,.077,.109,.068,skin)
+  }
+  shape(0,1.12,0,.29,.486,.214,cloth)
+  shape(0,1.56,0,.16,.213,.171,skin)
+  shape(0,1.665,-.031,.18,.148,.183,0x241a18)
+  if(shirt){shape(0,1.74,-.008,.18,.085,.18,shirt)}else if(rnd()<.64){
+   blocks.cylinder(...pt(0,1.715,0),.168,.121,.174,0x68584d,ya,0,.083)
+   blocks.cylinder(...pt(0,1.684,0),.174,.07,.18,pick([0x20624c,0x992420]),ya,0,.083)
+  }else{shape(0,1.406,0,.275,.122,.23,0xf6d098);shape(-.137,1.231,.181,.09,.272,.063,0xf6d098)}
+ }
+ function house(s,side,id,levels){
+  const d=10.15*side,yaw=-route(s).a
+  const [x,y,z]=at(s,d,-.14)
+  const local=(u,v,w)=>[x+cos(yaw)*u+sin(yaw)*w,y+v,z+cos(yaw)*w-sin(yaw)*u]
+  function put(u,v,w,W,H,L,c,pitch=0,b=blocks){b.box(...local(u,v,w),W,H,L,c,yaw,pitch)}
+  let high=levels*2.75+.42,roof=pick([0x28575b,0x42726b,0x912e20,0x903e32,0x387077,0x737974]),wall=pick([0xf4d9a9,0xd3b58a,0xf4dfc6,0xbfddc6,0xdeac6f,0xd0804c,0xf3c6b1]),trim=pick([0x6e4428,0x374842,0x664435])
+  let beam=trim,dark=0x193338
+  put(0,high*.5-1.5,0,6.93,high+3,7.5,wall)
+  put(0,-1.58,0,7.05,3.56,7.53,0x766961)
+  put(0,high-.22,0,7.19,.23,7.6,beam)
+  let flat=levels>2&&rnd()<.62
+  for(let k of [-1,1]){
+   put(0,high+(flat?0:.51),k*2.04,7.98,.24,4.42,flat?0x71665b:roof,flat?0:k*.29)
+   if(!flat)for(let i=-12;i<=12;i++)put(i*.306,high+.631,k*2.04,.044,.05,4.45,roof,k*.29)
+   if(flat){put(k*3.4,high+.5,0,.21,1,7.8,wall);put(0,high+.5,k*3.73,7,.98,.19,wall)}
+   for(let h=1.6;h<high;h+=2.75){
+    for(let i of [-1,0,1]){
+     put(2.15*i,h,k*3.78,1.17,1.48,.094,beam)
+     put(2.15*i,h,k*3.85,.98,1.23,.064,dark,0,rnd()>.47?glass:blocks)
+     put(3.48*k,h,i*2.23,.13,1.41,1.35,dark,0,rnd()>.41?glass:blocks)
+     put(2.15*i,h,k*3.91,.097,1.33,.064,wall)
+     put(3.56*k,h,i*2.23,.06,1.38,.09,wall)
+     put(3.69*k,h+.74,i*2.23,.69,.095,1.61,roof)
+    }
+    put(0,h-.96,k*3.81,7.07,.113,.3,beam)
+   }
+  }
+  if(flat)blocks.cylinder(...local(1,high+.99,1),.94,1.86,.94,0x21272c)
+  else put(0,high+.18,0,6.95,1.1,3.21,beam)
+  const awning=pick([0xa3321b,0x187273,0x994122,0x275676,0xc08121])
+  put(-side*3.88,3.01,0,1.13,.21,7.65,beam)
+  put(-side*3.87,2.81,0,1.73,.144,7.68,awning)
+  for(let i=-10;i<=10;i++){
+   if(levels>1)put(-side*4.62,3.58,i*.361,.062,1.07,.055,beam)
+   put(-side*4.71,2.65,i*.362,.09,.29,.36,i%2?0xe3d098:awning)
+  }
+  if(levels>1)for(let h of [3.26,3.61,4.02])put(-side*4.63,h,0,.105,.079,7.55,beam)
+  for(let i of [-1,1])put(-side*4.47,1.31,i*3.39,.12,2.85,.12,beam)
+  put(-side*3.56,1.22,0,.17,2.22,1.43,beam)
+  for(let i=-3;i<=3;i++)put(-side*4.01,.54,i*.49,.92,1.12,.41,i%2?0xaa6333:0xc47c39)
+  put(-side*4.01,1.08,0,.93,.08,3.51,beam)
+  if(id===2||id===6||id===13){
+   for(let i=-3;i<=3;i++)for(let j=0;j<3;j++)blocks.rock(...local(-side*(3.77+j*.2),1.23,i*.37),.15,.144,.15,pick([0xc33320,0xb54424,0x9cad39]))
+   for(let j=0;j<3;j++)put(-side*4.13,.407+j*.61,2.5,.84,.56,1.04,0xb98036)
+  }
+  if(id===8)for(let j=0;j<4;j++)blocks.cylinder(...local(-side*4.43,.17+j*.28,2.53),.55,.267,.55,0x1f1e1c)
+  const l=shops[id],bg=pick(['#982e1a','#185755','#1b4581','#922332','#5c3427'])
+  poster(...l,bg,3.43,1.49,local(-side*1.64,2.51,3.944),yaw)
+  poster(...l,bg,3.71,1.59,local(-side*4.78,3.69,-.13),yaw-side*PI/2)
+  put(-side*4.2,2.71,.56,.1,.09,1.69,0xffdc87,0,bulbs)
+  if(rnd()<.85)people(s+rnd()*3-1.5,side*(4.95+rnd()*.42))
+ }
+ function temple(s,e){
+  const d=e*9.94,h=s>20000?3:2
+  for(let j=0;j<4;j++)add(s,d,.09+.17*j,9.31-j*.56,.24,10.61-j*.59,j%2?0xb29574:0xe8cfa7)
+  let y=.74
+  for(let j=0;j<h;j++){
+   let w=6.04-j*1.39,ht=j?1.52:3.74
+   add(s,d,y+ht*.5,w,ht,w,j?0x8f381f:0xc99360)
+   for(let k of [-1,1]){
+    for(let f of [-1,1])add(s+k*w*.498,d+w*.498*f,y+ht*.5,.23,ht,.23,wood)
+    for(let f of [.19,.85])add(s,d,y+ht*f,w+.26,.195,w+.26,wood)
+    if(j===0)for(let f of [-1,0,1]){
+     add(s+f*1.76,d+k*w*.504,y+1.46,.12,2.86,1.23,wood)
+     add(s+f*1.76,d+k*w*.521,y+1.47,.12,2.59,.96,0x241c1c,0,0,0,f?blocks:glass)
+    }
+   }
+   y+=ht
+   for(let a=0;a<9;a++){
+    let b=(w+1.96)*(1-.064*a)
+    add(s,d,y+.147*a,b,.2,b,a?0x333a3d:0x993925)
+   }
+   y+=1.25
+  }
+  for(let j=0;j<6;j++)add(s,d,y+j*.28,1.86-j*.298,.34,1.86-j*.298,j%2?ochre:0xdd7919)
+  add(s,d,y+2.3,.07,2.37,.07,iron)
+  flags.quad(at(s,d,y+2.25),at(s,d+1.77,y+2.64),at(s,d+1.72,y+2.87),at(s,d,y+3.42),0xf66319)
+  for(let k of [-1,1]){
+   add(s+5.22*k,e*5.01,2.77,.13,5.87,.13,0xb53c19)
+   blocks.cylinder(...at(s+5.22*k,e*5.01,5.81),.29,.46,.29,ochre)
+  }
+  if(s===1480)sign(1470.78,-8.65,4.85,3.21,'मंदिर','MANDIR','#913315')
+  else sign(s-6.7,e*6.91,2.61,3.49,s===14320?'तरांडा माता':'मंदिर',s===14320?'TARANDA MATA':'MANDIR','#913315')
+  for(let j of [-4,2,4])people(s+j,5.3*e)
+ }
+ function pennants(s,height=9.75){
+  for(let k of [-1,1])unit(s,4.98*k,height/2,.112,height+.14,.12,0x664736)
+  for(let i=0;i<28;i++){
+   let p=j=>at(s,-4.98+9.96*j/28,height-1.12*sin(j*PI/28))
+   let a=p(i),b=p(i+.95);blocks.beam(a,b,.016,.022,0x363c30)
+   let lower=p=>[p[0]+.11,p[1]-.473,p[2]-.123]
+   flags.quad(lower(a),lower(b),b,a,[0xd6452a,0xe5bc49,0x177975,0xfaf3d3,0x3a73a6][i%5])
+  }
+ }
+ function lamp(s,d,low=false){
+  let k=Math.sign(d),h=low?5.9:9.78
+  unit(s,d,h/2,.12,h,.12,iron)
+  beam(s,d,h-.19,s,d-k*1.23,h+.19,.103,iron)
+  add(s,d-k*1.26,h+.09,.68,.11,.34,0xffe8ad,0,0,0,bulbs)
+  lamps.push({s,pt:at(s,d-k*1.26,h-3.43),power:1.22})
+ }
+ // A long verandah facing the road, tiled roof, painted skirting and a school crossing.
+ if(contains(876)){
+  const yaw=-route(876).a,[x,y,z]=at(876,10.6,.15),red=0x934126,sky=0x317080
+  const pt=(u,v,w)=>[x+cos(yaw)*u+sin(yaw)*w,y+v,z+cos(yaw)*w-sin(yaw)*u]
+  const part=(u,v,w,a,b,c,col,roll=0)=>blocks.box(...pt(u,v,w),a,b,c,col,yaw,0,roll)
+  part(0,2.3,0,6.1,8,33,0xffde98)
+  part(-.7,-.61,0,7.84,1.74,33.5,0x897565)
+  for(let v of [.23,3.16]){
+   part(-3.73,v,0,2.06,.2,33.52,cream)
+   part(-3.09,v+.45,0,.12,.82,33.08,sky)
+   for(let i=-5;i<=5;i++){
+    let door=i%3===0
+    part(-3.13,v+(door?1.1:1.54),i*3,.17,door?2.25:1.42,1.54,wood)
+    part(-3.2,v+(door?1.1:1.54),i*3,.074,door?2.08:1.24,1.34,door?0x305554:0x263a3c)
+    part(-3.27,v+1.55,i*3,.054,1.28,.063,cream)
+    part(-4.45,v+1.53,i*3+1.44,.24,3.06,.26,cream)
+    part(-4.45,v+.49,i*3+1.44,.28,.97,.31,sky)
+    if(v>2){
+     part(-4.48,v+.43,i*3,.13,.71,3,0xeac98d)
+     part(-4.51,v+.83,i*3,.2,.12,3,red)
+    }
+   }
+  }
+  for(let j of [-1,1]){
+   part(-.67+j*2.26,6.82,0,4.81,.23,34.9,red,-.25*j)
+   for(let n=-49;n<=49;n++)part(-.67+j*2.26,6.95,n*.352,4.84,.038,.053,0xc4613e,-.25*j)
+   part(-.75,3.65,j*16.51,4.03,.28,.17,red)
+   for(let h of [1.65,4.85])part(-.53,h,j*16.53,2.1,1.3,.1,sky)
+  }
+  part(-.67,6.51,0,4.43,.77,33.22,red)
+  part(-4.9,6.14,0,.23,.34,34.8,cream)
+  poster('राजकीय विद्यालय','GOVT. SCHOOL','#105366',6.52,2.04,pt(-4.99,5.81,0),yaw-PI/2)
+  poster('विद्यालय','HILL SCHOOL','#105366',4.08,1.68,pt(-.8,3.34,16.74),yaw)
+  for(let i=0;i<9;i++)unit(852,3.47-.87*i,.018,.43,.019,3.15,0xf2ddab,0,Math.atan(route(852).grade))
+  post(825,-5.79,'स्कूल क्षेत्र','SCHOOL   •   20','#915119')
+  for(let i=0;i<10;i++)people(859+rnd()*27,5.04+rnd()*.45,undefined,0x76b8de,.76)
+  for(let i=0;i<15;i++){
+   let s=835+3.54*i
+   add(s,-11.9,.54,.41,1.47,3.62,0xdebc8b)
+   add(s,-11.9,1.32,.58,.151,3.68,red)
+   add(s,-11.9,1.03,.53,2.12,.39,cream)
+   if(i%3===0){
+    add(s,-8.71,.49,.82,.12,2.75,wood)
+    add(s,-9.05,.79,.11,.6,2.75,wood)
+    for(let k of [1,-1])add(s+k,-8.71,.24,.51,.61,.14,iron)
+    if(i===0||i===3)lamp(s,-6.1,true)
+   }
+  }
+  for(let d of [5.65,-5.65])for(let s of [846,856]){
+   unit(s,d,1.46,.08,2.96,.08,iron)
+   blocks.cylinder(...at(s,d,2.97),.18,.33,.18,ochre)
+  }
+ }
+ // Small hill shrine with a bronze bell and marigold garlands at the gate.
+ if(contains(1480)){
+  temple(1480,-1)
+  for(let k of [-1,1])add(1471,-8.65+k*2,2.02,.27,4.56,.28,0xb34517)
+  add(1471,-8.65,4.21,4.99,.44,.57,0xf19e27)
+  add(1471,-8.65,3.6,.056,1.33,.056,iron)
+  blocks.cylinder(...at(1471,-8.65,3.12),.156,.5,.39,0xb98135)
+  blocks.cylinder(...at(1471,-8.65,2.87),.43,.09,.43,ochre)
+  for(let i=0;i<=42;i++)blocks.rock(...at(1470.62,-10.8+i*.102,4.12-.41*abs(sin(i*PI/21))),.104,.14,.107,i%3?0xf78f1a:0xffd735)
+  for(let s of [1478,1495])pennants(s,7.26)
+ }
+ if(contains(2575)){
+  const yaw=-route(2575).a,[x,y,z]=at(2575,-27,-2.86)
+  const pt=(u,w,v=0)=>[x+cos(yaw)*u-sin(yaw)*w,y+v,z-sin(yaw)*u-cos(yaw)*w]
+  const ring=(t,f,v)=>pt(20*f*cos(t),33*f*sin(t),v)
+  const put=(u,w,v,a,b,c,col)=>blocks.box(...pt(u,w,v),a,b,c,col,yaw)
+  const field=r=>new T.Color(0x88964f).multiplyScalar(.84+.21*r)
+  for(let j=0;j<80;j++){
+   const a=j*PI/40,b=(j+1)*PI/40
+   for(let i=0;i<10;i++){
+    let r=i/10,t=(i+1)/10
+    turf.quad(ring(a,r,0),ring(a,t,0),ring(b,t,0),ring(b,r,0),field(.42+.22*cos(j*.65)+rnd()*.41),a*2,r*3,b*2,t*3)
+   }
+   blocks.quad(ring(a,1,0),ring(a,1,-6),ring(b,1,-6),ring(b,1,0),0x776d56)
+   blocks.beam(ring(a,.91,.044),ring(b,.91,.044),.138,.072,cream)
+   if(j%2===0){
+    blocks.beam(ring(a,.99,.03),ring(a,.99,1.19),.096,.097,0x29443b)
+    const c=(j+2)*PI/40
+    for(const h of [.37,1.1])blocks.beam(ring(a,.99,h),ring(c,.99,h),.048,.052,0x375545)
+   }
+  }
+  put(0,0,.019,3.51,.041,22,0xd3ac6d)
+  for(const e of [-1,1]){
+   put(0,e*8.9,.06,3.35,.031,.107,cream)
+   put(0,e*10,.06,2.76,.031,.085,cream)
+   for(let k of [-1,0,1])put(k*.11,e*10,.433,.045,.79,.045,0xffeed0)
+   put(0,e*10,.846,.34,.044,.045,0xfaf2d4)
+   for(let k of [-1,1])put(k*1.26,e*9.81,.052,.08,.042,1.89,cream)
+  }
+  for(let [u,w,shirt] of [[-.34,9,0x215ca8],[1.45,-8,0x215ca8],[.3,12],[-.65,-14],[-13,-5],[8,18],[-8,-20],[11,-12],[13,2],[-8,14]]){
+   people(2575,0,pt(u,w,.06),shirt||0xf3e9d3,1)
+   if(shirt)blocks.beam(pt(u+.12,w,.98),pt(u+.52,w-.3,.12),.14,.08,0xe3bb72)
+  }
+  for(let j=0;j<4;j++){
+   put(-16+j*.51,0,1.53-j*.445,.61,.48,21,j%2?0x879d9a:0xe6c498)
+   for(let i=0;i<6;i++)people(2575,0,pt(-16+j*.51,8-i*3.15+rnd(),1.76-j*.445))
+  }
+  for(let i of [-1,1])put(-16.6,i*10,3,.16,6.1,.18,wood)
+  put(-15.12,0,6.12,4.43,.26,22,0x9e3f28)
+  for(let w of [-21,21])for(let u of [-14.68,14.68]){
+   put(u,w,6,.21,12,.21,iron)
+   put(u,w,12,2.08,1.07,.23,iron)
+   for(let j=-2;j<=2;j++)for(let v of [11.78,12.21])put(u+j*.373,w-.11,v,.314,.32,.11,cream)
+  }
+  post(2534,-5.51,'खेल मैदान','CRICKET GROUND','#1f5546')
+ }
+ for(let [c,r,side] of plazas){
+  if(c+r+40<lo||c-r-40>=hi)continue
+  let shrine=temples.some(([x])=>x===c)
+  if(shrine&&contains(c))temple(c,side)
+  for(let k of (side?[side]:[-1,1])){
+   for(let n=-Math.floor((r-6)/13);n<=Math.floor((r-6)/13);n++){
+    let s=c+n*13
+    if(c===1480||c===876&&(k>0||n<1)||c===2575&&n===0)continue
+    if(!contains(s)||shrine&&abs(n)<2)continue
+    if(c===75&&k===1&&s<83||c===20960&&k<0&&s>20920||c===9978&&k>0&&n>=0&&n<=4||c===12986&&n===0)continue
+    let main=c===75||c===368||c===9978||c===18930
+    let id=c===6530||c===7690?pick([2,13,0]):c===20960?pick([11,12,16]):c===12986?pick([1,9,0,11]):c===10960?pick([8,8,1,15]):main?pick([0,1,3,4,5,6,7,8,10,11,12]):pick([0,1,2,6,9,10,11,12])
+    if(main&&n===1)id=14
+    if(c===75&&s<25)id=n%2?0:4
+    if(rnd()>.19||n===1)house(s,k,id,main?pick([2,3,3,4]):pick([1,2,2,3]))
+    else for(let j=0;j<3;j++)people(s+j*1.19,k*(5.26+rnd()*.94))
+   }
+  }
+  if(c===1480||c===876)continue
+  let d=(side||1)*5.43
+  for(let s=c-r;s<c+r;s+=28){
+   if(!contains(s))continue
+   lamp(s,-d*.92)
+   unit(s,d,3.91,.158,8.02,.16,0x654c38)
+   for(let h of [7.47,7.94]){
+    unit(s,d,h,1.65,.1,.11,0x464442)
+    if(s+28>=c+r)continue
+    for(let f of [-1,1]){
+     let a=at(s,d+f*.69,h+.081),b=at(s+28,d+f*.69,h+.081),old=a
+     for(let j=1;j<=7;j++){
+      let t=j/7,q=a.map((x,k)=>lerp(x,b[k],t)-(k===1?2.75*t*(1-t):0))
+      blocks.beam(old,q,.031,.028,0x292923);old=q
+     }
+    }
+   }
+  }
+ }
+ for(let s of [59,326,1851,2954,3939,3986,5980,7260,8154,9888,12958,14297,14336,14348,16730,18870,19802,20625,20661,20976])if(contains(s))pennants(s)
+ for(let s of [12,10007,20974])if(contains(s)){
+  let e=s===20974?-1:1
+  unit(s,8.8*e,4.13,6.03,.24,19.65,0x246566)
+  for(let k of [-1,1])for(let j of [-8,-3,2,8])unit(s+j,8.95*e+k*2.49,2.01,.21,4.25,.21,0x525b55)
+  unit(s,11.21*e,2.14,.29,4.17,19.65,0xc28b3e)
+  unit(s,10.22*e,.54,1.21,1.07,16.4,0x69513d)
+  for(let j=0;j<12;j++)people(s+rnd()*15-7.4,e*(5.23+rnd()*3.61))
+  sign(s-9.89,8.91*e,3.44,4.39,'बस अड्डा',s===12?'SHIMLA':s===10007?'RAMPUR':'KALPA','#9f351c')
+ }
+ for(let [c,w,dir] of bridges)if(contains(c)){
+  let n=w>100?12:8,color=w>100?0x9e4936:0x426769
+  add(c,0,-.72,10.12,1.38,w+1,0x847c70,0,.005)
+  for(let j=0;j<=n;j++){
+   let s=c-w/2+j*w/n
+   for(let e of [-1,1]){
+    let d=4.88*e
+    add(s,d,5.21,.43,10.64,.41,color)
+    if(j<n){
+     let t=s+w/n
+     for(let h of [.37,1.23,10.15])beam(s,d,h,t,d,h,h===1.23?.16:.43,color)
+     beam(s,d,j%2?.31:10.14,t,d,j%2?10.14:.31,.373,color)
+     beam(s,d,10.12,t,-d,10.12,.17,color)
+    }
+    if(j%2===0)add(s,e*4.67,1.495,.22,.13,.34,0xffd49d,0,0,0,bulbs)
+   }
+   beam(s,-5.03,10.19,s,5.03,10.19,.34,color)
+   if(!(j%3))lamp(s,4.78,true)
+  }
+ }
+ for(let [a,b] of caves){
+  if(a>=hi||b<lo)continue
+  for(let j=a;j<=b;j+=4){
+   if(!contains(j))continue
+   let u=Math.min(4,b-j+.3)
+   for(let e of [-1,1]){
+    add(j+u/2,e*5.75,4.56,1.41,9.5,u+.12,0x666053,0,.014)
+    add(j+u/2,e*4.82,7.59,1.6,3.39,u+.18,0x5b574e,0,.014,e*.67)
+    unit(j+u/2,e*4.93,1.17,.23,.12,u+.1,j%8?cream:ochre)
+    if((j-a)%12===0){
+     add(j,e*4.69,4.12,.11,.17,1.42,0xffda86,0,0,0,bulbs)
+     lamps.push({s:j,pt:at(j,e*3.89,4.2),power:.86})
+    }
+   }
+   add(j+u/2,0,9.45,12.5,1.49,u+.12,0x695e53,0,.014)
+   for(let k of [-1,0,1])stone.rock(...at(j+u/2,k*4,13.64+rnd()*1.79),5.2,4.34,5.9,0xddd1bf,rnd())
+  }
+  if(contains(a))sign(a-.65,0,7.38,3.36,'धीरे चलें','SLOW   •   30','#94331c')
+ }
+ for(let i=1;i<km.length;i++){
+  const s=km[i]-(i===7?168:176)
+  if(contains(s))post(s,-5.3,hindi[i],towns[i].toUpperCase()+'   ↑')
+ }
+ function post(s,d,h,en,col='#145646'){
+  for(let k of [-1,1])unit(s,d+k,1.42,.085,3.02,.09,iron)
+  sign(s-.083,d,2.68,3.26,h,en,col)
+ }
+ for(let [s,d,h,en,color] of [[116,5.31,'कल्पा','KALPA   ↑'],[557,-5.52,'कुफरी','KUFRI   ↑'],[3827,-5.48,'मंदिर','MANDIR  •  150 M','#962a1a'],[6404,-5.34,'सेब मंडी','APPLE MARKET'],[7090,5.21,'हॉर्न दें','BLOW  HORN','#9b3328'],[9366,-5.5,'सतलुज','SUTLEJ  VALLEY'],[10397,-5.33,'रामपुर','RAMPUR  BRIDGE'],[10903,5.4,'टायर','TYRE  REPAIR','#822b19'],[12843,5.4,'ढाबा','DHABA   ↑','#932924'],[13631,5.33,'सुरंग','TUNNEL   ↑'],[14151,5.3,'मंदिर','TARANDA  MATA'],[14512,5.51,'धीरे चलें','ROAD WORKS','#9c2e19'],[16289,5.3,'सांगला','SANGLA   →'],[16612,-5.2,'कल्पा','KALPA  ↑'],[18680,-5.37,'रिकांग पिओ','RECKONG PEO'],[20996,5.2,'कल्पा','KALPA   •   STOP']])if(contains(s))post(s,d,h,en,color)
+ for(let c of bends)if(contains(c-108))post(c-108,5.33*openSide(c-108),'तीखा मोड़','HAIRPIN   •   60 M','#8d371f')
+ for(let j=0;j<21;j++){
+  let s=j*1000+248
+  if(!contains(s))continue
+  let d=openSide(s)*4.84
+  unit(s,d,.4,.74,.92,.42,cream);unit(s,d,.965,.75,.252,.43,ochre)
+  sign(s-.217,d,.46,.71,'कल्पा','KALPA  '+(21-j),'#ffefce','#292614')
+ }
+ // Spillway, inspection catwalk and service gates above the fast water.
+ if(contains(16301)){
+  const a=-271.80,b=46.44,z=-damU+4
+  blocks.box(a,b-8.71,z,106,23.62,9.85,0x766f63)
+  blocks.box(a,b+3.75,z,106,1.47,8.13,0xada89b)
+  for(let e of [-1,1]){
+   blocks.box(a,b+5.68,z+e*3.84,106,.127,.17,iron)
+   for(let j=-51;j<=51;j+=3)blocks.box(a+j,b+4.88,z+e*3.84,.12,1.7,.11,iron)
+  }
+  for(let i=-4;i<=4;i++){
+   blocks.box(a+i*9,b-4.45,z+4.86,1.93,20.13,6.15,0xb8ac96)
+   blocks.box(a+i*9,b+6.65,z,3.09,4.53,6.04,0xc8b79c)
+   blocks.box(a+i*9,b+9.07,z,3.67,.54,6.44,0x345973)
+   if(i!==4){
+    blocks.box(a+i*9+4.5,b-4.7,z+5.08,7.11,14.26,.47,0x24505b)
+    falls.quad([a+i*9+1,b-11,z+12],[a+i*9+8,b-11,z+12],[a+i*9+8,b+.57,z+5.66],[a+i*9+1,b+.57,z+5.66],0xffffff,0,0,3,2)
+   }
+  }
+ }
+ // Transmission towers above the reservoir
+ const towers=[15912,16123,16342,16692,16937,17186]
+ for(const c of towers)if(contains(c)){
+  let d=-openSide(c)*7.9
+  for(let e of [-1,1])for(let k of [-1,1]){
+   beam(c+e*2,d+2*k,-6,c+.5*e,d+.5*k,31,.25,iron)
+   for(let j=0;j<9;j++){
+    let a=1.75-j*.145
+    beam(c+e*a,d+a*k,j*3.4,c-e*(a-.145),d+(a-.145)*k,j*3.4+3.4,.11,iron)
+    beam(c+e*a,d+a*k,j*3.4,c+e*(a-.145),d-(a-.145)*k,j*3.4+3.4,.11,iron)
+   }
+  }
+  let next=towers[towers.indexOf(c)+1]
+  for(let j of [20,24,28]){
+   unit(c,d,j,11,.3,.29,iron)
+   if(next)for(let side of [-1,1]){
+    let x=at(c,d+side*5.2,j),y=at(next,-openSide(next)*7.9+side*5.2,j),prev=x
+    for(let i=1;i<=16;i++){
+     const q=i/16,here=x.map((v,k)=>lerp(v,y[k],q)-(k===1?35*q*(1-q):0))
+     blocks.beam(prev,here,.064,.064,iron);prev=here
+    }
+   }
+  }
+ }
+ for(let i=14634;i<14955;i+=12)if(contains(i)){
+  unit(i,-4.12,.11,.54,.18,.55,iron)
+  for(let j=0;j<5;j++)unit(i,-4.12,.24+j*.136,.436-.067*j,.15,.44-.068*j,j%2?cream:0xf48119)
+ }
+}

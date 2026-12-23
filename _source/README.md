@@ -1,0 +1,44 @@
+# Himalayan Roadways V5.1.1 source
+
+The playable game is in the repository root. Edit the files in this directory to change the game.
+
+## Rebuild locally
+
+Use Node.js 24 and run these commands inside this directory.
+
+```sh
+npm ci
+npm run build
+npm test
+```
+
+The first command downloads the build dependencies. The build writes `../index.html`. This file contains all scripts, fonts, scenery and recordings. Open it locally in a recent browser with WebGL 2 and gzip decompression support. No deployment is needed.
+
+## Edit the drive
+
+- `page.html.in`, `style.css` and `app.mjs` contain the menus, input, cameras, sound and jump points.
+- `road.mjs` and `drive.mjs` contain the route clock, surfaces, driving model and automatic speed profile.
+- `vehicle.mjs`, `traffic.mjs` and `cabin.mjs` define the vehicles, oncoming traffic, dashboard and tyre contact.
+- `stereo.mjs` manages local music and opens a YouTube Music link in a separate tab. Local tracks are selected by the player and are never uploaded.
+- `cascade.mjs` builds the waterfall, spray and wet ledges.
+- `world.mjs` and `atmosphere.mjs` draw the valley, water, trees, sky, shadows and lighting.
+- `roadside.mjs`, `places.mjs` and `mesh.mjs` construct the road, signs, settlements and landmarks.
+- `assets/` contains the texture, font and sound files, along with licences. The bus uses one recorded horn.
+- `geometry.mjs` checks road coverage and contact geometry. `test.mjs` checks route completion and controls. Run `node pack.mjs --qa` for a local preview with camera tests in `qa-preview.html`. This leaves the release file untouched.
+
+## Optional terrain regeneration
+
+The packed data is included, so changing the appearance, controls or menus does not require Python. To change the actual curves or terrain, use a separate copy of this source directory and Python with NumPy and SciPy installed. Run the following commands in order.
+
+```sh
+python route.py
+python landscape.py
+python soften.py
+python terrace.py
+python compact.py
+npm run build
+npm test
+python verify.py
+```
+
+Distances are horizontal road metres. The terrain is triangulated with tighter sampling at the road and river. The smoothing pass preserves the road shelf. Run it once per terrain build. The terrace pass flattens the cricket ground and clears the waterfall channel. The generated geometry can vary slightly between scientific library versions. If you move a bridge, tunnel, temple or hairpin, check the matching scenery and camera logic in the JavaScript files.

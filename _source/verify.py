@@ -1,0 +1,14 @@
+from pathlib import Path
+import re,base64,gzip,json,numpy as np
+html=Path('../index.html').read_text()
+assert 'Test local queue' not in html and 'Render cut' not in html and 'KalpaFrames' not in html
+assert not re.search('<(?:script|link|img|audio|video) [^>]*(?:src|href)=',html)
+for k in ['land','tri','trees','edge','houses','track','wet','shade','bars','water']:
+ x=re.search('"'+k+'":"(.*?)"',html)[1]
+ assert base64.b64decode(x)==Path(k+('.bin' if k=='track' else '.gz')).read_bytes()
+for key in ['apple','sky','pine','rock']:
+ assert base64.b64decode(re.search(chr(34)+key+chr(34)+':"(.*?)"',html)[1])==Path('assets/'+key+'.webp').read_bytes()
+for name,path in [('engine','effects/motor.mp3'),('horn','horns/short.mp3')]:
+ assert base64.b64decode(re.search('"'+name+'":"(.*?)"',html)[1])==Path('assets/audio/'+path).read_bytes()
+assert 'Shimla to Kalpa' in html and 'Take the wheel' in html and 'Watch the drive' in html
+print('Release asset validation passed',len(html))

@@ -1,0 +1,21 @@
+import fs from 'node:fs'
+import {build} from 'esbuild'
+const qa=process.argv.includes('--qa')
+const read=p=>fs.readFileSync(p,'utf8'),assets='assets/';
+let css=read('style.css')
+const b64=n=>fs.readFileSync(n).toString('base64')
+for(let [name,file,style] of [['Title','BoldBarlowCondensed','normal'],['Title','Bold_ItalicBarlowCondensed','italic'],['Body','RegularDMSans','normal'],['Shop','Hills','normal'],['Display','display','normal']]){
+ let h=file==='display'||file==='Hills',fmt='woff'
+ css+='@font-face{font-family:'+name+';font-style:'+style+';font-weight:'+(name==='Title'||name==='Shop'?700:400)+';src:url(data:font/'+fmt+';base64,'+b64((h?'':assets)+file+'.'+fmt)+') format("'+fmt+'")}\n'
+}
+let art={};
+for(let n of ['sky','pine','rock','apple'])art[n]=b64(assets+n+'.webp')
+for(let n of ['land','tri','houses','edge','shade','trees','water','wet','bars'])art[n]=b64(n+'.gz');
+art.track=b64('track.bin');
+art.engine=b64(assets+'audio/effects/motor.mp3');art.horn=b64(assets+'audio/horns/short.mp3')
+let license=read(assets+'LICENSES.txt')+'\n\n'+read(assets+'Fraunces-OFL.txt')
+let code=(await build({entryPoints:['app.mjs'],bundle:true,format:'iife',minify:true,target:'es2020',write:false,define:{__TEST__:JSON.stringify(qa)}})).outputFiles[0].text
+let src=read('page.html.in').replace('/*STYLE*/',()=>css).replace('/*JS*/',()=>('const ASSETS='+JSON.stringify(art)+';\n'+code).replace(/<\/script/gi,'<\\/script'))
+src=src.replace('<!--CREDITS-->',()=>'<template>'+license.replaceAll('&','&amp;').replaceAll('<','&lt;')+'</template>')
+fs.writeFileSync(qa?'qa-preview.html':'../index.html',src)
+console.log('HTML bytes',Buffer.byteLength(src))

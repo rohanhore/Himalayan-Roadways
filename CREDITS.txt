@@ -1,45 +1,9 @@
-Himalayan Roadways • V4
-Sound recording credits
-
-The following Freesound recordings are used under Creative Commons Attribution 4.0.
-https://creativecommons.org/licenses/by/4.0/
-
-• Bus horn long.wav and Bus horn short.wav by arundasstp
-  https://freesound.org/people/arundasstp/sounds/403981/
-  https://freesound.org/people/arundasstp/sounds/403980/
-  Recorded at a bus terminal in Kozhikode, Kerala. Trimmed, filtered, levelled and
-  re-encoded for kozhikode.mp3 and stand.mp3. The short recording was also layered,
-  rhythmically edited and pitch-shifted to make the three pulses in twin.mp3.
-
-• Bhangra rhythm 3 by sankalp
-  https://freesound.org/people/sankalp/sounds/182538/
-  Used for Baraat • Bhangra and the passing-bus excerpt.
-
-• music-Udaipur-Bagore-Ki-Haveli-5.WAV by xserra
-  https://freesound.org/people/xserra/sounds/94000/
-  Used for Bagore Ki Haveli.
-
-• music-Udaipur-Shilpgram-1.wav by xserra
-  https://freesound.org/people/xserra/sounds/94001/
-  Used for Shilpgram • Folk and the passing-bus excerpt.
-
-Music was high-pass filtered, levelled, faded and converted to MP3. Passing
-buses use shorter mono excerpts. The recordings are from different parts of
-India and are not presented as traditional music from Himachal Pradesh.
-
-The following Freesound recordings were released under CC0 1.0.
+Himalayan Roadways V5.1.1
+India Bus Ride by Alcappuccino (CC0)
+https://freesound.org/people/Alcappuccino/sounds/263623/
 https://creativecommons.org/publicdomain/zero/1.0/
+Short honk isolated and levelled. Engine loop crossfaded to remove the repeating honk.
 
-• -03 SE 4CH ATMO BUS sleeper melodic funny horn.wav by Piotrek Zyla / SoundEnsemble
-  https://freesound.org/people/SoundEnsemble/sounds/508540/
-  A melodic horn recorded inside an Indian sleeper bus. The full multi-note call
-  was trimmed, filtered, levelled and re-encoded for sleeper.mp3.
-
-• India Bus Ride by Alcappuccino
-  https://freesound.org/people/Alcappuccino/sounds/263623/
-  Edited, filtered and looped for the bus engine.
-
-YouTube is a separate optional streaming service. No videos or playlists are
-included in this package. No endorsement by the recordists or YouTube is implied.
-
-See LICENSES.txt for Three.js, Barlow Condensed, DM Sans and Eczar.
+Rendering uses Three.js.
+Typefaces include Barlow Condensed, DM Sans, Eczar and Fraunces.
+The landscape, route distances and roadside landmarks are artistic interpretations.
