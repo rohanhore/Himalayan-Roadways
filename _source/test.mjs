@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 const src=fs.readFileSync('../index.html','utf8')
 globalThis.ASSETS=JSON.parse(src.split('const ASSETS=')[1].split(';\n')[0])
 const {Run,at,route,unpack,curvature,clamp,failureChance}=await import('./drive.mjs')
-const {END,roadKind,caves,bridges,km,gaps,openSide,town,tunnel,bridge,legSeconds,weakAt,frail,inns,meals}=await import('./road.mjs')
+const {END,roadKind,caves,bridges,km,gaps,openSide,town,tunnel,bridge,legSeconds,carryMax,weakAt,frail,inns,meals}=await import('./road.mjs')
 const assets=await unpack()
 for(let [name,v] of Object.entries(assets)){
  if(!fs.existsSync(name+'.bin')){assert(v.length>0&&v.every(Number.isFinite));continue}
@@ -122,7 +122,7 @@ for(const [a,b,side] of gaps){
   if(i===6)break
   const t=new Run(km[i+1]-1,false,true);t.clock=65;t.energy=20;t.v=12
   runSteps(t,{up:true},90);assert(t.pending&&t.parked&&t.hp===100)
-  assert(inns[t.stage][1]);assert.equal(t.clock,legSeconds[i+1]+12)
+  assert(inns[t.stage][1]);assert.equal(t.clock,legSeconds[i+1]+carryMax)
   assert(!t.resolve('both'));assert(t.resolve('chai'));assert(t.energy>54)
   for(const [choice,cost] of Object.entries(meals)){
    const y=t.retry();y.hp=40;const time=y.clock
@@ -157,7 +157,9 @@ for(const [a,b,side] of gaps){
 console.log('Steering, brakes, penalties, yielding, passes, cliff gaps, repairs, dhaba and retries passed')
 // Feed only ordinary steering, horn, throttle, brake and service choices
 // to a keyboard driver at 10 Hz. No changes to position, health or clock.
-const test=(auto,timed)=>{
+assert.equal(legSeconds.reduce((sum,t)=>sum+t,0),19*60)
+assert.equal(carryMax,5)
+const test=(auto,timed,topSpeed=25,expected='arrived')=>{
  const r=new Run(0,auto,timed,null,42);let near=300
  let input={},passing=false
  for(let i=0;i<260000&&!r.result;i++){
@@ -171,7 +173,7 @@ const test=(auto,timed)=>{
    const slide=r.hazard&&r.hazard.kind!=='gravel'?r.hazard.s-r.s:Infinity
    const bypass=slide<83&&slide> -19
    const lane=bypass?1.89:passing?.48:-1.85
-   const speed=Math.max(12,20.5-230*Math.abs(curvature(r.s+14)))
+   const speed=Math.max(12,topSpeed-230*Math.abs(curvature(r.s+14)))
    const target=bypass?15:dist<27&&dist>0&&!passing?Math.min(speed,lead.v+(dist-18)*.56):speed
    const yaw=clamp((lane-r.d)/Math.max(7,r.v*.53),-.15,.15)
    const desiredSteer=(yaw-r.heading)*7.5+.58*curvature(r.s+.14*r.v)*r.v
@@ -189,7 +191,8 @@ const test=(auto,timed)=>{
   if(auto)for(const c of r.fleet)if(c.dir===1)near=Math.min(near,Math.abs(c.s-r.s))
  }
  console.log('Run',r.result,Math.round(r.s),r.hp,r.clock)
- assert.equal(r.result,'arrived')
+ assert.equal(r.result,expected)
+ if(expected==='late'){assert.equal(r.clock,0);assert(r.s<END);return}
  assert.equal(r.stage,6)
  assert.equal(r.s,END)
  if(auto){assert.equal(r.hp,100);assert(near>10);r.take();assert(!r.auto)}
@@ -197,4 +200,6 @@ const test=(auto,timed)=>{
  console.log(auto?'Watch':'Timed',r.result,'distance',r.s,'hits',r.hits,'passes',r.passes,'elapsed',Math.round(r.elapsed))
 }
 test(true,false)
+// The old reference pace now misses a deadline. A faster run still finishes.
+test(false,true,20.5,'late')
 test(false,true)

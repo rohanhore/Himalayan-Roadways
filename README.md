@@ -1,22 +1,24 @@
-# Himalayan Roadways V6.3
+# Himalayan Roadways V6.4
 
 Drive from Shimla to Kalpa on a 21 km interpretation of the mountain road. The journey has seven legs, from afternoon through night. Open `index.html` in a desktop browser with WebGL 2. The game runs locally with the scenery, engine, horn and two instrumental tracks embedded. Streaming is optional.
 
 ## Sawaari Wars
 
-Sutlej Star has put a red coach on your route. Win the day for Himalayan Roadways by carrying more passengers than your rival. This is a single-player race against a computer driver. Press **V** on the title screen or select **Sawaari Wars**, choose a format, then select **Start race**.
+You are still tying down the last crate of apples when Sutlej Star pulls out of the stand. Catch the red Express and bring more passengers to their stops than Star. Press **V** on the title screen or select **Sawaari Wars**, choose a route, then select **Start race**. All three routes use Express pace.
 
-| Key | Format | Distance |
-| --- | --- | --- |
-| 1 | Kufri practice, one overtake and one pickup | 240 m |
-| 2 | Three-stop sprint, the approaches to Kufri, Rampur and Kalpa | 1.57 km |
-| 3 | Full route, all seven stops from Shimla to Kalpa | 21 km |
+| Key | Format | Distance | Star’s rolling start |
+| --- | --- | --- | --- |
+| 1 | Kufri practice, one overtake and one pickup | 400 m | 20 m ahead |
+| 2 | Three-stop sprint, the approaches to Kufri, Rampur and Kalpa | 1.57 km | 24 m ahead |
+| 3 | Full route, all seven stops from Shimla to Kalpa | 21 km | 40 m ahead |
 
-Start with **Kufri practice** at **Regular** pace. The two coaches wait for your first accelerator or brake input. Use ↑ to accelerate and ← or → to steer. Check the other lane before passing. Watch the gap at the top, then merge left once your bus is clear. Hold B to look back. H asks ordinary traffic for space. Your rival will keep racing.
+**Try Kufri practice first.** The race waits for your first accelerator or brake input. Press ↑ to accelerate and ← or → to steer. Watch the gap and Star’s indicators. When you pull out to pass, Star can cover the right lane. If Star commits, switch back into the open left lane. You can also wait for Star to pull back in before trying again. H asks ordinary traffic for room.
+
+**Defend your lead.** Star will chase you and look for a clear lane if you slow down. Hold B to look back. The scoreboard calls out a block or a passing attempt. Leave room when the buses are side by side.
 
 At each stand the last 42 metres of the left lane are marked yellow. Slow to **12 km/h or less** in that lane with ↓ or Space. Boarding is automatic. The first bus collects about 72% of the queue, rounded to the nearest passenger. The second gets the rest. Drive past the end too fast or in the wrong lane and the entire queue goes to Star. At Kufri, that means 11 for first place, 4 for second or zero for a miss. At Kalpa the final group books the return journey.
 
-Every leg has a fresh start with the red coach 15 m up the road. Scores, damage and energy carry over. Decide at the dhaba whether to spend time on service. The rival drives for those extra seconds before you depart. Press Enter to continue immediately or R during the drive to retry from the previous stop. The sprint skips the connecting stretches. **Express** gives the other driver a faster cruising speed. The departure selector on the title screen applies to the other modes.
+Star gets the same rolling start on each leg. Scores, damage and energy carry over. Decide at the dhaba whether to spend time on service. The rival drives for those extra seconds before you depart. Press Enter to continue immediately or R during the drive to retry from the previous stop. The sprint skips the connecting stretches. The departure selector on the title screen applies to the other modes.
 
 ## First drive with Pahadi FM
 
@@ -39,7 +41,7 @@ The short horn briefly lowers the in-game music. The music pauses at stops, on t
 ## Choose a drive
 
 - **Sawaari Wars** uses the routes and passenger scores above.
-- **Beat the Clock** starts on your first use of the accelerator or brake. Clear each checkpoint before the countdown expires. A clean overtake earns 2 seconds. Each checkpoint replenishes the clock for the next leg and lets you carry up to 12 spare seconds into it. The actual bonus appears on arrival.
+- **Beat the Clock** starts on your first use of the accelerator or brake. Clear each checkpoint before the countdown expires. A clean overtake earns 2 seconds. Each checkpoint replenishes the clock for the next leg and lets you carry up to 5 spare seconds into it. The actual bonus appears on arrival.
 - **Scenic drive** keeps manual steering, traffic, damage and repairs with no countdown. Use the pause menu to start from another stretch.
 - **Watch the drive** lets the coach follow the road. Enter or a driving key puts you in control in Scenic drive.
 
@@ -97,17 +99,17 @@ To compare rendering speed, choose **Mist on the ridge** and drive for several s
 
 ## Beat the Clock schedule
 
-Each deadline applies to the next stop. A departure mid-leg uses a reduced starting allowance. Watch the drive continues through the stops automatically.
+The seven legs allow 19 minutes in total before bonuses and penalties. Each deadline applies to the next stop. Spare time above 5 seconds expires at the checkpoint. A departure mid-leg uses a reduced starting allowance. Watch the drive continues through the stops automatically.
 
 | Leg | Time | Dhaba on arrival |
 | --- | --- | --- |
-| Shimla to Kufri | 3:25 | Snowview Dhaba |
-| Kufri to Narkanda | 3:40 | Apple Valley Café |
-| Narkanda to Rampur | 4:35 | Satluj Bhojanalaya |
-| Rampur to Jeori | 3:10 | Pahadi Dhaba |
-| Jeori to Karcham | 3:45 | Sangam Dhaba |
-| Karcham to Reckong Peo | 3:40 | Kinnaur Kitchen |
-| Reckong Peo to Kalpa | 2:35 | Final stop |
+| Shimla to Kufri | 2:35 | Snowview Dhaba |
+| Kufri to Narkanda | 2:40 | Apple Valley Café |
+| Narkanda to Rampur | 3:30 | Satluj Bhojanalaya |
+| Rampur to Jeori | 2:45 | Pahadi Dhaba |
+| Jeori to Karcham | 2:45 | Sangam Dhaba |
+| Karcham to Reckong Peo | 2:45 | Kinnaur Kitchen |
+| Reckong Peo to Kalpa | 2:00 | Final stop |
 
 Try Blossom road, Apple orchards, Cliff tunnel and Rock gallery in the departure selector for a short scenic preview. Choose Kufri approach to try the first dhaba after 120 metres.
 

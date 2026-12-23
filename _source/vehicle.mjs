@@ -1,3 +1,4 @@
+import {express} from './express.mjs'
 import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 import {Batch,surface,decal,shadowTex} from './mesh.mjs'
@@ -31,7 +32,7 @@ function glassPane(w,h,count){
   rect(0,h*.42,w,h*.12,'#76939714');
  })
 }
-function face(color,truck=false,star=false){
+function face(color,truck=false){
  return art(768,410,({rect,txt,shape,g,w,h})=>{
   rect(0,0,w,h,color);
   rect(0,7,w,5,'#fcbb48');rect(0,17,w,3,'#fef3bf');rect(0,291,w,6,'#ffb83d');
@@ -41,11 +42,11 @@ function face(color,truck=false,star=false){
    shape('#b83126',[x-21,53],[x,35],[x+21,53],[x,71]);
    g.beginPath();g.arc(x,53,6,0,7);g.fillStyle='#fff8bd';g.fill()
   }
-  txt(w*.5,truck?208:184,truck?131:121,truck?'GOOD LUCK':star?'SUTLEJ':'HIMALAYAN','#061f32');
-  txt(w*.5-3,truck?204:180,truck?131:121,truck?'GOOD LUCK':star?'SUTLEJ':'HIMALAYAN','#fff1c0');
+  txt(w*.5,truck?208:184,truck?131:121,truck?'GOOD LUCK':'HIMALAYAN','#061f32');
+  txt(w*.5-3,truck?204:180,truck?131:121,truck?'GOOD LUCK':'HIMALAYAN','#fff1c0');
   if(!truck){
    for(let sign of [-1,1])for(let k=0;k<3;k++)rect(384+sign*(225+9*k)-71,206+k*15,142,7,['#f8df81','#f5a830','#ff7547'][k]);
-   txt(w*.5,254,64,star?'★  STAR  ★':'ROADWAYS','#ffbb36')
+   txt(w*.5,254,64,'ROADWAYS','#ffbb36')
   }else txt(384,265,49,'INDIA  •  ROADLINES','#fbda71');
   rect(0,304,w,105,'#a42321');
   txt(154,384,86,'HORN');txt(601,384,86,'PLEASE');txt(360,387,89,'OK','#ffcc49');
@@ -58,7 +59,7 @@ function banner(word,base='#282728',color='#ffdc8e'){
 export function vehicle(type,id=0,hero=false,star=false){
  const group=new T.Group(),b=new Batch(),[w,l]=size[type],half=w/2,end=l/2,bus=type==='bus',truck=type==='lorry',big=truck||bus;
  const wheels=[],shell=new T.Group();group.add(shell);
- const body=star?0xd83e25:hero?0x086564:bus?liveries[id%5]:truck?0xaf3f23:type==='taxi'?0xfff0ce:[0xc53f2c,0x23839a,0x9fa8b0,0xf6e4cf,0x485061][id%5];
+ const body=hero?0x086564:bus?liveries[id%5]:truck?0xaf3f23:type==='taxi'?0xfff0ce:[0xc53f2c,0x23839a,0x9fa8b0,0xf6e4cf,0x485061][id%5];
  const paint='#'+body.toString(16).padStart(6,'0');
  const box=(...a)=>b.box(...a);
  function soft(y,z,w,h,l,color,r=.09){
@@ -68,8 +69,17 @@ export function vehicle(type,id=0,hero=false,star=false){
  function lens(x,y,z,wd,ht,material){
   let m=new T.Mesh(new T.BoxGeometry(wd,ht,.06),material);m.position.set(x,y,z);shell.add(m)
  }
- const sideTex=big?glassPane(1024,150,9):null;
- if(bus){
+ const lamp=new T.MeshBasicMaterial({color:0xfff4ce})
+ lamp.defines={LIGHT_SOURCE:1}
+ brakeMat.defines={LIGHT_SOURCE:1}
+ 
+ const indicators=star?[flash,flash.clone()]:null
+ if(star){
+  for(const indicator of indicators)indicator.defines={LIGHT_SOURCE:1}
+  express({shell,b,soft,box,lens,lamp,brakeMat,indicators,art,banner})
+ }else if(bus){
+  const sideTex=glassPane(1024,150,9)
+
   soft(1.81,0,w,2.79,l,body,.16);soft(2.48,0,w+.012,1.5,l-.006,cream,.12);
   soft(3.26,0,w-.09,.19,l-.08,body,.085);
   box(0,.58,0,w+.014,.27,l-.06,0x222729);
@@ -88,7 +98,7 @@ export function vehicle(type,id=0,hero=false,star=false){
     rect(0,0,1024,142,paint);for(let k=0;k<4;k++)for(let a of [-1,1]){
      let s=512+a*(303+58*k);shape(k%2?'#fde068':'#f9633a',[s-26,29],[s+16,29],[s+38,111],[s,111])
     }
-    txt(512,110,95,star?'SUTLEJ STAR':'HIMALAYAN ROADWAYS', '#fff6dc',530)
+    txt(512,110,95,'HIMALAYAN ROADWAYS', '#fff6dc',530)
    });
    decal(shell,insignia,4.5,.51,x+d*.062,1.39,0,d*Math.PI/2);
    for(let k=0;k<2;k++)box(d*1.07,3.48+k*.14,0,.057,.057,7.2,chrome);
@@ -104,13 +114,13 @@ export function vehicle(type,id=0,hero=false,star=false){
   box(0,2.39,end+.018,2.19,1.03,.035,black);
   decal(shell,glassPane(560,224,4),2.074,.932,0,2.39,end+.04);
   for(let y of [2.01,2.14,2.27])box(0,y,end+.062,2.16,.032,.03,0xb7a794);
-  decal(shell,banner(star?'SUTLEJ  STAR  •  11':hero?'K A L P A   •   07':'LOCAL   EXPRESS'),2.015,.275,0,3.043,end+.019);
-  decal(shell,face(paint,false,star),1.97,1.035,0,1.302,end+.042);
+  decal(shell,banner(hero?'K A L P A   •   07':'LOCAL   EXPRESS'),2.015,.275,0,3.043,end+.019);
+  decal(shell,face(paint),1.97,1.035,0,1.302,end+.042);
   for(let x of [-1.18,-.88])box(x,2.135,end+.128,.037,2.85,.048,chrome);
   for(let j=0;j<10;j++)box(-1.03,1+j*.268,end+.113,.328,.037,.045,chrome);
   box(0,2.35,-end-.018,2.26,1.14,.037,black);
   decal(shell,glassPane(560,224,2),2.175,1.033,0,2.35,-end-.042,Math.PI);
-  decal(shell,banner(star?'SUTLEJ  STAR  •  11':hero?'HIMALAYAN  ROADWAYS':'PAHADI   LOCAL'),2.06,.26,0,3.062,-end-.02,Math.PI);
+  decal(shell,banner(hero?'HIMALAYAN  ROADWAYS':'PAHADI   LOCAL'),2.06,.26,0,3.062,-end-.02,Math.PI);
   for(let i=0;i<23;i++)box(i*.09-.99,2.7+.18*Math.cos(i*Math.PI/5.5),-end-.06,.075,.087,.052,i%3?gold:0xe8451c);
   box(0,2.35,-end-.069,.055,1.06,.065,cream);
   box(0,1.164,-end-.04,1.37,.64,.045,black);
@@ -142,11 +152,7 @@ export function vehicle(type,id=0,hero=false,star=false){
   box(0,.6,-end-.016,.76,.229,.04,black)
  }
  let lampY=big?.949:.81;
- const lamp=new T.MeshBasicMaterial({color:0xfff4ce})
- lamp.defines={LIGHT_SOURCE:1}
- brakeMat.defines={LIGHT_SOURCE:1}
- 
- for(let d of [-1,1]){
+ if(!star)for(let d of [-1,1]){
   let x=d*(half-(big?.174:.28));
   box(x,lampY,end+.027,big?.24:.42,big?.57:.199,.067,black);
   lens(x,lampY-.032,end+.054,big?.19:.373,big?.19:.12,brakeMat);
@@ -158,7 +164,7 @@ export function vehicle(type,id=0,hero=false,star=false){
  if(hero){
   decal(shell,banner('HP  25  B  0707','#f9bc29','#291f16'),.81,.162,0,.686,end+.089);
   for(let i=0;i<11;i++)box(-1.12+i*.224,3.217,end-.014,.099,.052,.07,i%2?gold:0xffe077)
- }else box(0,big?.746:.578,end+.064,.525,.137,.033,0xf2b026);
+ }else if(!star)box(0,big?.746:.578,end+.064,.525,.137,.033,0xf2b026);
  const radius=big?.49:.327;
  for(let d of [-1,1])for(let front of [-1,1]){
   let z=front*(big?(truck?2.31:2.867):l*.322);
@@ -167,7 +173,7 @@ export function vehicle(type,id=0,hero=false,star=false){
   wheel.cylinder(d*.161,0,0,radius*.79,.033,radius*.79,0x252722,0,0,Math.PI/2);
   wheel.cylinder(d*.181,0,0,radius*.653,.041,radius*.653,0xa9a99a,0,0,Math.PI/2);
   wheel.cylinder(d*.205,0,0,radius*.39,.056,radius*.39,0x353636,0,0,Math.PI/2);
-  if(hero)for(let j=0;j<8;j++){
+  if(hero||star)for(let j=0;j<8;j++){
     wheel.cylinder(d*.211,radius*.518*Math.sin(j*.7854),radius*.518*Math.cos(j*.7854),.046,.033,.046,0x1f2421,0,0,Math.PI/2)
     wheel.cylinder(d*.243,radius*.252*Math.sin(j*.7854),radius*.252*Math.cos(j*.7854),.021,.03,.021,chrome,0,0,Math.PI/2)
   }
@@ -208,7 +214,9 @@ export function vehicle(type,id=0,hero=false,star=false){
     if(m.position.z<0)m.rotation.y=-st*1.23-bend*(big?4:2)
   }
   shell.rotation.set(pitch,0,roll,'YXZ');shell.position.y=.013*Math.sin(s*.83)+.008*Math.sin(1.48*s)
-  brakeMat.color.set(brake?0xff3023:s>15000?0xfb3820:0xa81213);flash.color.set(signal?0xffe36d:0xbd5513)
+  brakeMat.color.set(brake?0xff3023:s>15000?0xfb3820:0xa81213)
+  if(star)indicators.forEach((m,i)=>m.color.set(signal===2*i-1?0xffc446:0x522228))
+  else flash.color.set(signal?0xffe36d:0xbd5513)
  }}
 }
 function ironColor(){return 0x38434a}

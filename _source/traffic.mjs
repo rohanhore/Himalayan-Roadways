@@ -23,7 +23,7 @@ export function traffic(scene){
    const u=x.s,d=x.d
    const dist=Math.abs(u-r.s)
    coach.group.visible=dist<465
-   if(coach.group.visible)coach.move(u,d,x.turn,x.brake,x.passing!==null&&Math.floor(x.time*3)%2===0)
+   if(coach.group.visible)coach.move(u,d,x.turn,x.brake,Math.floor(x.time*4)%2===0?x.signal:0)
    if(!x.arrived&&dist<155){
     const w=clamp((u-r.s+15)*.123,3.38,16)
     tag.visible=true;tag.position.set(...at(u,d,4.27+w*.19));tag.scale.set(w,w*.30,1)

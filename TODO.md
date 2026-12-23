@@ -1,5 +1,12 @@
 # Himalayan Roadways follow-up
 
+## Completed in V6.4
+
+- [x] Make Express the only pace. Give Star a rolling start and tell the story of a late departure.
+- [x] Give the rival a modern coach, working indicators, defensive lane changes and return passes.
+- [x] Shorten all seven Beat the Clock deadlines and cap carryover at 5 seconds.
+- [x] Test the sprint, practice and full route with scripted controls. Check wins and losses, overtakes, service decisions and retries.
+
 ## Completed in V6.3
 
 - [x] Add Sawaari Wars with a live rival, two paces, passenger pickups, service decisions, results and retries.
@@ -15,7 +22,7 @@
 
 ## Field tests
 
-- [ ] Compare Regular and Express with human drivers. Track missed pickups separately from arrivals in second place. Check visibility of the yellow lane in all four cameras.
+- [ ] Check the new Express pace with human drivers. Track missed pickups separately from arrivals in second place. Check visibility of the yellow lane in all four cameras.
 
 - [ ] Verify YouTube playback, song availability and volume on the live GitHub Pages site. The development browser loaded the player but several tracks stalled or reported unavailable.
 - [ ] Compare steering with human drivers. Use the local first-arrival times and impacts to decide whether to change the countdown or traffic density.

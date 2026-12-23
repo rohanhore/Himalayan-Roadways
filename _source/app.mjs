@@ -246,7 +246,7 @@ function hud(){
  $('velocity').textContent=Math.round(abs(v)*3.6);$('gear').textContent=gear();
  $('take').hidden=!auto;document.body.classList.toggle('auto',auto)
  $('tip').hidden=auto||run.started
- $('tip').textContent=run.cup?'↑ Race   ·   H Ask for room   ·   B Look back':run.timed?'↑ starts the clock   ·   Steer through bends   ·   Keep left':'↑ Accelerate   ·   ↓ Brake   ·   Space Handbrake'
+ $('tip').textContent=run.cup?(run.cup.rounds.length?'↑ Chase Star   ·   B Look back':'We’re late!   ·   ↑ Give chase   ·   B Look back'):run.timed?'↑ Start clock   ·   Clean pass +2 s   ·   Impact −3 s':'↑ Accelerate   ·   ↓ Brake   ·   Space Handbrake'
  $('schedule').hidden=auto||!!run.cup
  raceHud($,run)
  $('condition').hidden=auto
@@ -328,8 +328,8 @@ function page(next){
 function begin(auto=false,start=Number($('start').value),timed=false){
  startAt=start;run=new Run(start,auto,timed);run.direct=$('steering').selectedIndex===1;page('play')
 }
-function startCup(format,pace){
- const cup=entry(format,pace);startAt=cup.legs[0][0]
+function startCup(format){
+ const cup=entry(format);startAt=cup.legs[0][0]
  run=new Run(startAt,false,false,null,undefined,cup)
  run.direct=$('steering').selectedIndex===1;page('play')
 }
@@ -349,7 +349,7 @@ function toggle(){
  else if(mode==='pause')page('play')
  else if(mode==='checkpoint')order('skip')
  else if(mode==='done'){
-  if(run.result==='arrived'&&run.cup)startCup(run.cup.format,run.cup.pace)
+  if(run.result==='arrived'&&run.cup)startCup(run.cup.format)
   else if(run.result==='arrived')begin(run.auto,startAt,run.timed)
   else retry()
  }

@@ -8,7 +8,7 @@ export function tests({startCup,page,begin,change,run,step,render}){
   b.onclick=()=>{fn();b.blur()}
  }
  item('QA pickup',()=>{
-  startCup('sprint','regular')
+  startCup('sprint')
   const r=run()
   r.s=r.next-57;r.rival.s=r.s-27;r.d=-1.51
   page('play')

@@ -429,10 +429,10 @@ body.inside.hasRadio #tip{display:none}
 #formats button[aria-pressed=true]{border-color:#ffca6c;background:#3d3c2b;color:#ffda94}
 #formats button[aria-pressed=true] span{color:#102629;background:#ffca6c}
 #formats button[aria-pressed=true] :is(small,em){color:#ffefd1}
-#pace{display:flex;align-items:center;gap:6px;margin:13px 0 12px;font-size:14px}
-#pace button{background:#1e393c;border-radius:6px;font-size:14px;padding:7px 15px}
-#pace button:first-child{margin-left:auto}
-#pace button[aria-pressed=true]{color:#132d29;background:#97dfc6;font-weight:bold}
+#warTitle span{font:italic 700 16px Title;letter-spacing:.11em;background:#cf273e;color:#fff;display:inline-block;vertical-align:middle;text-transform:uppercase;border-radius:4px;transform:skew(-7deg);padding:4px 9px;margin-left:4px}
+.raceBody p b,#warBrief b{color:var(--gold)}
+#warBrief{display:flex;gap:10px;align-items:center;justify-content:space-between;color:#d2e2dc;font-size:14px;margin:13px 0;line-height:1.3}
+#warBrief b{flex:none}
 #pickupRule{font-size:14px;color:#d1e0dc;display:flex;align-items:center;gap:13px;padding:12px 0 16px;border-top:1px dashed #e5ebd342;line-height:1.45}
 #pickupRule svg{flex:none;width:27px;height:32px;color:var(--gold)}
 #pickupRule b{color:var(--gold)}
@@ -441,10 +441,11 @@ body.inside.hasRadio #tip{display:none}
 #raceBoard{top:3.8vh;width:287px}
 #raceBoard>div:first-child,#ticket>div:first-child{display:grid;grid-template-columns:1fr 1.18fr;text-transform:uppercase;font:700 16px Title;letter-spacing:.05em}
 .us,.foe{display:flex;align-items:center;justify-content:center;gap:11px;padding:3px 9px;background:#086961;color:#fff5dc}
-.foe{background:#a33423}
+.foe{background:#b21d38}
 .us b,.foe b{font:700 25px Title;letter-spacing:0}
 #warTarget{font-size:14px;padding:6px 5px 0}
 #warGap{color:var(--gold);font-size:13px;display:block;padding:2px 0 7px}
+#warGap.duel{color:#fff;background:#94203b;padding:4px 0;margin-top:2px}
 #boarding{bottom:5vh;padding:10px 17px;font-size:15px;color:#fff6e0}
 #boarding.active{background:var(--gold);color:#132e32;font-weight:bold}
 body.wars #hint{top:calc(3.8vh + 96px)}
@@ -463,7 +464,7 @@ body.wars[data-page=checkpoint] .sheet{width:min(394px,92vw)}
  .raceBody p{margin:8px 0 10px;font-size:14px}
  #formats button{padding-block:6px}
  #pickupRule{padding:8px 0}
- #pace{margin:8px 0}
+ #warBrief{margin:8px 0}
 }
 @media(max-width:1080px){
  body.wars #progress{width:230px;min-width:0;padding:10px}
@@ -486,7 +487,11 @@ body.wars[data-page=checkpoint] .sheet{width:min(394px,92vw)}
  body.wars #actions button{width:30px;height:30px;padding:3px}
  #raceBoard{width:48vw}
  #raceBoard>div:first-child{font-size:12px}
- #warGap{font-size:12px}
+ #warGap{font-size:12px;white-space:normal}
+ #warBrief{font-size:13px;gap:8px}
+ #warTitle{font-size:clamp(30px,8vw,38px)}
+ #warTitle span{font-size:13px;padding:3px 6px}
+ .raceBody{padding-inline:17px}
  #formats button{gap:8px;padding:7px 9px;font-size:14px}
  #formats em,#formats small{font-size:11px}
  .raceBody .eyebrow{font-size:11px;letter-spacing:.09em}

@@ -3,21 +3,24 @@ import {queues,score,rivalLabel,bay,formats} from './contest.mjs'
 
 export function raceMenu($,start,radio){
  const dispatch=$('dispatch')
- let format='sprint',pace='regular'
+ let format='sprint'
  const update=(id,key,value)=>{
   for(const button of $(id).querySelectorAll('button'))
    button.setAttribute('aria-pressed',String(button.dataset[key]===value))
  }
- const choose=value=>{format=value;update('formats','format',value)}
+ const choose=value=>{
+  format=value;update('formats','format',value)
+  $('headStart').textContent=formats[format].lead+' m head start'
+ }
  for(const b of $('formats').querySelectorAll('button'))b.onclick=()=>choose(b.dataset.format)
- for(const b of $('pace').querySelectorAll('button'))b.onclick=()=>{pace=b.dataset.pace;update('pace','pace',pace)}
+ choose(format)
  $('wars').onclick=()=>{
   dispatch.showModal();dispatch.scrollTop=0;radio.sync()
   $('goWars').focus({preventScroll:true})
  }
  $('closeDispatch').onclick=()=>dispatch.close()
  dispatch.onclose=()=>radio.sync()
- $('goWars').onclick=()=>{dispatch.close();start(format,pace)}
+ $('goWars').onclick=()=>{dispatch.close();start(format)}
  dispatch.addEventListener('keydown',e=>{
   const value={Digit1:'trial',Digit2:'sprint',Digit3:'full'}[e.code]
   if(value){e.preventDefault();choose(value);$('goWars').focus()}
@@ -36,6 +39,7 @@ export function raceHud($,r){
  $('starCount').textContent=w.star+(x.arrived?score(total):0)
  $('warTarget').textContent=towns[x.stop]+' · '+(left>=1000?(left/1000).toFixed(2)+' km':left+' m')+' · '+waiting+' waiting'
  $('warGap').textContent=rivalLabel(r)
+ $('warGap').classList.toggle('duel',!x.arrived&&(x.defend>0||x.attack||Math.abs(x.s-r.s)<9))
  if(left>158||r.fall)return
  banner.hidden=false
  const fast=Math.abs(r.v)>3.33,wrong=r.d>-.5,inside=left<=bay
@@ -49,7 +53,7 @@ export function raceSheet($,r,check,done,won){
  const finished=done&&won
  const n=c.rounds.length
  const stop=check||finished?n:n+1
- $('chapter').textContent='Sawaari Wars  /  Stop '+stop+' of '+c.legs.length
+ $('chapter').textContent='Sawaari Wars · Express  /  Stop '+stop+' of '+c.legs.length
  const ticket=$('ticket')
  ticket.replaceChildren()
  function add(tag,txt,klass,parent=ticket){
@@ -69,7 +73,7 @@ export function raceSheet($,r,check,done,won){
  if(check){
   const next=c.legs[n][1]
   $('desc').textContent=row.miss?'You missed the pickup. Star took all '+row.star+'.':row.first?'First at '+towns[row.stop]+'! You picked up '+row.you+'.':'Star got there first. You picked up '+row.you+'.'
-  $('serveInfo').textContent='Next · '+towns[next]+' · '+queues[next]+' waiting. Each second spent here gives Star a head start.'
+  $('serveInfo').textContent='Next · '+towns[next]+' · '+queues[next]+' waiting. Star starts '+formats[c.format].lead+' m ahead and keeps going while you stop.'
   $('resume').textContent='Next stop  ↵'
  }else if(finished){
   const win=c.you>c.star

@@ -67,7 +67,7 @@ export function stands(scene){
 export function marker(scene){
  const map=surface(512,154,g=>{
   g.fillStyle='#ffe2a0';g.beginPath();g.roundRect(3,3,506,105,24);g.fill()
-  g.fillStyle='#92281c';g.beginPath();g.roundRect(10,10,492,91,18);g.fill()
+  g.fillStyle='#aa1939';g.beginPath();g.roundRect(10,10,492,91,18);g.fill()
   g.fillStyle='#fff1cd';g.textAlign='center';g.font='bold 74px Title';g.fillText('SUTLEJ STAR',256,81)
   g.fillStyle='#ffcf63';g.beginPath();g.moveTo(223,115);g.lineTo(289,115);g.lineTo(256,154);g.fill()
  })

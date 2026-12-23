@@ -195,27 +195,44 @@
    <path fill="#173a3c" d="M0 89q108-19 210 8t183-10q140-34 227 0v63H0Z"/>
    <path fill="#102629" d="M0 126q310-30 620 0v24H0Z"/>
    <use href="#warCoach" transform="translate(74 22) scale(1.11)" color="#01877c"/>
-   <use href="#warCoach" transform="translate(546 22) scale(-1.11 1.11)" color="#cb3a26"/>
+   <g transform="translate(551 22) scale(-1.11 1.11)">
+    <path fill="#bfcdd3" d="M43 15Q46 8 51 8h64q6 0 10 7Z"/>
+    <path fill="#edf6f6" d="M0 75V27Q0 12 14 12h115q19 0 26 21l7 30v12z"/>
+    <path fill="#132638" d="M0 56V28Q0 16 14 16h116q17 0 22 18l7 22Z"/>
+    <path fill="#27516a" d="M5 48V29q0-8 9-8h103v27zm119-27h7q12 0 17 14l4 13h-28z"/>
+    <path fill="#547d91" d="M5 23h43L22 48H5zm78-2h21L77 48H56zm46 0q14 0 18 13l4 12z"/>
+    <path fill="#132638" d="M22 19h2v31h-2zm25 0h2v31h-2zm25 0h2v31h-2zm24 0h2v31h-2z"/>
+    <path fill="#e7273f" d="M0 51h158l5 14v13q0 7-7 7H7q-7 0-7-7Z"/>
+    <path fill="#a81233" d="M0 51h58l40 27h60v6H5q-5 0-5-5Z"/>
+    <path fill="#ffd451" d="M3 56l76 18h72v3H79Z"/>
+    <path fill="#fff6db" d="M3 51h31l46 17h74v4H80z"/>
+    <path fill="#142739" d="M0 78h163l-3 7H3zm117-49h17v40h-17zM0 49h5v22H0z"/>
+    <path fill="#d8eff6" d="M148 60h14v5h-8zm-66-7 2 5 6 1-5 3 1 6-4-4-5 4 1-6-5-3 6-1z"/>
+    <g fill="#102231"><circle cx="29" cy="83" r="12"/><circle cx="134" cy="83" r="12"/></g>
+    <g fill="#d5e5ec"><circle cx="29" cy="83" r="6"/><circle cx="134" cy="83" r="6"/></g>
+    <g fill="#375469"><circle cx="29" cy="83" r="3"/><circle cx="134" cy="83" r="3"/></g>
+   </g>
    <path d="M72 135h476" stroke="#ffd986" stroke-width="2" stroke-dasharray="19 16" opacity=".55"/>
   </svg>
  </div>
  <button id="closeDispatch" aria-label="Close race setup"><svg viewBox="0 0 24 24"><path d="m6 6 12 12m0-12-12 12"/></svg></button>
  <div class="raceBody">
   <div class="eyebrow"><i></i>HIMALAYAN ROADWAYS &nbsp; VS &nbsp; SUTLEJ STAR</div>
-  <h2 id="warTitle">Sawaari Wars</h2>
-  <p>Two buses, one queue. Arrive first for the bigger share. Pick up the most passengers across all stops to win.</p>
+  <h2 id="warTitle">Sawaari Wars <span>Express</span></h2>
+  <p><b>We’re late!</b> By the time you tie down the last crate of apples, Sutlej Star’s new coach has left the stand. Arrive first to pick up most of the queue. Carry the most passengers to win.</p>
   <div id="formats" role="group" aria-label="Route">
-   <button data-format="trial" aria-pressed="false"><span>1</span><b>Kufri practice<small>One pass, one pickup</small></b><em>240 m</em></button>
+   <button data-format="trial" aria-pressed="false"><span>1</span><b>Kufri practice<small>One pass, one pickup</small></b><em>400 m</em></button>
    <button data-format="sprint" aria-pressed="true"><span>2</span><b>Three-stop sprint<small>Kufri · Rampur · Kalpa</small></b><em>1.57 km</em></button>
    <button data-format="full" aria-pressed="false"><span>3</span><b>Full route<small>Shimla to Kalpa · Seven stops</small></b><em>21 km</em></button>
   </div>
-  <div id="pace" role="group" aria-label="Rival speed">Rival pace<button data-pace="regular" aria-pressed="true">Regular</button><button data-pace="express" aria-pressed="false">Express</button></div>
+  <div id="warBrief"><b id="headStart"></b><span>Star will block and try to pass you back.</span></div>
   <div id="pickupRule"><svg viewBox="0 0 32 38"><rect x="4" y="2" width="24" height="28" rx="5"/><path d="M5 8h22M5 19h22M9 24h2m10 0h2M9 31v4m14-4v4"/></svg><span>Brake to <b>12 km/h or less</b> in the <b>yellow left lane</b> to board. Miss it and Star takes everyone.</span></div>
   <button id="goWars" class="primary" autofocus>Start race <svg viewBox="0 0 22 22"><path d="M3 11h16m-7-7 7 7-7 7"/></svg></button>
  </div>
 </dialog>
-<dialog id="info"><h2>About this drive</h2><p>Himalayan Roadways · V6.3. Drive a 21 km interpretation of the Shimla–Kalpa road. The daylight changes with distance. Keep left and steer into the bends. Rusty barriers can break in a hard impact. Watch for rockfalls and missing barriers.</p>
-<p><b>Beat the Clock</b> starts with your first pedal input. Beat the deadline for the next checkpoint. Carry up to 12 seconds forward. Pass on the right for 2 extra seconds. A crash costs 3 seconds and 10 HP, or 5 HP at the roadside. At each dhaba, repair for 10 seconds or eat and repair for 18 seconds. Below 25% driver energy, steering gets slightly slower. At zero health, the bus breaks down.</p>
+<dialog id="info"><h2>About this drive</h2><p>Himalayan Roadways · V6.4. Drive a 21 km interpretation of the Shimla–Kalpa road. The daylight changes with distance. Keep left and steer into the bends. Rusty barriers can break in a hard impact. Watch for rockfalls and missing barriers.</p>
+<p><b>Sawaari Wars · Express</b> puts you behind Sutlej Star at every departure. Watch the indicators. If Star moves right to block you, look for space on the left. Hold B to watch for a return pass. The first bus to slow to 12 km/h or less in the yellow left lane takes most of the passengers.</p>
+<p><b>Beat the Clock</b> starts with your first pedal input. Beat the deadline for the next checkpoint. Carry up to 5 seconds forward. Pass on the right for 2 extra seconds. A crash costs 3 seconds and 10 HP, or 5 HP at the roadside. At each dhaba, repair for 10 seconds or eat and repair for 18 seconds. Below 25% driver energy, steering gets slightly slower. At zero health, the bus breaks down.</p>
 <p><b>Scenic drive</b> keeps traffic and damage with no deadline. <b>Watch the drive</b> handles the road for you. Press Enter to take over.</p>
 <p>Drive with the arrows or WASD. Tap to steer, hold ↓ to reverse and press Space for the handbrake. H asks a driver ahead to make room. C changes camera. Esc pauses. R retries the leg. M toggles sound. J opens Pahadi FM. K plays or pauses, [ and ] change the track.</p>
 <p>Keyboard assist helps the bus settle after a turn. Select Direct in the pause menu to hold your heading when you release the keys.</p>

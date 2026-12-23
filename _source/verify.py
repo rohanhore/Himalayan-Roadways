@@ -18,5 +18,7 @@ assert 'Pahadi FM' in html and 'iframe_api' in html and 'Kufri Swing' in html an
 ids=re.findall(r' id="([^"]+)"',html.split('<script>')[0])
 assert len(ids)==len(set(ids))
 assert 'QA pickup' not in html and 'QA tickets' not in html
-assert 'V6.3' in html and 'Sawaari Wars' in html and 'Sutlej Star' in html
+assert 'V6.4' in html and 'Sawaari Wars' in html and 'Sutlej Star' in html
+assert 'data-pace' not in html and 'id="pace"' not in html
+assert 'Carry up to 5 seconds' in html and 'id="headStart"' in html
 print('Release asset validation passed',len(html))
