@@ -439,18 +439,29 @@ body.inside.hasRadio #tip{display:none}
 #goWars{width:100%;height:47px}
 #raceBoard,#boarding{position:absolute;left:50%;transform:translateX(-50%);user-select:none;pointer-events:none;text-align:center;white-space:nowrap;background:#0c2225eb;border:1px solid #d7f7ee50;border-radius:10px;overflow:hidden}
 #raceBoard{top:3.8vh;width:287px}
-#raceBoard>div:first-child,#ticket>div:first-child{display:grid;grid-template-columns:1fr 1.18fr;text-transform:uppercase;font:700 16px Title;letter-spacing:.05em}
+#raceBoard>div:first-child{display:grid;grid-template-columns:1fr 1fr;text-transform:uppercase;font:700 16px Title;letter-spacing:.05em}
 .us,.foe{display:flex;align-items:center;justify-content:center;gap:11px;padding:3px 9px;background:#086961;color:#fff5dc}
 .foe{background:#b21d38}
-.us b,.foe b{font:700 25px Title;letter-spacing:0}
+.us b,.foe b{font:700 22px Title,Arial,sans-serif;letter-spacing:0}
 #warTarget{font-size:14px;padding:6px 5px 0}
-#warGap{color:var(--gold);font-size:13px;display:block;padding:2px 0 7px}
-#warGap.duel{color:#fff;background:#94203b;padding:4px 0;margin-top:2px}
+#rivalInfo{color:var(--gold);font-size:13px;display:block;padding:2px 5px 7px;white-space:normal}
+#rivalInfo:has(.duel){color:#fff;background:#94203b;padding:4px 0;margin-top:2px}
 #boarding{bottom:5vh;padding:10px 17px;font-size:15px;color:#fff6e0}
 #boarding.active{background:var(--gold);color:#132e32;font-weight:bold}
 body.wars #hint{top:calc(3.8vh + 96px)}
 #ticket{border-radius:8px;border:1px solid #baded233;overflow:hidden;margin:10px 0 16px}
-#ticket .leg{display:grid;grid-template-columns:1.28fr 1fr .5fr .5fr;font-size:13px;align-items:center;padding:5px 12px;border-top:1px solid #ffffff17}
+#starSpeed:not(:empty)::before{content:" · "}
+#ticket .leg{display:grid;grid-template-columns:1.72fr 1fr 1fr;font:13px Body,Arial,sans-serif;align-items:center;padding:4px 12px;border-top:1px solid #ffffff17;font-variant-numeric:tabular-nums}
+#ticket .leg.columns{background:#203c3f;color:#ffe5ad;font:700 15px Title;letter-spacing:.08em;text-transform:uppercase;padding-block:6px;border:0}
+#ticket .leg.net{background:#ffca6c13;color:var(--gold);padding-block:7px;font-weight:bold}
+#ticket .leg.net b{font:700 20px Title,Arial,sans-serif}
+#ticket .leg.net+.pickup{border-top:1px dashed #ffca6c77}
+#ticket .leg.pickup{font-size:12px}
+.leg small{padding-left:6px}
+body.wars #service strong{font:700 15px Title,Arial,sans-serif;letter-spacing:0}
+body.wars #service button{padding-block:8px}
+body.wars #serviceHint{line-height:1.4}
+body.wars #ticket{font-variant-numeric:tabular-nums}
 .leg b{color:#a2ebd2;text-align:right}
 .leg b:last-child{color:#ffba99}
 .leg small{font-size:12px;color:#ffda94}
@@ -481,13 +492,23 @@ body.wars[data-page=checkpoint] .sheet{width:min(394px,92vw)}
  .us b,.foe b{font-size:21px}
  #warTarget{font-size:12px;white-space:normal}
  #boarding{bottom:calc(6vh + 63px);padding:8px;font-size:13px}
- body.wars #hint{top:calc(3.8vh + 93px)}
+ body.wars #hint{top:calc(3.8vh + 132px)}
 }
 @media(max-width:560px){
  body.wars #actions button{width:30px;height:30px;padding:3px}
  #raceBoard{width:48vw}
  #raceBoard>div:first-child{font-size:12px}
- #warGap{font-size:12px;white-space:normal}
+ #rivalInfo{font-size:12px;white-space:normal}
+ #starSpeed{display:block}
+ #starSpeed:not(:empty)::before{content:none}
+ #raceBoard .us b,#raceBoard .foe b{font-size:17px}
+ #raceBoard .us,#raceBoard .foe{gap:2px;flex-direction:column;padding:3px}
+ body.wars #condition,body.wars.inside.hasRadio[data-page=play] #condition{top:calc(3.8vh + 123px)}
+ body.wars #hint{top:calc(3.8vh + 160px)}
+ #ticket .leg{padding-inline:7px;font-size:12px}
+ #ticket .leg.net b{font-size:17px}
+ body.wars #service button{gap:5px;font-size:13px}
+ body.wars #service strong{font-size:14px}
  #warBrief{font-size:13px;gap:8px}
  #warTitle{font-size:clamp(30px,8vw,38px)}
  #warTitle span{font-size:13px;padding:3px 6px}

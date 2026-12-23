@@ -3,7 +3,7 @@ export function split(r,finish=false){
  const prev=r.splits.at(-1),stop=r.stage+(finish?1:0)
  return {stop,from:prev?km[prev.stop]:r.origin,elapsed:r.elapsed,hits:r.hits,passes:r.passes,
   seconds:r.elapsed-(prev?.elapsed||0),impacts:r.hits-(prev?.hits||0),
-  overtakes:r.passes-(prev?.passes||0),control:r.auto?'Tour':r.direct?'Direct':'Assist',
+  overtakes:r.passes-(prev?.passes||0),control:r.auto?'Tour':'Direct',
   clock:r.timed?r.clock:null,hp:r.hp}
 }
 const stamp=t=>Math.floor(t/60)+':'+String(Math.floor(t)%60).padStart(2,'0')

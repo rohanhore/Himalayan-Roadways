@@ -30,7 +30,9 @@ export function traffic(scene){
    }
   }
   const s=home?9167:r.s,p=route(s)
+  for(let i=r.fleet.length;i<fleet.length;i++)fleet[i].group.visible=false
   for(const c of r.fleet){
+   if(!fleet[c.id]){const m=vehicle(c.kind,c.id);scene.add(m.group);fleet[c.id]=m}
    const o=fleet[c.id],u=c.s
    if(home||u< -55||u>21085||Math.abs(u-s)>1030){o.group.visible=false;continue}
    let q=route(u)

@@ -51,16 +51,16 @@ const close=(x,y)=>assert(Math.abs(x-y)<1e-5,x+' vs '+y)
  const b=new Run(1600);b.fleet=[];b.v=16;b.started=true
  runSteps(b,{up:true},2300)
  assert(b.hp<100||b.fall,'A bend must require steering')
- const manual=new Run(3200);manual.direct=true;manual.v=14;manual.started=true
+ const manual=new Run(3200);manual.v=14;manual.started=true
  const a0=route(manual.s).a
  runSteps(manual,{},35)
  close(route(manual.s).a+manual.heading,a0)
 }
 for(const s of [190,3550,10493,14700,15450,20200]){
- let b=new Run(s);b.fleet=[]
- runSteps(b,{up:true},258)
+ let b=new Run(s);b.fleet=[];b.d=0
+ runSteps(b,{up:true},218)
  assert(b.v>7)
- const origin=b.d
+ b.heading=0;const origin=b.d
  runSteps(b,{right:true},44);assert(b.d>origin)
  runSteps(b,{space:true},190);assert.equal(b.v,0)
  runSteps(b,{down:true},180);assert(b.v<0)
@@ -73,8 +73,8 @@ for(const s of [190,3550,10493,14700,15450,20200]){
  assert.equal(a.hp,100);close(a.clock,t-a.elapsed)
 }
 {
- const r=new Run(0,false,true)
- r.s=20;r.d=.5;r.v=20;r.started=true
+ const r=new Run(10493,false,true)
+ r.s+=20;r.d=.5;r.v=20;r.started=true
  r.fleet=[r.fleet[0]]
  let initial=r.clock
  runSteps(r,{up:true},360)
@@ -147,12 +147,40 @@ for(const [a,b,side] of gaps){
  const hazard=new Run(10000,false,true,null,1701)
  const event=hazard.slides.find(h=>h.kind==='block')
  hazard.s=event.s-100;hazard.slideTick(dt);assert(hazard.hazard===event)
- hazard.s=event.s-7.9;hazard.v=15;hazard.slideContact()
+ hazard.s=event.s-7.9;hazard.v=11;hazard.slideContact()
  assert.equal(hazard.hp,90);assert.equal(hazard.v,0)
  hazard.s=event.s-7.9;hazard.slideContact();assert.equal(hazard.hp,90)
  hazard.s=event.s;hazard.d=2;hazard.v=12;hazard.slideContact();assert.equal(hazard.v,12)
  const c=new Run(20913,false,false);c.clock=.05
  runSteps(c,{up:true},130);assert(!c.result);assert.equal(c.clock,.05)
+}
+// Each axle transmits one kick. Works and gates are ordinary obstructions.
+for(const kind of ['gravel','block','works','barricade']){
+ const loose=kind==='gravel'||kind==='block'
+ for(const v of [11.8,19]){
+  const r=new Run(10493,false,true,null,42)
+  Object.assign(r,{fleet:[],slides:[{s:10512,kind,age:-1}],d:1.98,v,started:true})
+  let jolt=0
+  for(let i=0;i<320;i++){r.tick({},dt);jolt=Math.max(jolt,Math.abs(r.jolt))}
+  const topple=loose&&v>12.5
+  assert.equal(r.result,topple?'toppled':'')
+  assert.equal(r.events.filter(e=>e.kind==='jolt').length,loose&&!topple?2:0)
+  if(loose&&!topple){assert(jolt>.1);assert.equal(r.hp,100)}
+  if(topple){
+   assert.equal(r.events.filter(e=>e.kind==='rollImpact').length,1)
+   assert.equal(r.hp,0);assert.equal(r.hits,1)
+   const t=r.retry()
+   assert(!t.fall&&!t.shock&&!t.result&&t.hp===100&&t.hits===0)
+  }
+ }
+}
+{
+ const r=new Run(0)
+ r.hazard={kind:'block',s:8}
+ r.v=45/3.6;r.d=2;r.s=4
+ r.slideContact();assert(!r.fall)
+ r.v=46/3.6;r.d=-2;r.s=.01
+ r.slideContact();assert(r.fall.topple)
 }
 console.log('Steering, brakes, penalties, yielding, passes, cliff gaps, repairs, dhaba and retries passed')
 // Feed only ordinary steering, horn, throttle, brake and service choices
@@ -168,15 +196,16 @@ const test=(auto,timed,topSpeed=25,expected='arrived')=>{
    const opp=r.fleet.filter(c=>c.dir<0&&c.s>=r.s-9).sort((a,b)=>a.s-b.s)[0]
    let dist=lead?lead.s-r.s:Infinity,oppDist=opp?opp.s-r.s:Infinity
    if(dist>60)passing=false
-   if(dist<45&&dist>9&&oppDist>191&&r.v>9){r.horn();passing=true}
+   if(dist<45&&dist>9&&oppDist>165&&r.v>9){r.horn();passing=true}
    if(dist<-10)passing=false
    const slide=r.hazard&&r.hazard.kind!=='gravel'?r.hazard.s-r.s:Infinity
    const bypass=slide<83&&slide> -19
    const lane=bypass?1.89:passing?.48:-1.85
    const speed=Math.max(12,topSpeed-230*Math.abs(curvature(r.s+14)))
-   const target=bypass?15:dist<27&&dist>0&&!passing?Math.min(speed,lead.v+(dist-18)*.56):speed
+   let target=bypass?15:dist<27&&dist>0&&!passing?Math.min(speed,lead.v+(dist-18)*.56):speed
+   if((r.hazard?.kind==="gravel"||r.hazard?.kind==="block")&&r.hazard.s-r.s<56&&r.hazard.s-r.s> -7)target=Math.min(target,10.8)
    const yaw=clamp((lane-r.d)/Math.max(7,r.v*.53),-.15,.15)
-   const desiredSteer=(yaw-r.heading)*7.5+.58*curvature(r.s+.14*r.v)*r.v
+   const desiredSteer=(yaw-r.heading)*7.5+curvature(r.s+.14*r.v)*r.v
    input={left:desiredSteer<-.07,right:desiredSteer>.07,up:r.v<target+.18,down:r.v>target+1.1}
   }
   r.tick(input,1/90)

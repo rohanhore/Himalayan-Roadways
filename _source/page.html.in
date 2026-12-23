@@ -31,8 +31,8 @@
 <div id="inGame">
  <div id="progress"><strong id="stretch">River road</strong><small id="distance"></small><div id="bar"><b id="fill"></b></div><div id="meta"></div></div>
  <div id="raceBoard" hidden>
-  <div><span class="us">You <b id="yourCount"></b></span><span class="foe">Sutlej Star <b id="starCount"></b></span></div>
-  <div id="warTarget"></div><span id="warGap"></span>
+  <div><span class="us">You <b id="yourCount"></b></span><span class="foe">Star <b id="starCount"></b></span></div>
+  <div id="warTarget"></div><div id="rivalInfo"><span id="warGap"></span><span id="starSpeed"></span></div>
  </div>
  <div id="boarding" hidden></div>
  <div id="schedule">
@@ -56,7 +56,6 @@
  <div id="settings">
  <div class="opt"><label for="camera">Camera</label><select id="camera"><option>Scenic chase</option><option>Driver’s seat</option><option>Valley view</option><option>Road view</option></select></div>
  <div class="opt"><label for="quality">Graphics</label><select id="quality"><option>Automatic</option><option>Performance</option><option>High detail</option></select></div>
- <div class="opt"><label for="steering">Steering</label><select id="steering"><option>Keyboard assist</option><option>Direct</option></select></div>
  <div class="opt"><label for="forestSwitch">Forest mist &amp; light</label><input type="checkbox" id="forestSwitch" checked></div>
  <div class="opt"><label for="engineLevel">Engine</label><input id="engineLevel" type="range" min="0" max="100" value="24"></div>
  <div class="opt"><label for="hornLevel">Horn</label><input id="hornLevel" type="range" min="0" max="100" value="68"></div>
@@ -219,23 +218,25 @@
  <div class="raceBody">
   <div class="eyebrow"><i></i>HIMALAYAN ROADWAYS &nbsp; VS &nbsp; SUTLEJ STAR</div>
   <h2 id="warTitle">Sawaari Wars <span>Express</span></h2>
-  <p><b>We’re late!</b> By the time you tie down the last crate of apples, Sutlej Star’s new coach has left the stand. Arrive first to pick up most of the queue. Carry the most passengers to win.</p>
+  <p><b>We’re late!</b> While you tied down the last crate of apples, Sutlej Star left the stand. Earn <b>₹100 per passenger</b>. Damage costs ₹20 per HP, with ₹300 extra per repair. Higher net earnings win.</p>
   <div id="formats" role="group" aria-label="Route">
    <button data-format="trial" aria-pressed="false"><span>1</span><b>Kufri practice<small>One pass, one pickup</small></b><em>400 m</em></button>
    <button data-format="sprint" aria-pressed="true"><span>2</span><b>Three-stop sprint<small>Kufri · Rampur · Kalpa</small></b><em>1.57 km</em></button>
    <button data-format="full" aria-pressed="false"><span>3</span><b>Full route<small>Shimla to Kalpa · Seven stops</small></b><em>21 km</em></button>
   </div>
-  <div id="warBrief"><b id="headStart"></b><span>Star will block and try to pass you back.</span></div>
-  <div id="pickupRule"><svg viewBox="0 0 32 38"><rect x="4" y="2" width="24" height="28" rx="5"/><path d="M5 8h22M5 19h22M9 24h2m10 0h2M9 31v4m14-4v4"/></svg><span>Brake to <b>12 km/h or less</b> in the <b>yellow left lane</b> to board. Miss it and Star takes everyone.</span></div>
+  <div id="warBrief"><b id="headStart"></b><span id="rivalPlan"></span></div>
+  <div id="pickupRule"><svg viewBox="0 0 32 38"><rect x="4" y="2" width="24" height="28" rx="5"/><path d="M5 8h22M5 19h22M9 24h2m10 0h2M9 31v4m14-4v4"/></svg><span>Brake to <b>12 km/h or less</b> in the <b>yellow left lane</b>. Beat Star by <b>more than 1.5 s</b> or most passengers choose its new coach.</span></div>
   <button id="goWars" class="primary" autofocus>Start race <svg viewBox="0 0 22 22"><path d="M3 11h16m-7-7 7 7-7 7"/></svg></button>
  </div>
 </dialog>
-<dialog id="info"><h2>About this drive</h2><p>Himalayan Roadways · V6.4. Drive a 21 km interpretation of the Shimla–Kalpa road. The daylight changes with distance. Keep left and steer into the bends. Rusty barriers can break in a hard impact. Watch for rockfalls and missing barriers.</p>
-<p><b>Sawaari Wars · Express</b> puts you behind Sutlej Star at every departure. Watch the indicators. If Star moves right to block you, look for space on the left. Hold B to watch for a return pass. The first bus to slow to 12 km/h or less in the yellow left lane takes most of the passengers.</p>
+<dialog id="info"><h2>About this drive</h2><p>Himalayan Roadways · V6.5. Drive a 21 km interpretation of the Shimla–Kalpa road. The daylight changes with distance. Keep left and steer into the bends. Rusty barriers can break in a hard impact. Watch for rockfalls and missing barriers.</p>
+<p><b>Sawaari Wars · Express</b> puts you behind Sutlej Star at every departure. Watch the indicators. If Star moves right to block you, look for space on the left. Hold B to watch for a return pass. When Star falls behind, its crew may block the left lane. Check for traffic and pass on the right.</p>
+<p>Slow to 12 km/h or less in the yellow left lane. Get there more than 1.5 seconds ahead to take about 72% of the queue. In a close finish, most choose Star’s modern coach. Miss the stop and Star takes everyone. Each fare earns ₹100. Each lost HP costs ₹20, including unrepaired damage at the finish. Each repair adds a ₹300 workshop fee. The scoreboard shows net earnings. The higher total wins.</p>
+<p><b>Landslides</b> jolt both axles. Slow to 45 km/h or less before the rubble or the bus will roll, even on the clear side.</p>
 <p><b>Beat the Clock</b> starts with your first pedal input. Beat the deadline for the next checkpoint. Carry up to 5 seconds forward. Pass on the right for 2 extra seconds. A crash costs 3 seconds and 10 HP, or 5 HP at the roadside. At each dhaba, repair for 10 seconds or eat and repair for 18 seconds. Below 25% driver energy, steering gets slightly slower. At zero health, the bus breaks down.</p>
 <p><b>Scenic drive</b> keeps traffic and damage with no deadline. <b>Watch the drive</b> handles the road for you. Press Enter to take over.</p>
 <p>Drive with the arrows or WASD. Tap to steer, hold ↓ to reverse and press Space for the handbrake. H asks a driver ahead to make room. C changes camera. Esc pauses. R retries the leg. M toggles sound. J opens Pahadi FM. K plays or pauses, [ and ] change the track.</p>
-<p>Keyboard assist helps the bus settle after a turn. Select Direct in the pause menu to hold your heading when you release the keys.</p>
+<p>Steering is direct on every manual drive. Ease off before hairpins and tap the opposite key to straighten out.</p>
 <p>Kufri Swing and Sutlej Afterglow are original AI-generated instrumentals. Engine and short horn edited from India Bus Ride by Alcappuccino on Freesound (CC0). Built with Three.js. Typefaces include Fraunces, Eczar, Barlow Condensed and DM Sans.</p><button class="primary" id="close">Back</button></dialog>
 </main>
 <div id="loader"><strong>Himalayan Roadways</strong><span id="loadStatus">Preparing the road to Kalpa…</span></div>

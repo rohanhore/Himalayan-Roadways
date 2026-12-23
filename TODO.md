@@ -1,5 +1,12 @@
 # Himalayan Roadways follow-up
 
+## Completed in V6.5
+
+- [x] Increase Express speed and Wars traffic. Let Star take either side to regain the lead and call for a roadblock when trailing.
+- [x] Score both buses by net earnings, charge for repairs and let the modern coach win close pickups.
+- [x] Give both axles a kick at landslides and roll the bus if it enters too fast.
+- [x] Use direct steering on all manual drives. Check hairpins, timed legs, payouts and the full route with scripted inputs.
+
 ## Completed in V6.4
 
 - [x] Make Express the only pace. Give Star a rolling start and tell the story of a late departure.

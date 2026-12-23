@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {at,route,rng,clamp,ease} from './drive.mjs'
 import {openSide} from './road.mjs'
-import {Batch,surface} from './mesh.mjs'
+import {Batch,surface,decal} from './mesh.mjs'
 const {sin,cos,PI,abs}=Math
 export function rockfall(scene,rock){
  const group=new T.Group(),random=rng(7223),dummy=new T.Object3D()
@@ -43,11 +43,59 @@ export function rockfall(scene,rock){
   work.cylinder(x,1.77,z,.213,.13,.213,0xffb625)
  }
  work.add(equipment);group.add(equipment);scene.add(group)
+ // Star's crew leaves a folding gate and lamps across the left lane.
+ const gate=new T.Group(),frame=new Batch()
+ const paint=surface(768,224,(g,w,h)=>{
+  g.fillStyle='#101c24';g.fillRect(0,0,w,h)
+  g.fillStyle='#fbc448';g.fillRect(0,0,w,11);g.fillRect(0,h-11,w,11)
+  for(let j=0;j<5;j++){
+   const x=j*142+22
+   g.beginPath()
+   for(const [u,v] of [[0,27],[64,27],[142,112],[64,197],[0,197],[78,112]])g.lineTo(x+u,v)
+   g.closePath();g.fill()
+  }
+ })
+ frame.box(-2.18,1.03,0,3.77,1.1,.13,0x253235)
+ const panel=decal(gate,paint,3.73,1.07,-2.18,1.03,.076)
+ panel.material.defines={LIGHT_SOURCE:1}
+ const lamps=[]
+ for(const x of [-3.81,-.54]){
+  frame.box(x,.8,0,.095,1.55,.1,0xe5e6e9)
+  frame.box(x,.074,0,.57,.148,.91,0x192631)
+  frame.cylinder(x,1.61,0,.154,.1,.154,0x151e26)
+  const light=new T.Mesh(new T.CylinderGeometry(.11,.14,.22,10),new T.MeshBasicMaterial({color:0xffa316}))
+  light.material.defines={LIGHT_SOURCE:1}
+  light.position.set(x,1.765,0);lamps.push(light);gate.add(light)
+ }
+ for(let i=0;i<4;i++){
+  const x=-.51-.75*i,z=1.1+i*2.55
+  frame.box(x,.052,z,.47,.10,.47,0x1b242d)
+  for(let j=0;j<5;j++)frame.cylinder(x,.145+j*.12,z,.186-j*.034,.124,.186-j*.034,j%2?0xffffff:0xff5424)
+ }
+ frame.add(gate);group.add(gate)
+ // Low ridges of shale cross the passable side of an active slide too.
+ const shale=new T.Group(),ridge=new Batch()
+ for(let i=0;i<68;i++){
+  const x=(random()-.5)*8.2,z=(random()-.5)*2.7
+  ridge.rock(x,.045,z,.07+random()*.21,.06+random()*.096,.08+random()*.17,i%2?0x877363:0x6f6159)
+ }
+ ridge.add(shale);group.add(shale)
  return run=>{
   const h=run?.hazard
   group.visible=!!h&&!run.parked
   if(!group.visible)return
   const s=h.s,age=h.age,side=-openSide(s),light=h.kind==='gravel',major=h.kind==='works'
+  const ambush=h.kind==='barricade'
+  gate.visible=ambush;stones.visible=!ambush
+  for(const sprite of dust)sprite.visible=!ambush
+  shale.visible=light||h.kind==='block'
+  if(shale.visible){shale.position.set(...at(s));shale.rotation.y=-route(s).a}
+  if(ambush){
+   equipment.visible=false
+   gate.position.set(...at(s));gate.rotation.y=-route(s).a
+   lamps.forEach((lamp,i)=>lamp.material.color.set((Math.floor(age*4)+i)%2?0xffc129:0x9d3113))
+   return
+  }
   equipment.visible=major
   if(major){equipment.position.set(...at(s));equipment.rotation.y=-route(s).a}
   for(let i=0;i<55;i++){

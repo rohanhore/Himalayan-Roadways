@@ -38,22 +38,22 @@ console.log('All seven splits, first-arrival retention and rollback passed')
 // Compare responses to the same 10 Hz corrective keyboard policy at both bends.
 // This is a steering test on clear road, separate from the full traffic run.
 for(const [from,end,name] of [[1810,2320,'Kufri'],[19373,19920,'Kalpa']]){
- for(const direct of [false,true]){
+ {
   const run=new Run(from,false,false,null,42)
-  run.direct=direct;run.fleet=[];run.slides=[]
+  run.fleet=[];run.slides=[]
   let input={},error=0,changes=0,count=0
   for(let i=0;i<14000&&run.s<end&&!run.result;i++){
    if(i%9===0){
     const yaw=clamp((-1.92-run.d)/7,-.16,.16)
-    const u=(yaw-run.heading)*7.5+(direct?1:.58)*curvature(run.s+.14*run.v)*run.v
+    const u=(yaw-run.heading)*7.5+curvature(run.s+.14*run.v)*run.v
     const next={left:u<-.06,right:u>.06,up:run.v<11.4,down:run.v>12}
     if(next.left!==input.left||next.right!==input.right)changes++
     input=next;count++;error+=Math.abs(run.d+1.92)
    }
    run.tick(input,1/90)
   }
-  console.log(name,direct?'Direct':'Assist',changes,'key changes, mean lane error',(error/count).toFixed(3),'m, impacts',run.hits)
-  assert(run.s>=end&&!run.result)
+  console.log(name,'Direct',changes,'key changes, mean lane error',(error/count).toFixed(3),'m, impacts',run.hits)
+  assert(run.s>=end&&!run.result&&!run.hits)
  }
 }
 

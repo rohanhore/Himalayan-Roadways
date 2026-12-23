@@ -7,6 +7,33 @@ export function tests({startCup,page,begin,change,run,step,render}){
   const b=document.createElement('button');b.textContent=label;b.style.padding='5px';nav.append(b)
   b.onclick=()=>{fn();b.blur()}
  }
+ item('QA close',()=>{
+  startCup('sprint')
+  const r=run()
+  Object.assign(r,{s:r.next-15,started:true,d:-1.81,v:1,hp:80,fleet:[]})
+  Object.assign(r.rival,{s:r.next-45,v:4})
+  step(1.6)
+ })
+ item('QA bill',()=>{
+  startCup('trial')
+  const r=run()
+  Object.assign(r,{s:r.next-15,started:true,d:-1.81,v:1,hp:55,fleet:[]})
+  step(.12)
+ })
+ item('QA gate',()=>{
+  startCup('full')
+  const r=run()
+  Object.assign(r,{s:580,d:-1.4,v:0,started:true,fleet:[],slides:[{kind:'barricade',s:599,age:1}]})
+  Object.assign(r.rival,{s:515,v:23,ambush:false})
+  step(.05)
+ })
+ item('QA roll',()=>{
+  begin(false,10000,true)
+  const r=run(),h=r.slides.find(h=>h.kind==='block')
+  Object.assign(r,{s:h.s-5,started:true,d:1.92,v:19,fleet:[]})
+  h.age=5
+  step(.15)
+ })
  item('QA pickup',()=>{
   startCup('sprint')
   const r=run()

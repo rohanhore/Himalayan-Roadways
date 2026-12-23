@@ -1,24 +1,28 @@
-# Himalayan Roadways V6.4
+# Himalayan Roadways V6.5
 
 Drive from Shimla to Kalpa on a 21 km interpretation of the mountain road. The journey has seven legs, from afternoon through night. Open `index.html` in a desktop browser with WebGL 2. The game runs locally with the scenery, engine, horn and two instrumental tracks embedded. Streaming is optional.
 
 ## Sawaari Wars
 
-You are still tying down the last crate of apples when Sutlej Star pulls out of the stand. Catch the red Express and bring more passengers to their stops than Star. Press **V** on the title screen or select **Sawaari Wars**, choose a route, then select **Start race**. All three routes use Express pace.
+You are still tying down the last crate of apples when Sutlej Star pulls out of the stand. Catch the red Express and finish with higher net earnings. Press **V** on the title screen or select **Sawaari Wars**, choose a route, then select **Start race**. All three routes use Express pace.
 
-| Key | Format | Distance | Star’s rolling start |
+| Key | Format | Distance | Star’s head start |
 | --- | --- | --- | --- |
 | 1 | Kufri practice, one overtake and one pickup | 400 m | 20 m ahead |
 | 2 | Three-stop sprint, the approaches to Kufri, Rampur and Kalpa | 1.57 km | 24 m ahead |
 | 3 | Full route, all seven stops from Shimla to Kalpa | 21 km | 40 m ahead |
 
-**Try Kufri practice first.** The race waits for your first accelerator or brake input. Press ↑ to accelerate and ← or → to steer. Watch the gap and Star’s indicators. When you pull out to pass, Star can cover the right lane. If Star commits, switch back into the open left lane. You can also wait for Star to pull back in before trying again. H asks ordinary traffic for room.
+**Try Kufri practice first.** Practice and the sprint have rolling starts. On the full route, your coach starts from rest. Both buses wait for your first accelerator or brake input. Press ↑ to accelerate and ← or → to steer. Watch the gap and Star’s indicators. When you pull out to pass, Star can cover the right lane. If Star commits, switch back into the open left lane. You can also wait for Star to pull back in before trying again. H asks ordinary traffic for room.
 
-**Defend your lead.** Star will chase you and look for a clear lane if you slow down. Hold B to look back. The scoreboard calls out a block or a passing attempt. Leave room when the buses are side by side.
+**Defend your lead.** Star cruises above 75 km/h on clear stretches and slows for traffic, hairpins, loose rocks and stops. It will chase you and try either side if you leave a gap. Wars has 23 traffic vehicles, including 12 heading towards you. Hold B to look back. The scoreboard calls out a block or a passing attempt. Leave room when the buses are side by side.
 
-At each stand the last 42 metres of the left lane are marked yellow. Slow to **12 km/h or less** in that lane with ↓ or Space. Boarding is automatic. The first bus collects about 72% of the queue, rounded to the nearest passenger. The second gets the rest. Drive past the end too fast or in the wrong lane and the entire queue goes to Star. At Kufri, that means 11 for first place, 4 for second or zero for a miss. At Kalpa the final group books the return journey.
+**Watch for roadblocks.** If you pull ahead, Star’s crew can put up a striped barrier across the left lane. In the sprint a lead in earnings can also trigger retaliation on the next leg. You get about 150 m of warning. Check for oncoming traffic and pass on the right. The crew stays out of sight. There are no roadblocks in practice.
 
-Star gets the same rolling start on each leg. Scores, damage and energy carry over. Decide at the dhaba whether to spend time on service. The rival drives for those extra seconds before you depart. Press Enter to continue immediately or R during the drive to retry from the previous stop. The sprint skips the connecting stretches. The departure selector on the title screen applies to the other modes.
+At each stand the last 42 metres of the left lane are marked yellow. Slow to **12 km/h or less** in that lane with ↓ or Space. Boarding is automatic. Beat Star by **more than 1.5 seconds** to collect about 72% of the queue. If Star gets there first or boards within 1.5 seconds of you, most passengers choose the new coach instead. The other bus takes the remaining passengers. Drive past the end too fast or in the wrong lane and the entire queue goes to Star. At Kufri, that means 11 for a clear win, 4 for a close arrival or second place, and zero for a miss. At Kalpa the final group books the return journey.
+
+**Count the cost.** Both companies collect ₹100 per passenger. Each lost HP costs ₹20. Both the live scoreboard and the final account deduct outstanding damage. A repair settles that damage and adds a ₹300 workshop fee. A bus at 80 HP therefore pays ₹700 at the workshop, of which ₹400 was already deducted on the scoreboard. Unrepaired damage still counts at the finish. Higher net earnings win, and equal earnings give a draw.
+
+Star gets the same head start on each leg. Earnings, damage and energy carry over. Decide at the dhaba whether to spend time on service. The rival drives for those extra seconds before you depart. Press Enter to continue immediately or R during the drive to retry from the previous stop. The sprint skips the connecting stretches. The departure selector on the title screen applies to the other modes.
 
 ## First drive with Pahadi FM
 
@@ -40,7 +44,7 @@ The short horn briefly lowers the in-game music. The music pauses at stops, on t
 
 ## Choose a drive
 
-- **Sawaari Wars** uses the routes and passenger scores above.
+- **Sawaari Wars** uses the routes and net earnings above.
 - **Beat the Clock** starts on your first use of the accelerator or brake. Clear each checkpoint before the countdown expires. A clean overtake earns 2 seconds. Each checkpoint replenishes the clock for the next leg and lets you carry up to 5 spare seconds into it. The actual bonus appears on arrival.
 - **Scenic drive** keeps manual steering, traffic, damage and repairs with no countdown. Use the pause menu to start from another stretch.
 - **Watch the drive** lets the coach follow the road. Enter or a driving key puts you in control in Scenic drive.
@@ -51,7 +55,7 @@ The default departure is Shimla. Pick a later departure for a shorter game. For 
 
 Keep left. Ask the vehicle ahead to move over with H, check the opposite lane and steer right to pass. A signal indicates that the driver is giving you room. Oncoming traffic still has priority. Brake early on gravel. Striped posts mark a gap in the barrier. Rusty rails can give way depending on your speed and impact angle. A fall ends the attempt.
 
-Rockfalls vary with each new departure. Smaller stones shake the coach. A larger slide can block the left lane. Slow down for the warning, let approaching vehicles clear the road and pass on the right. If you stop against a boulder, reverse to give yourself space. A direct hit costs the same as a vehicle collision.
+Rockfalls vary with each new departure. In every manual mode, slow to **45 km/h or less** before hitting loose rock. Crossing faster rolls the bus onto its side and ends the attempt. At lower speeds, the front and rear axles kick separately. A major slide also blocks the left lane. Let approaching vehicles clear the road and pass on the right. If you stop against a boulder, reverse to give yourself space. A direct hit costs the same as a vehicle collision.
 
 | Event | Beat the Clock | Bus condition |
 | --- | --- | --- |
@@ -89,11 +93,11 @@ R retries the leg from the previous checkpoint with the same rockfall plan. It r
 | [ / ] | Previous or next song |
 | R | Retry the current leg |
 
-Keyboard assist helps the wheel settle after turns. Choose **Direct** under **Esc → Steering** to hold your heading when you let go.
+Steering is direct in all manual modes. The front wheels straighten when you release the keys. The bus holds its course as the road curves away. Slow down early and use short countersteering taps on hairpins. Only **Watch the drive** follows the road automatically.
 
 ## Trip log
 
-Expand **Trip log** on pause, at the dhaba or at the finish after a checkpoint. Leg times include service at the preceding dhaba. The log lists impacts, clean passes and the steering setting at arrival. A retry restores the last checkpoint. When you play Beat the Clock from Shimla, this browser keeps the first arrival at each stop across attempts. **Clear saved first arrivals** resets those entries. There is no upload of driving data.
+Expand **Trip log** on pause, at the dhaba or at the finish after a checkpoint. Leg times include service at the preceding dhaba. The log lists impacts, clean passes and whether the driver or the tour was in control. A retry restores the last checkpoint. When you play Beat the Clock from Shimla, this browser keeps the first arrival at each stop across attempts. **Clear saved first arrivals** resets those entries. There is no upload of driving data.
 
 To compare rendering speed, choose **Mist on the ridge** and drive for several seconds, press **F** and drive a little longer. Pause and check the two frame rates in **Trip log**. Forest readings last for this page session, and the graphics mode and camera affect the results. Automatic graphics lowers rendering resolution during sustained slowdowns and restores it when performance recovers. Select High detail for a fixed high resolution.
 

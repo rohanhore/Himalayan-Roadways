@@ -1,4 +1,4 @@
-import {entry,queues,score} from './contest.mjs'
+import {entry,queues,score,cash,partCost} from './contest.mjs'
 import {raceMenu,raceHud,raceSheet} from './wars-ui.mjs'
 import {Resolution} from './adaptive.mjs'
 import {tripLog} from './log.mjs'
@@ -9,7 +9,7 @@ import {reveal,band,bridge,tunnel,openSide,km,towns,section,sight,stampAt,roadKi
 import {traffic} from './traffic.mjs'
 import * as T from 'three'
 import {world} from './world.mjs'
-import {Run,clamp,lerp,route,at,curvature,ease} from './drive.mjs'
+import {Run,clamp,lerp,route,at,curvature,ease,loose,slideLimit} from './drive.mjs'
 import {vehicle} from './vehicle.mjs'
 import {cockpit} from './cabin.mjs'
 const $=id=>document.getElementById(id),{sin,cos,atan2,abs,PI}=Math
@@ -51,8 +51,20 @@ function arrange(dt){
   hero.group.position.y+=r.jolt
   if(r.fall){
    const {age,side,v}=r.fall
-   hero.group.position.set(...at(s+age*v*.62,d+side*age*7.4,.04-6*age*age))
-   hero.group.rotation.z-=side*age*1.8;hero.group.rotation.x-=age*.9
+   if(r.fall.topple){
+    // Pivot round the loaded tyres, then settle onto the side panel.
+    const t=clamp(age/1.16),rollTime=clamp(age/.94)
+    const rebound=Math.max(0,age-.94)
+    const angle=PI/2*(rollTime**1.8)-.16*abs(sin(10*rebound))*Math.exp(-4*rebound)
+    const u=s+v*.58*(2*t-t*t)
+    const lateral=d+side*(1.25*(1-cos(angle))+.29*ease(.9,1.4,age))
+    hero.move(u,lateral,bodySpin,true,false,0,0)
+    hero.group.position.y+=1.25*sin(angle)+.13*sin(PI*clamp(age/.5))
+    hero.group.rotation.z-=side*angle
+   }else{
+    hero.group.position.set(...at(s+age*v*.62,d+side*age*7.4,.04-6*age*age))
+    hero.group.rotation.z-=side*age*1.8;hero.group.rotation.x-=age*.9
+   }
    hero.group.visible=true
   }
  }
@@ -65,6 +77,12 @@ function arrange(dt){
   target.copy(unit(dhaba+.5,-7.14,camera.aspect>.99?1.42:-.9))
   fov=camera.aspect>.99?49:68
   if(camera.aspect>=1.16)yaw=-Math.atan(Math.tan(fov*PI/360)*camera.aspect*.30)
+ }else if(!home&&r.fall?.topple){
+  const {age,v,side}=r.fall,t=clamp(age/1.16)
+  const u=s+v*.58*(2*t-t*t)
+  pos.copy(unit(u-13,side*3.65,5.4))
+  target.copy(unit(u,d+side*2.31*ease(.1,1.12,age),1.6))
+  fov=56+5*t
  }else if(!home&&r.fall){
   const {side,age}=r.fall
   pos.copy(unit(s-14,-side*1.65,6.6))
@@ -98,6 +116,10 @@ function arrange(dt){
  if(!home&&camera.aspect<1.2)fov+=clamp((1.2-camera.aspect)*24,0,23)
  if(!home){pos.y+=rattle*(sin(s*.69)+.62*sin(s*1.67));pitch+=rattle*.043*cos(s*1.091)}
  if(!home){
+  if(r.shock>0&&!r.fall){
+   pos.y+=r.jolt*(cam===1||cam===3?1:.57)
+   pitch+=r.axle*r.jolt*.12;tilt+=r.jolt*.055
+  }
   const shock=r.shake**2
   pos.y+=r.jolt*(cam===1?.93:.49)+shock*.17*sin(69*time)
   tilt+=shock*.034*sin(53*time)
@@ -205,17 +227,24 @@ function clock(seconds){
 function advisory(){
  const r=run,s=r.s
  if(r.fall)return ''
- if(keys.space)return 'Handbrake'
  if(r.auto)return ''
  if(r.hazard){
   const h=r.hazard,left=h.s-s
-  if(h.kind==='gravel'&&left>0)return 'Falling stones  ·  Slow down'
-  if(h.kind!=='gravel'&&left> -17){
-   if(h.hit&&r.d<.6&&left<11)return 'Blocked  ·  Reverse, then pass on right'
-   if(r.fleet.some(c=>c.dir<0&&c.s>s-7&&c.s<h.s+41))return 'Left lane closed  ·  Let oncoming traffic clear'
-   return (h.kind==='works'?'Road works':'Landslide')+'  ·  '+(left>14?Math.round(left)+' m  ·  ':'')+'Pass on the right'
+  if(left> -12){
+   const metres=left>6?' · '+Math.round(left)+' m':''
+   if(loose(h)){
+    const speed=abs(r.v)*3.6>slideLimit?'Brake to 45 km/h':'Hold ≤ 45 km/h'
+    const lane=h.kind==='block'?' · Pass right':''
+    if(h.hit&&r.d<.6)return 'Blocked · Reverse, then pass right · ≤ 45 km/h'
+    return 'Landslide'+metres+' · '+speed+lane
+   }
+   const label=h.kind==='barricade'?'Star’s roadblock':'Road works'
+   if(h.hit&&r.d<.6)return 'Blocked · Reverse, then pass right'
+   const incoming=r.fleet.some(c=>c.dir<0&&c.s>s-7&&c.s<h.s+34)
+   return label+metres+(incoming?' · Let traffic clear':' · Pass right')
   }
  }
+ if(keys.space)return 'Handbrake'
  const risk=r.fleet.find(c=>c.dir<0&&c.s>s-4&&c.s<s+Math.max(47,r.v*3.6))
  if(risk&&r.d>-.53)return 'Oncoming traffic  ·  Keep left'
  const gap=gaps.find(([a,b])=>a-s<94&&s<b)
@@ -243,10 +272,10 @@ function hud(){
  }
  if(echoOut&&context.state==='running')echoOut.gain.setTargetAtTime(tunnel(s)?.85:0,context.currentTime,.16)
  engine.volume=clamp(engineGain*(tunnel(s)?1.15:1))
- $('velocity').textContent=Math.round(abs(v)*3.6);$('gear').textContent=gear();
+ $('velocity').textContent=loose(run.hazard)&&abs(v)*3.6>slideLimit?Math.ceil(abs(v)*3.6):Math.round(abs(v)*3.6);$('gear').textContent=gear();
  $('take').hidden=!auto;document.body.classList.toggle('auto',auto)
  $('tip').hidden=auto||run.started
- $('tip').textContent=run.cup?(run.cup.rounds.length?'↑ Chase Star   ·   B Look back':'We’re late!   ·   ↑ Give chase   ·   B Look back'):run.timed?'↑ Start clock   ·   Clean pass +2 s   ·   Impact −3 s':'↑ Accelerate   ·   ↓ Brake   ·   Space Handbrake'
+ $('tip').textContent=run.cup?(run.cup.format!=='full'?'Rolling start   ·   ↑ Chase Star   ·   B Look back':'↑ Give chase   ·   B Look back'):run.timed?'↑ Start clock   ·   Clean pass +2 s   ·   Impact −3 s':'↑ Accelerate   ·   ↓ Brake   ·   Space Handbrake'
  $('schedule').hidden=auto||!!run.cup
  raceHud($,run)
  $('condition').hidden=auto
@@ -263,8 +292,9 @@ function hud(){
  $('energy').textContent=Math.ceil(run.energy)+'%'
  $('stamina').classList.toggle('tired',run.energy<25)
  const text=advisory()
- if(showTill<=time||run.fall||(text.startsWith('Oncoming')||text.startsWith('Left lane closed'))&&run.shake<=0){
-  $('hint').classList.remove('hurt')
+ const warning=run.hazard&&run.hazard.s-s> -10&&!run.fall
+ if(showTill<=time||run.fall||warning&&!run.hazard.hit||text.startsWith('Oncoming')&&run.shake<=0){
+  $('hint').classList.toggle('hurt',Boolean(warning&&(loose(run.hazard)?abs(run.v)*3.6>slideLimit:run.hazard.kind==='barricade')))
   $('hint').hidden=!text;$('hint').textContent=text
  }
  engine.playbackRate=clamp(.78+Math.abs(v)*.022+.21*Number(!!keys.up||auto)+.14*(Math.abs(v)%4.7)/4.7,.52,1.65)
@@ -303,15 +333,17 @@ function page(next){
    $('order').textContent=dish
    $('driver').textContent='Energy  '+Math.ceil(r.energy)+'%'
    $('busHp').textContent='Bus  '+r.hp+' HP'
+   $('repair').querySelector('strong').textContent='10 s'
+   $('both').querySelector('strong').textContent='18 s'
    $('repair').disabled=$('both').disabled=r.hp===100
    $('serviceHint').textContent=r.hp===100?'Your bus is in full health.':'Repairs restore the bus to 100 HP.'
    action='Continue  ↵'
   }
   if(done){
-   title=({arrived:'Welcome to Kalpa',late:'Time’s up',broken:'Bus breakdown',fell:'Over the edge'})[r.result]
+   title=({arrived:'Welcome to Kalpa',late:'Time’s up',broken:'Bus breakdown',toppled:'Bus overturned',fell:'Over the edge'})[r.result]
    const remaining=clock(r.clock)+' to spare'
    desc=won?((END-startAt)/1000).toFixed(2)+' km from your departure · '+(r.timed?remaining:stampAt(END)):
-    ({late:'You ran out of time before '+towns[r.stage+1]+'. A clean pass earns 2 seconds.',broken:'The bus has no health left. Repair at a checkpoint to restore 100 HP.',fell:r.fall?.rail?'The rusty rail gave way. Brake before weak sections and leave a little space at the edge.':'The bus went through a gap in the barrier. Watch for the striped posts.'})[r.result]
+    ({late:'You ran out of time before '+towns[r.stage+1]+'. A clean pass earns 2 seconds.',broken:'The bus has no health left. Repair at a checkpoint to restore 100 HP.',toppled:'You crossed the landslide at '+Math.ceil(abs(r.fall?.v||0)*3.6)+' km/h. Slow to 45 km/h or less before the loose rocks.',fell:r.fall?.rail?'The rusty rail gave way. Brake before weak sections and leave a little space at the edge.':'The bus went through a gap in the barrier. Watch for the striped posts.'})[r.result]
    action=won?'Drive again':'Retry leg'
   }
   $('title').textContent=title
@@ -326,12 +358,12 @@ function page(next){
  arrange(-1);stamp=performance.now();if(!raf&&mode==='play')raf=requestAnimationFrame(frame)
 }
 function begin(auto=false,start=Number($('start').value),timed=false){
- startAt=start;run=new Run(start,auto,timed);run.direct=$('steering').selectedIndex===1;page('play')
+ startAt=start;run=new Run(start,auto,timed);page('play')
 }
 function startCup(format){
  const cup=entry(format);startAt=cup.legs[0][0]
  run=new Run(startAt,false,false,null,undefined,cup)
- run.direct=$('steering').selectedIndex===1;page('play')
+ page('play')
 }
 function home(){run=new Run();page('menu')}
 function retry(){
@@ -371,10 +403,11 @@ function step(dt){
   for(let e of run.events){
    if(e.kind==='hit'){
     thump(e.hp)
-    status((e.hp===10?'Collision':'Roadside impact')+'  ·  −'+e.hp+' HP'+(run.timed?'  ·  −3 s':''),2,true)
+    status((e.hp===10?'Collision':'Roadside impact')+'  ·  −'+e.hp+' HP'+(run.cup?'  ·  −'+cash(e.hp*partCost):run.timed?'  ·  −3 s':''),2,true)
    }
-   if(e.kind==='fall')thump(10)
-   if(e.kind==='slide'&&!muted&&context?.state==='running'){
+   if(e.kind==='fall'||e.kind==='rollImpact')thump(10)
+   if(e.kind==='jolt')thump(4)
+   if(e.kind==='slide'&&e.type!=='barricade'&&!muted&&context?.state==='running'){
     const base=context.currentTime
     for(let j=0;j<12;j++){
      const t=base+j*.154,a=context.createOscillator(),g=context.createGain()
@@ -384,8 +417,8 @@ function step(dt){
      a.connect(g).connect(context.destination);a.start(t);a.stop(t+.5)
     }
    }
-   if(e.kind==='debris')status('Rock impact  ·  −10 HP'+(run.timed?'  ·  −3 s':''),1.4,true)
-   if(e.kind==='starArrived'){
+   if(e.kind==='debris')status((e.barrier?'Roadblock':'Rock impact')+'  ·  −10 HP'+(run.cup?'  ·  −'+cash(10*partCost):run.timed?'  ·  −3 s':''),1.4,true)
+   if(e.kind==='starArrived'&&!run.boarding){
     const n=queues[run.rival.stop]
     status('Star arrived  ·  '+(n-score(n))+' still waiting',2.7)
    }
@@ -440,7 +473,6 @@ function wire(){
  raceMenu($,startCup,radio)
  $('race').onclick=()=>begin(false,undefined,true)
 
- $('steering').onchange=e=>run.direct=e.target.selectedIndex===1
  $('forestSwitch').onchange=e=>mist(e.target.checked)
  for(const id of ['repair','meal','chai','both'])$(id).onclick=()=>order(id)
  $('retry').onclick=retry
