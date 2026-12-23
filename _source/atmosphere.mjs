@@ -147,7 +147,7 @@ export function lightWorld(scene,renderer,small,sky,clock,coach){
  const orange=new T.Color(0xff914b),warm=new T.Color(0xffdfaa),day=new T.Color(0xcbe4ff),night=new T.Color(0x809ee3),floor=new T.Color(0xf0d3a4),dark=new T.Color(0x637196)
  function update(s,nodes){
   const golden=ease(6700,15300,s),blue=ease(14550,19000,s),deep=ease(16700,20250,s)
-  let tunnel=Math.max(...caves.map(([a,b])=>band(s,a+8,b-8,15)))
+  let tunnel=Math.max(...caves.map(([a,b])=>band(s,a+8,b-8,15)*(a===caves[1][0]?.58:1)))
   forestWeather(forest,s,clock.value)
   weather.value.set(golden,blue,tunnel,band(s,3620,4320,590))
   const v=sunAxis.value.set(-.84,.37-.277*golden-.172*blue,-.5).normalize()
@@ -168,7 +168,7 @@ export function lightWorld(scene,renderer,small,sky,clock,coach){
   let near=[]
   for(const o of nodes)if(o.visible&&o.userData.lamps)for(const l of o.userData.lamps)if(Math.abs(l.s-s)<160)near.push(l)
   near.sort((a,b)=>Math.abs(a.s-s-16)-Math.abs(b.s-s-16))
-  lights.value.forEach((v,i)=>{let p=near[i];if(p)v.set(...p.pt,p.power);else v.set(0,0,0,0)})
+  lights.value.forEach((v,i)=>{let p=near[i];if(p)v.set(...p.pt,p.power*(p.flicker?.94+.06*Math.sin(clock.value*18)+.035*Math.sin(clock.value*4):1));else v.set(0,0,0,0)})
   return Math.max(blue,tunnel)
  }
  return {bind,update}

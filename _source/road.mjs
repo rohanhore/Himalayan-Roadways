@@ -62,4 +62,22 @@ export function sight(s){
 // Missing sections are shared by the rail geometry, HUD and collision checks.
 export const gaps=[1323,4428,5856,7509,9081,11715,14529,17190,20262].map(s=>[s,s+42,openSide(s)])
 export function brokenRail(s){return gaps.find(([a,b])=>s>=a&&s<b)}
-export const dhaba=12986
+
+// Seconds from one bus stand to the next, including the final climb.
+export const legSeconds=[205,220,275,190,225,220,155]
+export const carryMax=12
+// The turnout positions refer to the physical plazas, a few metres from each stop.
+export const inns=[
+ null,
+ [3010,'Snowview Dhaba','Chai & pakoras','स्नोव्यू ढाबा',0x295b60,'#8b2919'],
+ [6010,'Apple Valley Café','Apple juice & parathas','एप्पल वैली',0x993a32,'#155239'],
+ [9978,'Satluj Bhojanalaya','Rajma chawal','सतलुज भोजनालय',0x21547b,'#124777'],
+ [12986,'Pahadi Dhaba','Maggi & chai','पहाड़ी ढाबा',0x185459,'#902616'],
+ [15940,'Sangam Dhaba','Siddu','संगम ढाबा',0x753423,'#88351b'],
+ [18930,'Kinnaur Kitchen','Thukpa','किन्नौर रसोई',0x194739,'#13514e']
+]
+export const blossoms=[[527,670],[1119,1219],[1552,1654],[2645,2720],[3142,3234],[4112,4190],[4780,4840],[5475,5632]]
+export const bloomAt=s=>blossoms.findIndex(([a,b])=>s>=a&&s<b)
+export const frail=[966,1749,2805,4164,5598,6297,7380,8715,9576,11097,12129,13227,14154,15021,16911,17985,19296,20403].map(a=>[a,a+36,openSide(a)])
+export const weakAt=s=>frail.find(([a,b])=>s>=a&&s<b)
+export const meals={skip:0,chai:5,meal:12,repair:10,both:18}

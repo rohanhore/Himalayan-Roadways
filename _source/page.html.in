@@ -23,7 +23,7 @@
  <h1>Shimla<br><em>to</em> Kalpa</h1>
  <div class="facts">21 km <b></b> Seven legs <b></b> Afternoon to night</div>
  <div id="choose"><label for="start">Depart from</label><select id="start"></select></div>
- <div id="cta"><button class="primary" id="race">Beat the time <svg viewBox="0 0 22 22"><path d="M3 11h16m-7-7 7 7-7 7"/></svg></button><button id="drive">Scenic drive</button><button id="ride"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m10 8 6 4-6 4Z" fill="currentColor"/></svg> Watch the drive</button></div>
+ <div id="cta"><button class="primary" id="race">Beat the Clock <svg viewBox="0 0 22 22"><path d="M3 11h16m-7-7 7 7-7 7"/></svg></button><button id="drive">Scenic drive</button><button id="ride"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m10 8 6 4-6 4Z" fill="currentColor"/></svg> Watch the drive</button></div>
 </section>
 <div id="legend"><span><kbd>↑</kbd> <kbd>↓</kbd> Speed</span><span><kbd>←</kbd> <kbd>→</kbd> Steer</span><span><kbd>C</kbd> Camera</span><span><kbd>H</kbd> Horn</span></div>
 <button id="about">About this drive</button>
@@ -33,9 +33,9 @@
   <div id="deadline"><svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="8.2"/><path d="M10 2h4m-2 0v3m0 9 3-4m3-3 2-2"/></svg><strong id="clock"></strong></div>
   <div><span id="nextName"></span><small id="remaining"></small></div>
  </div>
- <div id="condition"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="16" rx="3"/><path d="M5 12h14M8 7h8m-8 8h1m6 0h1M8 19v2m8-2v2"/></svg><div id="health"><i></i></div><b id="hp"></b></div>
+ <div id="condition"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="16" rx="3"/><path d="M5 12h14M8 7h8m-8 8h1m6 0h1M8 19v2m8-2v2"/></svg><div id="health"><i></i></div><b id="hp"></b><span id="stamina" title="Driver energy"><svg viewBox="0 0 24 24"><path d="M4 7h13v6a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6Zm13 1h1a3 3 0 0 1 0 6h-1M6 3l1 1m3-2 1 2m3-1 1 1M3 21h16"/></svg><b id="energy"></b></span></div>
  <div id="impact"></div>
- <button id="park" hidden>Chai stop <kbd>T</kbd></button>
+ 
  <div id="speed"><strong id="velocity">0</strong><span>KM/H<br><b id="gear">N</b></span></div>
  <div id="hint" role="status"></div>
  <button id="take">Take the wheel <kbd>Enter</kbd></button>
@@ -57,9 +57,17 @@
  <div class="opt"><span>Road music</span><button id="pauseMusic">Songs &amp; volume ↗</button></div>
  <div id="scenes"><div class="opt"><label for="stage">Jump to</label><select id="stage"></select></div>
  <div id="jump"><button id="move">Drive from here</button><button id="watch">Watch from here</button></div></div>
- <p class="instructions">Arrows or WASD to drive. Hold ↓ to reverse. Space brakes hard. H asks traffic to move left. C changes view. Hold B to look back. R retries the leg. T stops for chai in Jeori.</p>
+ <p class="instructions">Arrows or WASD to drive. Hold ↓ to reverse. Space brakes hard. H asks traffic to move left. C changes view. Hold B to look back. R retries the leg. F toggles forest mist. Watch for rusty rails and falling rocks.</p>
  </div>
- <button id="repair" class="primary" hidden>Repair</button>
+ <div id="service" hidden>
+  <div id="serveInfo"></div>
+  <div id="healthRow"><b id="driver"></b><b id="busHp"></b></div>
+  <button id="chai"><kbd>T</kbd><span>Chai<small>+35 energy</small></span><strong>5 s</strong></button>
+  <button id="meal"><kbd>F</kbd><span><span id="order"></span><small>Full energy</small></span><strong>12 s</strong></button>
+  <button id="repair"><kbd>E</kbd><span>Repair bus</span><strong>10 s</strong></button>
+  <button id="both"><kbd>B</kbd><span>Meal &amp; repair</span><strong>18 s</strong></button>
+  <p id="serviceHint"></p>
+ </div>
  <button id="retry" hidden>Retry checkpoint</button>
  <div id="buttons"><button id="resume" class="primary">Resume</button><button id="menu">Title screen</button></div>
  </div>
@@ -84,8 +92,8 @@
  <a id="ytOpen" target="_blank" rel="noopener noreferrer"></a>
  <button class="primary" id="musicBack">Back</button>
 </dialog>
-<dialog id="info"><h2>About this drive</h2><p>Himalayan Roadways · V6. Drive a 21 km interpretation of the Shimla–Kalpa road. The daylight changes with distance. Keep left and steer into the bends. Watch for missing barriers at the cliff edge.</p>
-<p><b>Beat the time</b> starts with your first pedal input. Reach each checkpoint to add time. Pass on the right for 2 extra seconds. A crash costs 3 seconds and 10 HP, or 5 HP at the roadside. Repair at a checkpoint for 10 seconds. At zero health, the bus breaks down.</p>
+<dialog id="info"><h2>About this drive</h2><p>Himalayan Roadways · V6.1. Drive a 21 km interpretation of the Shimla–Kalpa road. The daylight changes with distance. Keep left and steer into the bends. Rusty barriers can break in a hard impact. Watch for rockfalls and missing barriers.</p>
+<p><b>Beat the Clock</b> starts with your first pedal input. Beat the deadline for the next checkpoint. Carry up to 12 seconds forward. Pass on the right for 2 extra seconds. A crash costs 3 seconds and 10 HP, or 5 HP at the roadside. At each dhaba, repair for 10 seconds or eat and repair for 18 seconds. Below 25% driver energy, steering gets slightly slower. At zero health, the bus breaks down.</p>
 <p><b>Scenic drive</b> keeps traffic and damage with no deadline. <b>Watch the drive</b> handles the road for you. Press Enter to take over.</p>
 <p>Drive with the arrows or WASD. Tap to steer, hold ↓ to reverse and press Space for the handbrake. H asks a driver ahead to make room. C changes camera. Esc pauses. R retries the leg. M toggles sound.</p>
 <p>Keyboard assist helps the bus settle after a turn. Select Direct in the pause menu to hold your heading when you release the keys.</p>

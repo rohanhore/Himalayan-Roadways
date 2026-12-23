@@ -2,8 +2,8 @@ import fs from 'node:fs'
 import assert from 'node:assert/strict'
 const src=fs.readFileSync('../index.html','utf8')
 globalThis.ASSETS=JSON.parse(src.split('const ASSETS=')[1].split(';\n')[0])
-const {Run,at,route,unpack,curvature,clamp}=await import('./drive.mjs')
-const {END,roadKind,caves,bridges,km,gaps,openSide,town,tunnel,bridge,dhaba}=await import('./road.mjs')
+const {Run,at,route,unpack,curvature,clamp,failureChance}=await import('./drive.mjs')
+const {END,roadKind,caves,bridges,km,gaps,openSide,town,tunnel,bridge,legSeconds,weakAt,frail,inns,meals}=await import('./road.mjs')
 const assets=await unpack()
 for(let [name,v] of Object.entries(assets)){
  if(!fs.existsSync(name+'.bin')){assert(v.length>0&&v.every(Number.isFinite));continue}
@@ -110,15 +110,47 @@ for(const [a,b,side] of gaps){
  assert(a.pending&&a.stage===1&&a.lastGrant>0)
  let saved=a.clock
  runSteps(a,{up:true},120);close(a.clock,saved)
- assert(a.resolve(false));assert.equal(a.hp,60)
- a=a.retry();assert(a.pending);assert(a.resolve(true))
+ assert(a.resolve('skip'));assert.equal(a.hp,60)
+ a=a.retry();assert(a.pending);assert(a.resolve('repair'))
  assert.equal(a.hp,100);close(a.clock,saved-10)
- assert(!a.resolve(true));a=a.retry();assert(!a.pending)
- close(a.clock,saved-10);assert.equal(a.hits,4);assert.equal(a.stage,1)
- a.clock=.02;runSteps(a,{up:true},10);assert.equal(a.result,'late')
- const b=new Run(dhaba-5,false,true);b.v=5;assert(!b.park())
- b.v=3;assert(b.park());saved=b.clock
- runSteps(b,{up:true},100);close(b.clock,saved);b.depart();assert(!b.park())
+ assert(!a.resolve('repair'));a=a.retry();assert(a.pending);assert.equal(a.hp,60)
+ close(a.clock,saved);assert.equal(a.hits,4);assert.equal(a.stage,1)
+ a.resolve('skip');a.clock=.02;runSteps(a,{up:true},10);assert.equal(a.result,'late')
+ for(let i=0;i<7;i++){
+  const r=new Run(km[i],false,true)
+  assert.equal(r.clock,legSeconds[i])
+  if(i===6)break
+  const t=new Run(km[i+1]-1,false,true);t.clock=65;t.energy=20;t.v=12
+  runSteps(t,{up:true},90);assert(t.pending&&t.parked&&t.hp===100)
+  assert(inns[t.stage][1]);assert.equal(t.clock,legSeconds[i+1]+12)
+  assert(!t.resolve('both'));assert(t.resolve('chai'));assert(t.energy>54)
+  for(const [choice,cost] of Object.entries(meals)){
+   const y=t.retry();y.hp=40;const time=y.clock
+   assert(y.resolve(choice));assert(!y.pending);close(y.clock,time-cost)
+   if(choice==='meal'||choice==='both')assert.equal(y.energy,100)
+   if(choice==='repair'||choice==='both')assert.equal(y.hp,100)
+   assert(!y.resolve(choice))
+  }
+ }
+ assert(failureChance(7,.1)===0&&failureChance(22,.22)>.5)
+ for(const [a,b,d] of frail){
+  let fails=0
+  for(let seed=0;seed<24;seed++){
+   const w=new Run(a,false,true,null,seed*3253)
+   assert.equal(openSide(a),d);assert(weakAt(a));assert(!town(a,d))
+   w.d=d*3.09;w.v=18;w.heading=.18*d;w.edge(dt)
+   if(w.fall)fails++
+   else assert.equal(w.hp,95)
+  }
+  assert(fails>0&&fails<24)
+ }
+ const hazard=new Run(10000,false,true,null,1701)
+ const event=hazard.slides.find(h=>h.kind==='block')
+ hazard.s=event.s-100;hazard.slideTick(dt);assert(hazard.hazard===event)
+ hazard.s=event.s-7.9;hazard.v=15;hazard.slideContact()
+ assert.equal(hazard.hp,90);assert.equal(hazard.v,0)
+ hazard.s=event.s-7.9;hazard.slideContact();assert.equal(hazard.hp,90)
+ hazard.s=event.s;hazard.d=2;hazard.v=12;hazard.slideContact();assert.equal(hazard.v,12)
  const c=new Run(20913,false,false);c.clock=.05
  runSteps(c,{up:true},130);assert(!c.result);assert.equal(c.clock,.05)
 }
@@ -126,7 +158,7 @@ console.log('Steering, brakes, penalties, yielding, passes, cliff gaps, repairs,
 // Feed only ordinary steering, horn, throttle, brake and service choices
 // to a keyboard driver at 10 Hz. No changes to position, health or clock.
 const test=(auto,timed)=>{
- const r=new Run(0,auto,timed);let near=300
+ const r=new Run(0,auto,timed,null,42);let near=300
  let input={},passing=false
  for(let i=0;i<260000&&!r.result;i++){
   if(!auto&&i%9===0){
@@ -136,9 +168,11 @@ const test=(auto,timed)=>{
    if(dist>60)passing=false
    if(dist<45&&dist>9&&oppDist>191&&r.v>9){r.horn();passing=true}
    if(dist<-10)passing=false
-   const lane=passing?.43:-1.85
-   const speed=Math.max(12,19-230*Math.abs(curvature(r.s+14)))
-   const target=dist<27&&dist>0&&!passing?Math.min(speed,lead.v+(dist-18)*.56):speed
+   const slide=r.hazard&&r.hazard.kind!=='gravel'?r.hazard.s-r.s:Infinity
+   const bypass=slide<83&&slide> -19
+   const lane=bypass?1.89:passing?.48:-1.85
+   const speed=Math.max(12,20.5-230*Math.abs(curvature(r.s+14)))
+   const target=bypass?15:dist<27&&dist>0&&!passing?Math.min(speed,lead.v+(dist-18)*.56):speed
    const yaw=clamp((lane-r.d)/Math.max(7,r.v*.53),-.15,.15)
    const desiredSteer=(yaw-r.heading)*7.5+.58*curvature(r.s+.14*r.v)*r.v
    input={left:desiredSteer<-.07,right:desiredSteer>.07,up:r.v<target+.18,down:r.v>target+1.1}
@@ -148,9 +182,13 @@ const test=(auto,timed)=>{
 
    r.events.length=0
   }
-  if(r.pending)r.resolve(true)
+  if(r.pending){
+   console.log('Reached',r.stage,'remaining',r.lastCarry.toFixed(1),'hits',r.hits)
+   r.resolve(r.hp<75?r.energy<50?'both':'repair':r.energy<48?'meal':'skip')
+  }
   if(auto)for(const c of r.fleet)if(c.dir===1)near=Math.min(near,Math.abs(c.s-r.s))
  }
+ console.log('Run',r.result,Math.round(r.s),r.hp,r.clock)
  assert.equal(r.result,'arrived')
  assert.equal(r.stage,6)
  assert.equal(r.s,END)

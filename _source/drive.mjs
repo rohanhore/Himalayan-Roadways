@@ -47,12 +47,26 @@ export function at(s,d=0,height=0){
  let p=route(s);return [p.x+d*Math.cos(p.a),p.h+height,p.z+d*Math.sin(p.a)]
 }
 export const curvature=s=>(route(s+5).a-route(s-5).a)/10
-import {km,section,brokenRail,openSide,dhaba} from './road.mjs'
+import {km,section,brokenRail,openSide,legSeconds,carryMax,weakAt,meals} from './road.mjs'
 const {min,max,abs,sign,sin,cos}=Math
 export const kinds=['lorry','car','taxi','bus','car','lorry','taxi','car','taxi','bus','lorry','taxi','car','bus','car']
 const outbound=7
 const cruise={lorry:9.1,bus:10.8,taxi:13.3,car:12.5}
-export const allowance=length=>Math.ceil(length/11.8)+9
+export const allowance=s=>{
+ const i=section(s)
+ return s===km[i]?legSeconds[i]:Math.ceil((legSeconds[i]-5)*(km[i+1]-s)/(km[i+1]-km[i]))+5
+}
+// The same road event repeats on a checkpoint retry. New departures vary.
+function slidePlan(seed){
+ const random=rng(seed)
+ return [[1084,1694,2356],[3770,4509,5140],[6770,7854,9270],[11276,11929,12564],[13358,14007,15194],[17089,17420,18507]]
+ .map((sites,i)=>({s:sites[Math.floor(3*random())],kind:i===3?'block':i===4?'works':'gravel',age:-1,hit:false}))
+ .filter((x,i)=>i===3||i===4||random()<.49)
+}
+export function failureChance(speed,angle){
+ const impact=abs(speed*sin(angle))
+ return clamp((abs(speed)-9)*.018+max(0,impact-1.2)*.17,0,.95)
+}
 const extent=c=>(size.bus[1]+size[c.kind][1])*.5
 function spawn(id,s,lap=0){
  const kind=kinds[id],dir=id<outbound?1:-1,base=cruise[kind]+(dir<0?2.2:0)+.65*sin(id*12+lap*4)
@@ -64,15 +78,19 @@ function patch(s){
  return Math.exp(-x*x*1.4)*(.65+.32*sin(n*3.77))-.28*Math.exp(-((x-1.6)**2)/1.2)
 }
 export class Run{
- constructor(s=0,auto=false,timed=false,save=null){
+ constructor(s=0,auto=false,timed=false,save=null,seed=(Math.random()*4294967296)>>>0){
   this.origin=s;this.timed=timed;this.auto=auto&&!timed;this.direct=false
   this.stage=save?.stage??section(s);this.s=save?.s??s
   this.d=-2.03;this.v=this.auto?11:0;this.started=this.auto
   this.steer=this.vx=this.pressure=this.stop=this.roll=this.pitch=this.long=this.heading=this.jolt=0
   this.hp=save?.hp??100;this.hits=save?.hits??0;this.passes=save?.passes??0
-  this.clock=save?.clock??allowance(this.next-this.s);this.elapsed=save?.elapsed??0
+  this.clock=save?.clock??allowance(this.s);this.elapsed=save?.elapsed??0
   this.shake=this.rail=this.bump=this.wheel=0;this.hornTime=-10
-  this.events=[];this.result='';this.tea=save?.tea??false;this.fall=null
+  this.events=[];this.result='';this.fall=null
+  this.energy=save?.energy??100;this.seed=save?.seed??seed
+  this.slides=slidePlan(this.seed).filter(o=>o.s>this.s+72)
+  this.railCount=save?.railCount??0;this.hazard=null
+  this.lastCarry=save?.lastCarry??0
   this.pending=save?.pending??false;this.lastGrant=save?.lastGrant??0
   this.fleet=[53,221,365,542,698,882,1059,136,399,618,808,1091,1340,1582,1755].map((u,i)=>spawn(i,this.s+u))
   if(this.auto)for(const c of this.fleet)if(c.dir>0)c.s+=125
@@ -95,16 +113,40 @@ export class Run{
   }
  }
  get next(){return km[this.stage+1]}
- get canPark(){return this.stage===3&&!this.auto&&!this.tea&&abs(this.s-dhaba)<24&&this.d<-.7&&abs(this.v)<4.17&&!this.result&&!this.pending&&!this.fall}
- park(){
-  if(!this.canPark)return false
-  this.tea=true;this.s=dhaba-1.7;this.d=-6.31;this.heading=this.roll=this.pitch=this.v=this.vx=this.wheel=0
-  this.parked=true;return true
+ get parked(){return this.pending}
+ slideTick(dt){
+  this.hazard=null
+  for(const h of this.slides){
+   const left=h.s-this.s
+   if(left>156||left< -155)continue
+   if(h.age<0){h.age=0;this.events.push({kind:'slide',type:h.kind})}
+   h.age+=dt
+   this.hazard=h
+  }
  }
- depart(){
-  if(!this.parked)return
-  this.parked=false;this.d=-2.1;this.started=false
-  this.clearBay()
+ slideContact(){
+  const h=this.hazard
+  if(!h||this.auto)return
+  const dist=h.s-this.s
+  if(h.kind==='gravel'){
+   if(abs(dist)<6&&this.v>11){
+    this.shake=max(this.shake,.23);this.v*=.9988
+   }
+   return
+  }
+  const end=h.kind==='works'?13:8
+  if(dist>15||dist< -end-6||this.d>1.65)h.hit=false
+  if(dist>8||dist< -end||this.d>1.04)return
+  if(!h.hit){this.hit(10);h.hit=true;this.events.push({kind:'debris'})}
+  // A glancing blow nudges the bus into the clear lane. A frontal hit
+  // stops at the rock face and leaves room to reverse and steer around it.
+  if(dist>7.48&&this.d<.4){
+   this.s=h.s-8.12;this.v=min(this.v,0)
+  }else if(dist< -end+.5&&this.d<.4){
+   this.s=h.s+end+.12;this.v=max(this.v,0)
+  }else{
+   this.d=1.06;this.heading=max(this.heading,0);this.v*=.52
+  }
  }
  clearBay(){
   let position=this.s+18
@@ -115,25 +157,28 @@ export class Run{
   }
  }
  savePoint(){
-  const {s,stage,hp,hits,passes,clock,elapsed,tea,pending,lastGrant}=this
-  this.save={s,stage,hp,hits,passes,clock,elapsed,tea,pending,lastGrant}
+  const {s,stage,hp,hits,passes,clock,elapsed,energy,seed,railCount,pending,lastGrant,lastCarry}=this
+  this.save={s,stage,hp,hits,passes,clock,elapsed,energy,seed,railCount,pending,lastGrant,lastCarry}
  }
  retry(){
   const r=new Run(this.origin,this.auto,this.timed,this.save)
   r.direct=this.direct
   return r
  }
- resolve(accept){
-  if(!this.pending||accept&&this.timed&&this.clock<=10)return false
-  this.pending=false
-  if(accept){
-   this.hp=100;this.elapsed+=10;if(this.timed)this.clock-=10
-   this.savePoint()
-  }
+ resolve(choice){
+  const cost=meals[choice],fix=choice==='repair'||choice==='both'
+  if(!this.pending||typeof cost!=='number'||(fix&&this.hp===100)||this.timed&&this.clock<=cost)return false
+  this.pending=false;this.elapsed+=cost
+  if(this.timed)this.clock-=cost
+  if(fix)this.hp=100
+  if(choice==='meal'||choice==='both')this.energy=100
+  if(choice==='chai')this.energy=min(100,this.energy+35)
+  // Keep the pre-purchase checkpoint as a retry point. Restoring it also
+  // restores time and health, so a repeat visit can never stack benefits.
   return true
  }
  horn(){
-  if(this.result||this.pending||this.parked||this.fall||this.elapsed-this.hornTime<.5)return 0
+  if(this.result||this.pending||this.fall||this.elapsed-this.hornTime<.5)return 0
   this.hornTime=this.elapsed
   let n=0
   for(let c of this.fleet){
@@ -176,12 +221,22 @@ export class Run{
    // distant cars match a common cruising speed to prevent long convoys.
    const cruiseSpeed=c.dir<0?lerp(c.base,13.4,ease(84,245,delta)):this.auto?16.7:lerp(c.base,11.1,ease(87,235,delta))
    let target=cruiseSpeed*(c.yieldFor>0?.67:1)
+   const hazard=this.hazard
+   if(hazard&&hazard.kind!=='gravel'){
+    const dist=hazard.s-this.s
+    if(c.dir>0&&dist> -108&&c.s<hazard.s+6){
+     // Let drivers already inside the work zone clear it.
+     if(c.s<hazard.s-13)target=min(target,max(0,(hazard.s-c.s-17)*.79))
+    }
+    if(c.dir<0&&dist> -38&&c.s>hazard.s+45)
+      target=min(target,max(0,(c.s-hazard.s-71)*.87))
+   }
    const [w,len]=size[c.kind]
    const limit=4.13-w*.5
    let lane=-c.dir*(c.yieldFor>0?limit:2.12+.08*sin(c.s/39))
    if(c.dir<0&&c.contact)lane=limit
    if(c.dir===1&&delta<0&&delta>-36&&this.d<.18&&abs(this.d-c.d)<2.7){
-    const clear=-delta-extent(c)-2
+    const clear=-delta-extent(c)-(hazard&&hazard.kind!=='gravel'?20:2)
     target=min(target,max(0,this.v+clear*.7),max(0,clear*1.8))
    }
    for(const b of fleet){
@@ -254,6 +309,14 @@ export class Run{
   }
   if(offset<=limit)return
   if(this.rail!==side){
+   const weak=weakAt(this.s)
+   if(weak&&weak[2]===side){
+    const roll=rng(this.seed^Math.imul(weak[0]+this.railCount++,0x9e3779b1))()
+    if(roll<failureChance(this.v,this.heading)){
+     this.fall={age:0,side,v:this.v,rail:weak[0]}
+     this.v=0;this.events.push({kind:'fall'});return
+    }
+   }
    this.hit(5);this.rail=side;this.v*=.57
   }
   this.d=side*limit
@@ -262,7 +325,7 @@ export class Run{
  }
  tick(k,dt){
   if(this.result)return this.result
-  if(this.parked||this.pending)return
+  if(this.pending)return
   if(this.fall){
    this.fall.age+=dt
    if(this.fall.age>=1.31)return this.end('fell')
@@ -272,7 +335,7 @@ export class Run{
   this.started=true;this.elapsed+=dt
   this.shake=max(0,this.shake-dt*1.64)
   if(this.timed&&(this.clock-=dt)<=0)return this.end('late')
-  this.traffic(dt)
+  this.slideTick(dt);this.traffic(dt)
   const grade=route(this.s).grade,turn=curvature(this.s),type=roadKind(this.s),grip=surfaceInfo[type][1]
   let old=this.v
   const steer=Number(!!k.right)-Number(!!k.left)
@@ -283,6 +346,7 @@ export class Run{
    if(tunnel(this.s,32)||bridge(this.s,40))target=min(target,13)
    for(let c of bends)target=min(target,18.6-10.3*ease(116,59,abs(this.s+6-c)))
    for(let c of this.fleet)if(c.dir===1&&c.s>this.s)target=min(target,c.v+.48*(c.s-this.s-extent(c)-12))
+   if(this.hazard&&abs(this.s-this.hazard.s)<80)target=min(target,10)
    target=max(0,min(target,Math.sqrt(max(0,END-this.s)*7.2)))
    this.v+=clamp((target-this.v)*2.6,-6,3.7)*dt
   }else if(k.space){this.v=sign(old)*max(0,abs(old)-dt*13*grip);this.stop=0}
@@ -301,22 +365,26 @@ export class Run{
   const next=clamp(this.s+dt*this.v*cos(this.heading)/rate,0,END)
   const curve=route(next).a-route(this.s).a
   if(this.auto){
-   this.vx=smooth(this.vx,clamp((-2.03+.12*sin(this.s/29)-this.d)*1.5,-2.3,2.3),6.7)
+   const x=this.hazard&&this.hazard.kind!=='gravel'?this.s-this.hazard.s:Infinity
+   const lane=-2.03+4.1*ease(-87,-48,x)*ease(40,9,x)
+   this.vx=smooth(this.vx,clamp((lane+.12*sin(this.s/29)-this.d)*1.5,-2.3,2.3),6.7)
    this.heading=Math.atan2(this.vx,max(7,speed))
   }else{
    // Integrate steering relative to the rotating centreline. The keyboard
    // damper settles yaw but never recentres lateral position or avoids traffic.
-   const gain=min(.055, .53/max(1,speed))*grip
+   const gain=min(.055, .53/max(1,speed))*grip*(.91+.09*ease(0,25,this.energy))
    const assist=this.direct?0:1
    const rut=type===5?.021*sin(this.s*.32)-.012*sin((this.d+2.12)*2):0
    this.heading+=this.wheel*gain*this.v*dt-curve*(1-assist*.42)+rut*dt*clamp(speed/6)
    this.heading=clamp(this.heading*Math.exp(-assist*2.52*dt*clamp(speed/8)),-.32,.32)
    this.vx=this.v*sin(this.heading)
   }
+  if(!this.auto)this.energy=max(0,this.energy-abs(next-this.s)*.0086)
   this.d+=this.vx*dt;this.s=next
   if(this.s===0&&this.v<0)this.v=0
   if(!this.auto)this.edge(dt)
   if(this.result||this.fall)return this.result
+  this.slideContact();if(this.result)return this.result
   this.contacts()
   if(this.result)return this.result
   this.steer=smooth(this.steer,clamp(this.auto?turn*17:this.wheel,-1,1),7)
@@ -329,12 +397,13 @@ export class Run{
   if(this.s>END-.18){this.s=END;return this.end('arrived')}
   if(this.stage<6&&this.s>=this.next){
    this.stage++
-   const grant=max(0,allowance(this.next-km[this.stage])-5-max(0,Math.floor(this.clock)-45))
+   const grant=legSeconds[this.stage]
+   this.lastCarry=this.timed?min(carryMax,this.clock):0
    this.lastGrant=this.timed?grant:0
-   if(this.timed)this.clock+=grant
-   this.pending=!this.auto&&this.hp<100
+   if(this.timed)this.clock=grant+this.lastCarry
+   this.pending=!this.auto
    if(this.pending){
-    this.v=this.heading=this.wheel=this.vx=this.roll=this.pitch=this.shake=this.rail=0
+    this.s=km[this.stage];this.v=this.heading=this.wheel=this.vx=this.roll=this.pitch=this.shake=this.rail=this.jolt=0
     this.d=-2.03;this.started=false
     this.clearBay()
    }

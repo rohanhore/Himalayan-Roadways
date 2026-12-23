@@ -11,4 +11,7 @@ for key in ['apple','sky','pine','rock']:
 for name,path in [('engine','effects/motor.mp3'),('horn','horns/short.mp3')]:
  assert base64.b64decode(re.search('"'+name+'":"(.*?)"',html)[1])==Path('assets/audio/'+path).read_bytes()
 assert 'Shimla to Kalpa' in html and 'Take the wheel' in html and 'Watch the drive' in html
+assert 'Beat the Clock' in html and 'Beat the time' not in html
+assert 'Meal &amp; repair' in html and 'id="service"' in html
+assert 'QA impact' not in html and 'Render cut' not in html
 print('Release asset validation passed',len(html))

@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {Batch,decal} from './mesh.mjs'
 import {at,route,ease,lerp} from './drive.mjs'
-import {dhaba,town,bridge,tunnel,plazas,temples,bridges,caves,pairs,openSide,bends,km,hindi,towns,damU} from './road.mjs'
+import {inns,town,bridge,tunnel,plazas,temples,bridges,caves,pairs,openSide,bends,km,hindi,towns,damU} from './road.mjs'
 const {PI,cos,sin,abs}=Math
 const wood=0x58371f,ochre=0xe99421,iron=0x374142,cream=0xffedd0
 const shops=[
@@ -28,11 +28,41 @@ export function places({lo,hi,turf,blocks,glass,bulbs,stone,flags,unit,sign,post
   }
   shape(0,1.12,0,.29,.486,.214,cloth)
   shape(0,1.56,0,.16,.213,.171,skin)
+  const style=shirt?0:Math.floor(abs(s*12.83+d*5.19))%13
+  const wrap=pick([0x841f2e,0x124f52,0x461d44,0xb96826,0x304260])
+  const band=s>13700?0x14824d:pick([0x871c25,0x215c45,0xab2631])
+  const fabric=(u,v,w,a,b,c,col,rz=0)=>blocks.box(...pt(u,v,w),a*k,b*k,c*k,col,ya,0,rz)
+  const ring=(h,r,t,col,tilt=0)=>blocks.cylinder(...pt(0,h,0),r*k,t*k,r*k,col,ya,0,tilt)
   shape(0,1.665,-.031,.18,.148,.183,0x241a18)
-  if(shirt){shape(0,1.74,-.008,.18,.085,.18,shirt)}else if(rnd()<.64){
-   blocks.cylinder(...pt(0,1.715,0),.168,.121,.174,0x68584d,ya,0,.083)
-   blocks.cylinder(...pt(0,1.684,0),.174,.07,.18,pick([0x20624c,0x992420]),ya,0,.083)
-  }else{shape(0,1.406,0,.275,.122,.23,0xf6d098);shape(-.137,1.231,.181,.09,.272,.063,0xf6d098)}
+  if(shirt){shape(0,1.74,-.008,.18,.085,.18,shirt);return}
+  if(style===1||style===8){
+   // Visitors in a pleated turban and a quilted jacket.
+   const fabricColor=style===1?0xe77a19:0x204e90
+   for(let f of [-1,1])ring(1.757+.024*f,.197,.122,fabricColor,.32*f)
+   shape(0,1.862,-.033,.116,.067,.134,fabricColor)
+   shape(0,1.449,.064,.142,.13,.13,0x36291f)
+   fabric(0,1.14,.183,.043,.43,.026,cream)
+  }else if(style===3||style===9){
+   // A cotton wrap with a woven gold border under a warm shawl.
+   for(let j=0;j<6;j++)ring(.21+.121*j,.30-.012*j,.132,0xf2efdb)
+   ring(.224,.307,.028,0xc69a45)
+   fabric(.08,.523,.259,.033,.735,.047,0xc19d54)
+   fabric(-.133,1.13,.172,.151,.69,.072,wrap,-.16)
+  }else if(style===5||style===10||style===12){
+   for(let j=0;j<6;j++)ring(.24+.13*j,.332-.018*j,.144,wrap)
+   for(let y of [.21,.267,.335])ring(y,.339-(y-.21)*.13,.025,ochre)
+   shape(0,1.24,-.034,.326,.27,.265,wrap)
+   for(let j=0;j<3;j++)fabric(0,1.22-j*.041,.226,.55,.021,.047,j===1?0x278e84:cream,.29)
+   shape(0,1.53,-.138,.191,.251,.143,wrap)
+   shape(.09,1.25,.273,.048,.048,.035,0xebe9bb)
+  }else{
+   ring(1.745,.17,.15,0x655545,.056)
+   ring(1.702,.183,.093,band,.056)
+   for(let j of [-1,1])ring(1.702+j*.047,.186,.013,0xe6c47e,.056)
+   fabric(0,1.11,.187,.05,.48,.032,wrap)
+   if(style%2===0){ring(1.371,.234,.109,wrap);fabric(.115,1.112,.222,.11,.513,.046,wrap,.11)}
+   for(let y of [.897,.94,.99])ring(y,.247,.023,y>.95?cream:band)
+  }
  }
  function house(s,side,id,levels){
   const d=10.15*side,yaw=-route(s).a
@@ -253,7 +283,7 @@ export function places({lo,hi,turf,blocks,glass,bulbs,stone,flags,unit,sign,post
     let s=c+n*13
     if(c===1480||c===876&&(k>0||n<1)||c===2575&&n===0)continue
     if(!contains(s)||shrine&&abs(n)<2)continue
-    if(c===75&&k===1&&s<83||c===20960&&k<0&&s>20920||c===9978&&k>0&&n>=0&&n<=4||c===12986&&n===0)continue
+    if(c===75&&k===1&&s<83||c===20960&&k<0&&s>20920||c===9978&&k>0&&n>=0&&n<=4||inns.some(x=>x&&x[0]===c)&&k<0&&n===0)continue
     let main=c===75||c===368||c===9978||c===18930
     let id=c===6530||c===7690?pick([2,13,0]):c===20960?pick([11,12,16]):c===12986?pick([1,9,0,11]):c===10960?pick([8,8,1,15]):main?pick([0,1,3,4,5,6,7,8,10,11,12]):pick([0,1,2,6,9,10,11,12])
     if(main&&n===1)id=14
@@ -266,7 +296,7 @@ export function places({lo,hi,turf,blocks,glass,bulbs,stone,flags,unit,sign,post
   let d=(side||1)*5.43
   for(let s=c-r;s<c+r;s+=28){
    if(!contains(s))continue
-   lamp(s,-d*.92)
+   if(!inns.some(x=>x&&Math.abs(x[0]-s)<8))lamp(s,-d*.92)
    unit(s,d,3.91,.158,8.02,.16,0x654c38)
    for(let h of [7.47,7.94]){
     unit(s,d,h,1.65,.1,.11,0x464442)
@@ -282,14 +312,15 @@ export function places({lo,hi,turf,blocks,glass,bulbs,stone,flags,unit,sign,post
   }
  }
  // The turnout between the two rows of shops is reserved for the coach.
- if(contains(dhaba)){
+ for(const [dhaba,name,food,local,roof,bg] of inns.slice(1)){
+  if(!contains(dhaba))continue
   const m=dhaba+2.4
   add(m,-11.2,.1,5.45,.26,11.1,0xb58e69)
   add(m,-13.16,1.6,.17,3.2,10.8,0xeab479)
-  add(m,-10.98,3.32,5.78,.22,11.18,0x185459)
+  add(m,-10.98,3.32,5.78,.22,11.18,roof)
   add(m,-10.97,3.09,5.48,.24,10.98,0x533623)
   for(let j=-5;j<=5;j++){
-   add(m+j,-8.08,2.9,.18,.44,1.02,j%2?0x9c2916:cream)
+   add(m+j,-8.08,2.9,.18,.44,1.02,j%2?roof:cream)
    add(m+j,-8.17,2.69,.12,.115,.11,0xffb343,0,0,0,bulbs)
   }
   for(let side of [-1,1]){
@@ -305,7 +336,17 @@ export function places({lo,hi,turf,blocks,glass,bulbs,stone,flags,unit,sign,post
   add(m+1.23,-9.57,1.15,1.29,.12,6.6,cream)
   for(let j=0;j<7;j++)blocks.cylinder(...at(m+.7+j*.25,-9.29,1.32),.154,.2,.154,cream)
   for(let j of [2.88,3.75])blocks.cylinder(...at(m+j,-9.64,1.39),.63,.4,.63,0x9a9d93)
-  poster('पहाड़ी ढाबा','JEORI   •   HOT CHAI','#902616',5.7,2.24,at(m,-8.64,4.53),PI/2-route(m).a,'#ffe3a7')
+  poster(local,name.toUpperCase(),bg,6.34,2.34,at(m,-8.64,4.55),PI/2-route(m).a,'#ffeba8')
+  sign(m-5.56,-10.7,2.21,3.14,local,food.toUpperCase(),bg)
+  for(let j of [-1,1])add(m+j*3.31,-8.63,4.46,.13,2.54,.14,wood)
+  if(dhaba===6010||dhaba===3010){
+   for(let j of [3.74,4.75]){
+    add(m+j,-8.79,.49,.7,.53,.89,0xb87837)
+    for(let n=0;n<12;n++)blocks.rock(...at(m+j+(n%4-1.5)*.194,-8.8+((n/4|0)-1)*.187,.84),.112,.103,.123,n%4?0xb32618:0x9fb436)
+   }
+  }
+  if(dhaba>=15940)for(let i=0;i<17;i++)add(m-4.8+i*.6,-8.07,3.45+.27*((i-8)/8)**2,.04,.36,.44,[0xf5c127,0xb03224,0x224d89,0xffffff,0x277956][i%5])
+  
   for(let j of [-1.9,1.9])add(m+j,-8.77,4.31,.13,2.43,.13,wood)
   people(m+2.3,-10.48,at(m+2.3,-10.48,.22),0x438674)
   people(m+1.1,-8.69,at(m+1.1,-8.69,.22),0xc36219)
@@ -340,25 +381,6 @@ export function places({lo,hi,turf,blocks,glass,bulbs,stone,flags,unit,sign,post
    beam(s,-5.03,10.19,s,5.03,10.19,.34,color)
    if(!(j%3))lamp(s,4.78,true)
   }
- }
- for(let [a,b] of caves){
-  if(a>=hi||b<lo)continue
-  for(let j=a;j<=b;j+=4){
-   if(!contains(j))continue
-   let u=Math.min(4,b-j+.3)
-   for(let e of [-1,1]){
-    add(j+u/2,e*5.75,4.56,1.41,9.5,u+.12,0x666053,0,.014)
-    add(j+u/2,e*4.82,7.59,1.6,3.39,u+.18,0x5b574e,0,.014,e*.67)
-    unit(j+u/2,e*4.93,1.17,.23,.12,u+.1,j%8?cream:ochre)
-    if((j-a)%12===0){
-     add(j,e*4.69,4.12,.11,.17,1.42,0xffda86,0,0,0,bulbs)
-     lamps.push({s:j,pt:at(j,e*3.89,4.2),power:.86})
-    }
-   }
-   add(j+u/2,0,9.45,12.5,1.49,u+.12,0x695e53,0,.014)
-   for(let k of [-1,0,1])stone.rock(...at(j+u/2,k*4,13.64+rnd()*1.79),5.2,4.34,5.9,0xddd1bf,rnd())
-  }
-  if(contains(a))sign(a-.65,0,7.38,3.36,'धीरे चलें','SLOW   •   30','#94331c')
  }
  for(let i=1;i<km.length;i++){
   const s=km[i]-(i===7?168:176)

@@ -1,25 +1,29 @@
-// Only included by node pack.mjs --qa. The release build removes the import.
-export function tests({begin,change,run,step}){
+// Local regression shortcuts only. The release removes this entire import.
+export function tests({begin,change,run,step,render}){
  const nav=document.createElement('div')
- nav.style='position:fixed;bottom:0;left:0;background:#000b;color:white;z-index:6;font:14px monospace'
+ nav.style='position:fixed;bottom:0;left:0;background:#000b;color:white;z-index:6;font:13px monospace'
  document.body.append(nav)
- function add(label,setup){
-  const b=document.createElement('button')
-  b.textContent=label;b.style.padding='4px 8px';nav.append(b)
-  b.onclick=()=>{
-   const [s,options]=setup()
-   begin(false,s,true)
-   Object.assign(run(),{started:true,v:14},options)
-   step(.1);b.blur()
-  }
+ function item(label,fn){
+  const b=document.createElement('button');b.textContent=label;b.style.padding='5px';nav.append(b)
+  b.onclick=()=>{fn();b.blur()}
  }
- add('QA impact',()=>[100,{d:2.02,fleet:[{...run().fleet[7],s:107.4}]}])
- add('QA service',()=>[2999,{hp:65,hits:4,passes:3,elapsed:206}])
- add('QA night',()=>[19201,{hp:90}])
- add('QA finish',()=>[20999,{passes:31,hp:85,hits:4,elapsed:1428}])
- add('QA late',()=>[18200,{clock:.09}])
- add('QA tea',()=>[12974,{v:0}])
- add('QA forest',()=>[3640,{v:3}])
- add('QA gap',()=>[1331,{v:14,d:-4.61,heading:-.16}])
- add('QA low',()=>[400,{hp:5,d:-3.12}])
+ for(let [label,s,c] of [['Bloom',565,0],['Orchard',6233,0],['Portal',13730,0],['Bore',13817,1],['Gallery',15508,0],['Hills',13701,2],['Rock exit',13879,0],['Rust',946,0]]){
+  item(label,()=>render(s,135,1000,Math.round(1000*innerHeight/innerWidth),c))
+ }
+ for(const dist of [3000,6000,10000,13000,16000,19000]){
+  item('Stop '+dist/1000,()=>{
+   begin(false,dist-1,true)
+   Object.assign(run(),{started:true,v:16,hp:65,hits:4,passes:3,elapsed:198,energy:49,clock:23})
+   step(.1)
+  })
+ }
+ item('QA impact',()=>{
+  begin(false,100,true);let r=run()
+  Object.assign(r,{started:true,v:14,d:2.02,fleet:[{...r.fleet[7],s:107.4}]});step(.1)
+ })
+ item('Debris',()=>{
+  begin(false,13001,true)
+  const r=run(),h=r.slides.find(h=>h.kind==='works')
+  Object.assign(r,{s:h.s-28,started:true,v:0});h.age=3.1;step(.05)
+ })
 }

@@ -5,9 +5,10 @@
 - [ ] Explore a bus radio for local music and tracks cleared for in-game use. Keep the short horn.
 - [ ] Review the Truck Wala Music playlist shortcut and how to present song titles, skipping and independent volume controls. Keep external playlists in their own player.
 
-## Scenery
+## Story ideas to discuss
 
-- [ ] Add a few flowering trees on the Shimla–Kufri and Kufri–Narkanda legs. Try occasional gusts carrying petals and leaves across the road.
+- [ ] The Last Bus to Kalpa. An 11:40 p.m. departure, six passengers and seven tickets. Use the mirror, repeated landmarks and a vanished stop to reveal the mystery.
+- [ ] Sawaari Wars. Decide whether two rival operators compete for passengers, journey time or net earnings before building this mode.
 
 ## Playtesting
 

@@ -213,11 +213,35 @@ body[data-page=pause] p{margin:10px 0 16px}
  #speed{bottom:3vh;font-size:37px}
  #condition{top:calc(3.8vh + 78px)}
 }
-body[data-page=tea] #overlay{place-content:end start;padding:4vh 4vw;background:linear-gradient(0deg,#031719ab,transparent 50%);backdrop-filter:none}
-body[data-page=tea] .sheet{width:min(374px,92vw);background:#102425e8;padding:22px 26px}
-body[data-page=tea] .sheet h2{font-size:36px;margin:15px 0 0}
-body[data-page=tea] .sheet p{margin:9px 0 16px}
-@media(max-height:590px){
- body[data-page=tea] .sheet{padding:12px 16px}
- body[data-page=tea] .sheet h2{display:none}
+#stamina{display:flex;align-items:center;gap:5px;padding-left:10px;border-left:1px solid #fff4}
+#stamina svg{color:var(--gold)}
+#stamina.tired{color:#ffa16b}
+body[data-page=checkpoint] #overlay{place-content:center start;padding:3vh 4vw;background:linear-gradient(90deg,#041415a1,transparent 70%);backdrop-filter:none}
+body[data-page=checkpoint] .sheet{width:min(355px,90vw);padding:26px;background:#0d2426ed;box-shadow:0 16px 60px #051b2344}
+body[data-page=checkpoint] h2{font:400 36px/1 Display;letter-spacing:-.045em;margin:14px 0}
+body[data-page=checkpoint] #desc{font-size:15px;color:#fff5db;margin:7px 0 1px}
+#serveInfo,#serviceHint{font-size:12px;color:#c4d4cd}
+#healthRow{display:flex;gap:10px;margin:17px 0 11px}
+#healthRow b{flex:1;background:#31494a;text-align:center;border-radius:5px;font:700 15px Title;text-transform:uppercase;letter-spacing:.08em;padding:8px 3px;color:#d5efd9}
+#service button,#service #repair{display:flex;width:100%;justify-content:flex-start;padding:11px 0;gap:9px;border:0;border-bottom:1px solid #d6ede528;border-radius:0;margin:0;font-size:15px;text-align:left}
+#service strong{margin-left:auto;font:700 17px Title;letter-spacing:.025em;color:var(--gold)}
+#service button small{display:block;color:#b5ccc5;font-size:11px;margin-top:1px}
+#service button[disabled]{opacity:.46;cursor:default;color:#c9d7ce}
+#serviceHint{margin:10px 0 16px}
+#service kbd{font-size:12px}
+body[data-page=checkpoint] #buttons .primary{min-width:0;font-size:14px}
+@media(max-width:760px){
+ #health{width:38px}#stamina{padding-left:5px}
+ #stamina svg{display:none}#stamina b:before{content:"E "}
+}
+@media(max-aspect-ratio:1/1){
+ body[data-page=checkpoint] #overlay{place-content:end center;padding-bottom:2vh;background:linear-gradient(0deg,#061414b8,transparent 75%)}
+ body[data-page=checkpoint] .sheet{max-height:57vh}
+}
+@media(max-height:680px),(max-aspect-ratio:1/1){
+ body[data-page=checkpoint] .sheet{padding:15px 18px}
+ body[data-page=checkpoint] h2{font-size:26px;margin:10px 0 6px}
+ #service button,#service #repair{padding:6px 0}
+ #healthRow{margin:9px 0 4px}
+ #serviceHint{margin:8px 0}
 }

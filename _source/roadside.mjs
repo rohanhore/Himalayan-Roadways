@@ -1,5 +1,7 @@
+import {flowerMaterial,floweringTree,apples,pickFruit} from './season.mjs'
+import {tunnels} from './tunnels.mjs'
 import {streamMaterial,cascade} from './cascade.mjs'
-import {town,roadKind,bends,bridge,tunnel,openSide,brokenRail,gaps} from './road.mjs'
+import {town,roadKind,bends,bridge,tunnel,openSide,brokenRail,gaps,weakAt,bloomAt} from './road.mjs'
 import {places} from './places.mjs'
 import * as T from 'three'
 import {Batch,surface,decal,solid} from './mesh.mjs'
@@ -67,6 +69,7 @@ function tar(kind){
  })
 }
 export function roadside(scene,rock,clock,coach,attach,drop,small,apple){
+ const blossoms=flowerMaterial(clock),opaque=pickFruit(apple)
  const flow=streamMaterial(rock,clock)
  const appleLeaves=new T.MeshLambertMaterial({map:apple||rock,side:T.DoubleSide,vertexColors:true,alphaTest:.38})
  appleLeaves.onBeforeCompile=s=>{
@@ -123,6 +126,7 @@ export function roadside(scene,rock,clock,coach,attach,drop,small,apple){
    float ground=texture2D(map,lawn*.031).r;
    diffuseColor.rgb*=vec3(.53+.47*ground+1.09*detail)*(.98+.07*sin(lawn.y*.988));`)
  }
+ const tunnelMat=new T.MeshLambertMaterial({map:rock,vertexColors:true,side:T.DoubleSide})
  const stoneMat=new T.MeshLambertMaterial({map:rock,vertexColors:true})
  const grass=new T.MeshLambertMaterial({side:T.DoubleSide,vertexColors:true})
  const bulbMat=new T.MeshBasicMaterial({vertexColors:true});bulbMat.defines={LIGHT_SOURCE:1}
@@ -211,7 +215,16 @@ export function roadside(scene,rock,clock,coach,attach,drop,small,apple){
   if(bridge(s,1)||tunnel(s,1))continue
   const side=openSide(s),d=4.38*side
   if(s%3===0&&town(s,side)<.2&&!brokenRail(s)){
-   if(Math.sin(s*.009)>.23||bends.some(c=>Math.abs(s-c)<71)){
+   if(weakAt(s)){
+    const rust=s%2?0x934023:0xae5e39
+    const post=new Batch(),origin=at(s,d)
+    post.box(0,.43,0,.15,.88,.14,rust,-route(s).a,0,.18*sin(s))
+    const end=u=>at(u,d+.14*sin(u),.62+.22*cos(u)).map((v,i)=>v-origin[i])
+    post.beam(end(s),end(s+3),.116,.183,rust)
+    post.box(0,.75,-.01,.18,.097,.20,0xff641b)
+    const piece=post.add(root,solid);piece.position.set(...origin)
+    ;(root.userData.railPieces??=[]).push({piece,s,origin,side})
+   }else if(Math.sin(s*.009)>.23||bends.some(c=>Math.abs(s-c)<71)){
     unit(s,d,.32,.47,.67,1.93,0xefe4cc,0,Math.atan(route(s).grade));
     for(let dir of [-1,1])unit(s+dir*.65,d,.323,.49,.68,.42,0x36383a,0,Math.atan(route(s).grade));
     unit(s,d-side*.246,.41,.035,.23,.31,0xe9a126)
@@ -236,10 +249,18 @@ export function roadside(scene,rock,clock,coach,attach,drop,small,apple){
   }
  }
  grit.add(root,dust).receiveShadow=true
- const grove=new Set(),fruit=new Batch()
+ const grove=new Set(),fruit=new Batch(),bloom=new Batch(),flowers=new Set(),crop=new Batch()
  for(let i of byTile.get(k)||[]){
   const [x,y,z,s,d]=edge.subarray(i,i+5);
   if(tunnel(s)||bridge(s)||abs(d)<4.79)continue
+  const kind=bloomAt(s)
+  if(kind>=0&&abs(d)>5.52&&abs(d)<7.8&&!town(s)){
+   const index=Math.floor(s/8.3)*2+(d>0?1:0)
+   if(!flowers.has(index)){
+    flowers.add(index)
+    if(index%6!==2)floweringTree(blocks,bloom,x,y,z,s,kind)
+   }
+  }
   if(((s>6190&&s<6460)||(s>6585&&s<6820)||(s>7750&&s<7930))&&d>5.97&&d<12.1){
    const cell=(s/4.9|0)*2+(d>8.9?1:0)
    if(!grove.has(cell)){
@@ -249,6 +270,7 @@ export function roadside(scene,rock,clock,coach,attach,drop,small,apple){
     const left=small?.509:.004,right=small?.995:.492,bottom=y-.22
     for(let j=0;j<3;j++){
      let a=ang+j*PI/3,dx=cos(a)*w,dz=sin(a)*w
+     if(d<9.9)apples(crop,opaque,x,bottom,z,dx,dz,h,j===1?right:left,j===1?left:right,small?.827:.989,Math.floor(1031*s)+j*8521)
      fruit.quad([x-dx,bottom,z-dz],[x+dx,bottom,z+dz],[x+dx,bottom+h,z+dz],[x-dx,bottom+h,z-dz],
        [base,base,color,color],j===1?right:left,.008,j===1?left:right,small?.827:.989)
     }
@@ -271,8 +293,9 @@ export function roadside(scene,rock,clock,coach,attach,drop,small,apple){
  }
 
  if(lo<=15111&&hi>15111)cascade(root,granite,flow)
+ tunnels({lo,hi,root,material:tunnelMat,blocks,unit,bulbs,lamps,sign})
  places({lo,hi,turf,blocks,glass,bulbs,stone:granite,flags,unit,sign,poster,pick,rnd,lamps,falls})
- for(let [b,m] of [[turf,turfMat],[fruit,appleLeaves],[granite,stoneMat],[blocks,solid],[green,grass],[flags,fm],[bulbs,bulbMat],[glass,paneMat],[falls,waterMat]]){
+ for(let [b,m] of [[turf,turfMat],[bloom,blossoms],[crop,solid],[fruit,appleLeaves],[granite,stoneMat],[blocks,solid],[green,grass],[flags,fm],[bulbs,bulbMat],[glass,paneMat],[falls,waterMat]]){
   let o=b.add(root,m)
   if(o&&!m.isMeshBasicMaterial){o.castShadow=b!==green;o.receiveShadow=true}
  }
@@ -294,6 +317,21 @@ export function roadside(scene,rock,clock,coach,attach,drop,small,apple){
    }
    return show
   },
-  tick(s,t,dusk){}
+  tick(s,t,dusk,run){
+   const f=run?.fall
+   for(const root of cache.values())for(const {piece,s:u,origin,side} of root.userData.railPieces||[]){
+    const age=f?.rail&&Math.abs(s-u-1.5)<5?f.age:0
+    if(!age&&!piece.userData.bent)continue
+    piece.userData.bent=age>0
+    piece.position.set(...origin)
+    if(age){
+     const a=route(u).a
+     piece.position.x+=side*Math.cos(a)*age*7
+     piece.position.z+=side*Math.sin(a)*age*7
+     piece.position.y+=age*(1.4-7*age)
+    }
+    piece.rotation.set(age*3.7,side*age*2.8,age*4.3)
+   }
+  }
  }
 }

@@ -1,4 +1,4 @@
-# Himalayan Roadways V6 source
+# Himalayan Roadways V6.1 source
 
 The playable game is in the repository root. Edit the files in this directory to change the game.
 
@@ -20,6 +20,8 @@ The first command downloads the build dependencies. The build writes `../index.h
 - `road.mjs` and `drive.mjs` contain the route clock, checkpoints, bidirectional traffic simulation, collisions, steering and automatic speed profile.
 - `vehicle.mjs`, `traffic.mjs` and `cabin.mjs` define the vehicles, oncoming traffic, dashboard and tyre contact.
 - `stereo.mjs` manages local music and opens a YouTube Music link in a separate tab. Local tracks are selected by the player and are never uploaded.
+- `tunnels.mjs` builds the curved tunnel lining, the exterior rock cut and the open gallery. `season.mjs` draws blossoms, moving petals and orchard fruit.
+- `slides.mjs` renders rocks, dust and the road crew. The event plan and impact rules live in `drive.mjs`. The optional fifth argument to the Run constructor fixes a seed for tests.
 - `cascade.mjs` builds the waterfall, spray and wet ledges.
 - `forest.mjs`, `world.mjs` and `atmosphere.mjs` draw the valley, water, trees, sky, shadows and lighting.
 - `roadside.mjs`, `places.mjs` and `mesh.mjs` construct the road, signs, settlements and landmarks.

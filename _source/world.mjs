@@ -1,3 +1,5 @@
+import {petals} from './season.mjs'
+import {rockfall} from './slides.mjs'
 import {forestEdge} from './forest.mjs'
 import * as T from 'three'
 import {Batch,solid,decal,surface} from './mesh.mjs'
@@ -150,6 +152,7 @@ export async function world(scene,small,renderer){
  function attach(o){o.traverse(bind);scene.add(o);return o}
  function drop(o){scene.remove(o);o.traverse(x=>x.geometry?.dispose())}
  const road=roadside(scene,rock,clock,coach,attach,drop,small,apple)
+ const drift=petals(scene,small),slide=rockfall(scene,rock)
  const birds=[]
  for(let i=0;i<7;i++){
   const geo=new T.BufferGeometry();
@@ -159,7 +162,8 @@ export async function world(scene,small,renderer){
  }
  scene.traverse(bind)
  let last=-5000,visible=[],lastRoad=-5000
- return (time,body,bearing,s)=>{
+ return (time,body,bearing,s,run)=>{
+  drift(s,time,run?.v||0);slide(run)
   coach.value.set(body.x,body.y,body.z,bearing)
   clock.value=time
   if(Math.abs(s-last)>21){
@@ -191,7 +195,7 @@ export async function world(scene,small,renderer){
   }
   if(Math.abs(s-lastRoad)>12){visible=road.load(s,body);lastRoad=s}
   const dusk=update(s,visible)
-  road.tick(s,time,dusk)
+  road.tick(s,time,dusk,run)
   birds.forEach((o,i)=>{
    let a=.103*time+i*5;o.scale.setScalar(.89)
    let p=route(s+109+i*27)
