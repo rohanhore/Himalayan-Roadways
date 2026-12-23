@@ -1,3 +1,5 @@
+import {stands,marker} from './stands.mjs'
+import {at,clamp} from './drive.mjs'
 import {vehicle} from './vehicle.mjs'
 import {route,kinds} from './drive.mjs'
 export function traffic(scene){
@@ -10,7 +12,23 @@ export function traffic(scene){
   let m=vehicle(kind,3);scene.add(m.group);m.move(s,d,d>0?Math.PI:0)
   return {m,s}
  })
+ const showStop=stands(scene)
+ let coach,tag
  function move(r,home){
+  showStop(home?null:r)
+  if(coach)coach.group.visible=tag.visible=false
+  const x=r.rival
+  if(!home&&x&&!r.result){
+   if(!coach){coach=vehicle('bus',1,false,true);scene.add(coach.group);tag=marker(scene)}
+   const u=x.s,d=x.d
+   const dist=Math.abs(u-r.s)
+   coach.group.visible=dist<465
+   if(coach.group.visible)coach.move(u,d,x.turn,x.brake,x.passing!==null&&Math.floor(x.time*3)%2===0)
+   if(!x.arrived&&dist<155){
+    const w=clamp((u-r.s+15)*.123,3.38,16)
+    tag.visible=true;tag.position.set(...at(u,d,4.27+w*.19));tag.scale.set(w,w*.30,1)
+   }
+  }
   const s=home?9167:r.s,p=route(s)
   for(const c of r.fleet){
    const o=fleet[c.id],u=c.s

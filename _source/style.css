@@ -406,3 +406,100 @@ body.inside.hasRadio #tip{display:none}
  #radio #transport button{width:25px;height:25px}
  #radio #transport #dial{width:30%}
 }
+/* Sawaari Wars */
+#cta{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(427px,88vw)}
+#cta button{height:clamp(39px,6.2vh,54px);border-radius:8px;min-width:0;font-size:clamp(13px,1.3vw,16px);gap:8px;justify-content:center;padding:0 9px}
+#cta button:not(.primary){border:1px solid #f1e5cc70;background:#0a1f21a8}
+#cta button:not(.primary):hover{background:#0b2326ef}
+#cta #ride{grid-column:auto;justify-self:stretch}
+#cta #race svg{display:none}
+#cta #ride svg{width:18px}
+#dispatch{width:min(515px,94vw);padding:0;overflow:auto;max-height:95vh;scrollbar-width:thin;box-shadow:0 20px 80px #0006;background:#102629}
+.raceArt svg{display:block;width:100%;height:clamp(72px,15vh,125px);stroke:none}
+#closeDispatch{position:absolute;top:14px;right:14px;border-radius:50%;width:33px;height:33px;background:#102629dd}
+.raceBody{padding:clamp(15px,2.5vh,28px) clamp(18px,5vw,34px) 23px}
+.raceBody .eyebrow{font-size:13px;letter-spacing:.13em;gap:10px}
+#warTitle{margin:12px 0;font-size:clamp(38px,6vh,52px)}
+.raceBody p{color:#d2e2dc;margin:10px 0 16px;font-size:15px;line-height:1.39}
+#formats{display:grid;gap:6px}
+#formats button{justify-content:flex-start;text-align:left;padding:8px 14px;border:1px solid #baded233;border-radius:8px;background:#193338;gap:14px}
+#formats button span{border-radius:50%;background:#0e2326;width:28px;height:28px;display:grid;place-items:center;font:700 18px Title}
+#formats small,#formats em{display:block;font:13px Body;color:#bdd3cf;margin-top:1px}
+#formats em{margin-left:auto;white-space:nowrap}
+#formats button[aria-pressed=true]{border-color:#ffca6c;background:#3d3c2b;color:#ffda94}
+#formats button[aria-pressed=true] span{color:#102629;background:#ffca6c}
+#formats button[aria-pressed=true] :is(small,em){color:#ffefd1}
+#pace{display:flex;align-items:center;gap:6px;margin:13px 0 12px;font-size:14px}
+#pace button{background:#1e393c;border-radius:6px;font-size:14px;padding:7px 15px}
+#pace button:first-child{margin-left:auto}
+#pace button[aria-pressed=true]{color:#132d29;background:#97dfc6;font-weight:bold}
+#pickupRule{font-size:14px;color:#d1e0dc;display:flex;align-items:center;gap:13px;padding:12px 0 16px;border-top:1px dashed #e5ebd342;line-height:1.45}
+#pickupRule svg{flex:none;width:27px;height:32px;color:var(--gold)}
+#pickupRule b{color:var(--gold)}
+#goWars{width:100%;height:47px}
+#raceBoard,#boarding{position:absolute;left:50%;transform:translateX(-50%);user-select:none;pointer-events:none;text-align:center;white-space:nowrap;background:#0c2225eb;border:1px solid #d7f7ee50;border-radius:10px;overflow:hidden}
+#raceBoard{top:3.8vh;width:287px}
+#raceBoard>div:first-child,#ticket>div:first-child{display:grid;grid-template-columns:1fr 1.18fr;text-transform:uppercase;font:700 16px Title;letter-spacing:.05em}
+.us,.foe{display:flex;align-items:center;justify-content:center;gap:11px;padding:3px 9px;background:#086961;color:#fff5dc}
+.foe{background:#a33423}
+.us b,.foe b{font:700 25px Title;letter-spacing:0}
+#warTarget{font-size:14px;padding:6px 5px 0}
+#warGap{color:var(--gold);font-size:13px;display:block;padding:2px 0 7px}
+#boarding{bottom:5vh;padding:10px 17px;font-size:15px;color:#fff6e0}
+#boarding.active{background:var(--gold);color:#132e32;font-weight:bold}
+body.wars #hint{top:calc(3.8vh + 96px)}
+#ticket{border-radius:8px;border:1px solid #baded233;overflow:hidden;margin:10px 0 16px}
+#ticket .leg{display:grid;grid-template-columns:1.28fr 1fr .5fr .5fr;font-size:13px;align-items:center;padding:5px 12px;border-top:1px solid #ffffff17}
+.leg b{color:#a2ebd2;text-align:right}
+.leg b:last-child{color:#ffba99}
+.leg small{font-size:12px;color:#ffda94}
+body.wars[data-page=checkpoint] #ticket{margin:8px 0 11px}
+body.wars[data-page=checkpoint] #desc{margin:7px 0}
+body.wars[data-page=checkpoint] .sheet{width:min(394px,92vw)}
+@media(max-height:740px){
+ .raceArt svg{height:75px}
+ .raceBody{padding:13px 24px 18px}
+ #warTitle{margin:8px 0}
+ .raceBody p{margin:8px 0 10px;font-size:14px}
+ #formats button{padding-block:6px}
+ #pickupRule{padding:8px 0}
+ #pace{margin:8px 0}
+}
+@media(max-width:1080px){
+ body.wars #progress{width:230px;min-width:0;padding:10px}
+ body.wars #actions{gap:5px}
+ body.wars #actions #openMusic span{display:none}
+ body.wars #actions button{width:36px;height:36px}
+ #raceBoard{width:260px}
+}
+@media(max-width:830px){
+ body.wars #progress{display:none}
+ #raceBoard{left:3.2vw;transform:none;width:min(47vw,253px)}
+ #raceBoard>div:first-child{font-size:14px}
+ .us,.foe{gap:6px;padding:2px 4px}
+ .us b,.foe b{font-size:21px}
+ #warTarget{font-size:12px;white-space:normal}
+ #boarding{bottom:calc(6vh + 63px);padding:8px;font-size:13px}
+ body.wars #hint{top:calc(3.8vh + 93px)}
+}
+@media(max-width:560px){
+ body.wars #actions button{width:30px;height:30px;padding:3px}
+ #raceBoard{width:48vw}
+ #raceBoard>div:first-child{font-size:12px}
+ #warGap{font-size:12px}
+ #formats button{gap:8px;padding:7px 9px;font-size:14px}
+ #formats em,#formats small{font-size:11px}
+ .raceBody .eyebrow{font-size:11px;letter-spacing:.09em}
+ #cta{gap:7px}
+ #cta button{font-size:13px}
+ #boarding{max-width:68vw;white-space:normal}
+}
+@media(max-height:530px){
+ #cta button{height:33px}
+ #cta{gap:6px}
+ .raceArt{display:none}
+ #closeDispatch{top:4px;right:4px}
+ body[data-page=menu] #home{top:54%}
+ body.wars #hint{top:auto;bottom:25vh}
+ body.wars #boarding:not([hidden])~#hint{display:none}
+}

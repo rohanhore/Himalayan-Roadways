@@ -10,60 +10,7 @@ export function places({lo,hi,turf,blocks,glass,bulbs,stone,flags,unit,sign,post
  const contains=s=>s>=lo&&s<hi
  const add=(s,d,y,a,b,c,col,ry=0,rx=0,rz=0,batch=blocks)=>batch.box(...at(s,d,y),a,b,c,col,ry-route(s).a,rx,rz)
  const beam=(s,d,h,t,e,g,w,c,b=blocks)=>b.beam(at(s,d,h),at(t,e,g),w,w,c)
- function people(s,d,base,shirt,scale){
-  const k=scale||.89+.16*rnd(),ya=-route(s).a+rnd()*4.71
-  const [x,y,z]=base||at(s,d,-.05)
-  const pt=(u,v,w)=>[x+k*(cos(ya)*u+sin(ya)*w),y+k*v,z+k*(-sin(ya)*u+cos(ya)*w)]
-  const skin=pick([0xa76340,0x964d2f,0xc58451,0x874330])
-  const cloth=shirt||pick([0xcd5634,0xb1242d,0x216a82,0xefae30,0xa9487e,0x35937c,0xebd6ae,0x255277])
-  const pants=pick([0x363235,0x263952,0x4a3823,0x41394d])
-  const shape=(u,v,w,a,b,c,col)=>blocks.rock(...pt(u,v,w),a*k,b*k,c*k,col,ya)
-  for(let e of [-1,1]){
-   blocks.beam(pt(e*.103,.91,0),pt(e*.148,.09,e*.076),.139,.168,pants)
-   blocks.box(...pt(e*.148,.07,.052+e*.076),.158,.113,.28,iron,ya)
-   let f=.02+rnd()*.27
-   blocks.beam(pt(e*.17,1.33,0),pt(e*.265,1.05,.05),.143,.145,cloth)
-   blocks.beam(pt(e*.265,1.05,.05),pt(e*.21,.8+f,.09+f*.6),.112,.116,cloth)
-   shape(e*.207,.78+f,.09+f*.6,.077,.109,.068,skin)
-  }
-  shape(0,1.12,0,.29,.486,.214,cloth)
-  shape(0,1.56,0,.16,.213,.171,skin)
-  const style=shirt?0:Math.floor(abs(s*12.83+d*5.19))%13
-  const wrap=pick([0x841f2e,0x124f52,0x461d44,0xb96826,0x304260])
-  const band=s>13700?0x14824d:pick([0x871c25,0x215c45,0xab2631])
-  const fabric=(u,v,w,a,b,c,col,rz=0)=>blocks.box(...pt(u,v,w),a*k,b*k,c*k,col,ya,0,rz)
-  const ring=(h,r,t,col,tilt=0)=>blocks.cylinder(...pt(0,h,0),r*k,t*k,r*k,col,ya,0,tilt)
-  shape(0,1.665,-.031,.18,.148,.183,0x241a18)
-  if(shirt){shape(0,1.74,-.008,.18,.085,.18,shirt);return}
-  if(style===1||style===8){
-   // Visitors in a pleated turban and a quilted jacket.
-   const fabricColor=style===1?0xe77a19:0x204e90
-   for(let f of [-1,1])ring(1.757+.024*f,.197,.122,fabricColor,.32*f)
-   shape(0,1.862,-.033,.116,.067,.134,fabricColor)
-   shape(0,1.449,.064,.142,.13,.13,0x36291f)
-   fabric(0,1.14,.183,.043,.43,.026,cream)
-  }else if(style===3||style===9){
-   // A cotton wrap with a woven gold border under a warm shawl.
-   for(let j=0;j<6;j++)ring(.21+.121*j,.30-.012*j,.132,0xf2efdb)
-   ring(.224,.307,.028,0xc69a45)
-   fabric(.08,.523,.259,.033,.735,.047,0xc19d54)
-   fabric(-.133,1.13,.172,.151,.69,.072,wrap,-.16)
-  }else if(style===5||style===10||style===12){
-   for(let j=0;j<6;j++)ring(.24+.13*j,.332-.018*j,.144,wrap)
-   for(let y of [.21,.267,.335])ring(y,.339-(y-.21)*.13,.025,ochre)
-   shape(0,1.24,-.034,.326,.27,.265,wrap)
-   for(let j=0;j<3;j++)fabric(0,1.22-j*.041,.226,.55,.021,.047,j===1?0x278e84:cream,.29)
-   shape(0,1.53,-.138,.191,.251,.143,wrap)
-   shape(.09,1.25,.273,.048,.048,.035,0xebe9bb)
-  }else{
-   ring(1.745,.17,.15,0x655545,.056)
-   ring(1.702,.183,.093,band,.056)
-   for(let j of [-1,1])ring(1.702+j*.047,.186,.013,0xe6c47e,.056)
-   fabric(0,1.11,.187,.05,.48,.032,wrap)
-   if(style%2===0){ring(1.371,.234,.109,wrap);fabric(.115,1.112,.222,.11,.513,.046,wrap,.11)}
-   for(let y of [.897,.94,.99])ring(y,.247,.023,y>.95?cream:band)
-  }
- }
+ const people=passengers(blocks,rnd,pick)
  function house(s,side,id,levels){
   const d=10.15*side,yaw=-route(s).a
   const [x,y,z]=at(s,d,-.14)
@@ -446,4 +393,62 @@ export function places({lo,hi,turf,blocks,glass,bulbs,stone,flags,unit,sign,post
   unit(i,-4.12,.11,.54,.18,.55,iron)
   for(let j=0;j<5;j++)unit(i,-4.12,.24+j*.136,.436-.067*j,.15,.44-.068*j,j%2?cream:0xf48119)
  }
+}
+
+export function passengers(blocks,rnd,pick){
+ function people(s,d,base,shirt,scale){
+  const k=scale||.89+.16*rnd(),ya=-route(s).a+rnd()*4.71
+  const [x,y,z]=base||at(s,d,-.05)
+  const pt=(u,v,w)=>[x+k*(cos(ya)*u+sin(ya)*w),y+k*v,z+k*(-sin(ya)*u+cos(ya)*w)]
+  const skin=pick([0xa76340,0x964d2f,0xc58451,0x874330])
+  const cloth=shirt||pick([0xcd5634,0xb1242d,0x216a82,0xefae30,0xa9487e,0x35937c,0xebd6ae,0x255277])
+  const pants=pick([0x363235,0x263952,0x4a3823,0x41394d])
+  const shape=(u,v,w,a,b,c,col)=>blocks.rock(...pt(u,v,w),a*k,b*k,c*k,col,ya)
+  for(let e of [-1,1]){
+   blocks.beam(pt(e*.103,.91,0),pt(e*.148,.09,e*.076),.139,.168,pants)
+   blocks.box(...pt(e*.148,.07,.052+e*.076),.158,.113,.28,iron,ya)
+   let f=.02+rnd()*.27
+   blocks.beam(pt(e*.17,1.33,0),pt(e*.265,1.05,.05),.143,.145,cloth)
+   blocks.beam(pt(e*.265,1.05,.05),pt(e*.21,.8+f,.09+f*.6),.112,.116,cloth)
+   shape(e*.207,.78+f,.09+f*.6,.077,.109,.068,skin)
+  }
+  shape(0,1.12,0,.29,.486,.214,cloth)
+  shape(0,1.56,0,.16,.213,.171,skin)
+  const style=shirt?0:Math.floor(abs(s*12.83+d*5.19))%13
+  const wrap=pick([0x841f2e,0x124f52,0x461d44,0xb96826,0x304260])
+  const band=s>13700?0x14824d:pick([0x871c25,0x215c45,0xab2631])
+  const fabric=(u,v,w,a,b,c,col,rz=0)=>blocks.box(...pt(u,v,w),a*k,b*k,c*k,col,ya,0,rz)
+  const ring=(h,r,t,col,tilt=0)=>blocks.cylinder(...pt(0,h,0),r*k,t*k,r*k,col,ya,0,tilt)
+  shape(0,1.665,-.031,.18,.148,.183,0x241a18)
+  if(shirt){shape(0,1.74,-.008,.18,.085,.18,shirt);return}
+  if(style===1||style===8){
+   // Visitors in a pleated turban and a quilted jacket.
+   const fabricColor=style===1?0xe77a19:0x204e90
+   for(let f of [-1,1])ring(1.757+.024*f,.197,.122,fabricColor,.32*f)
+   shape(0,1.862,-.033,.116,.067,.134,fabricColor)
+   shape(0,1.449,.064,.142,.13,.13,0x36291f)
+   fabric(0,1.14,.183,.043,.43,.026,cream)
+  }else if(style===3||style===9){
+   // A cotton wrap with a woven gold border under a warm shawl.
+   for(let j=0;j<6;j++)ring(.21+.121*j,.30-.012*j,.132,0xf2efdb)
+   ring(.224,.307,.028,0xc69a45)
+   fabric(.08,.523,.259,.033,.735,.047,0xc19d54)
+   fabric(-.133,1.13,.172,.151,.69,.072,wrap,-.16)
+  }else if(style===5||style===10||style===12){
+   for(let j=0;j<6;j++)ring(.24+.13*j,.332-.018*j,.144,wrap)
+   for(let y of [.21,.267,.335])ring(y,.339-(y-.21)*.13,.025,ochre)
+   shape(0,1.24,-.034,.326,.27,.265,wrap)
+   for(let j=0;j<3;j++)fabric(0,1.22-j*.041,.226,.55,.021,.047,j===1?0x278e84:cream,.29)
+   shape(0,1.53,-.138,.191,.251,.143,wrap)
+   shape(.09,1.25,.273,.048,.048,.035,0xebe9bb)
+  }else{
+   ring(1.745,.17,.15,0x655545,.056)
+   ring(1.702,.183,.093,band,.056)
+   for(let j of [-1,1])ring(1.702+j*.047,.186,.013,0xe6c47e,.056)
+   fabric(0,1.11,.187,.05,.48,.032,wrap)
+   if(style%2===0){ring(1.371,.234,.109,wrap);fabric(.115,1.112,.222,.11,.513,.046,wrap,.11)}
+   for(let y of [.897,.94,.99])ring(y,.247,.023,y>.95?cream:band)
+  }
+ }
+ return people
 }

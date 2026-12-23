@@ -1,6 +1,22 @@
-# Himalayan Roadways V6.2
+# Himalayan Roadways V6.3
 
 Drive from Shimla to Kalpa on a 21 km interpretation of the mountain road. The journey has seven legs, from afternoon through night. Open `index.html` in a desktop browser with WebGL 2. The game runs locally with the scenery, engine, horn and two instrumental tracks embedded. Streaming is optional.
+
+## Sawaari Wars
+
+Sutlej Star has put a red coach on your route. Win the day for Himalayan Roadways by carrying more passengers than your rival. This is a single-player race against a computer driver. Press **V** on the title screen or select **Sawaari Wars**, choose a format, then select **Start race**.
+
+| Key | Format | Distance |
+| --- | --- | --- |
+| 1 | Kufri practice, one overtake and one pickup | 240 m |
+| 2 | Three-stop sprint, the approaches to Kufri, Rampur and Kalpa | 1.57 km |
+| 3 | Full route, all seven stops from Shimla to Kalpa | 21 km |
+
+Start with **Kufri practice** at **Regular** pace. The two coaches wait for your first accelerator or brake input. Use ↑ to accelerate and ← or → to steer. Check the other lane before passing. Watch the gap at the top, then merge left once your bus is clear. Hold B to look back. H asks ordinary traffic for space. Your rival will keep racing.
+
+At each stand the last 42 metres of the left lane are marked yellow. Slow to **12 km/h or less** in that lane with ↓ or Space. Boarding is automatic. The first bus collects about 72% of the queue, rounded to the nearest passenger. The second gets the rest. Drive past the end too fast or in the wrong lane and the entire queue goes to Star. At Kufri, that means 11 for first place, 4 for second or zero for a miss. At Kalpa the final group books the return journey.
+
+Every leg has a fresh start with the red coach 15 m up the road. Scores, damage and energy carry over. Decide at the dhaba whether to spend time on service. The rival drives for those extra seconds before you depart. Press Enter to continue immediately or R during the drive to retry from the previous stop. The sprint skips the connecting stretches. **Express** gives the other driver a faster cruising speed. The departure selector on the title screen applies to the other modes.
 
 ## First drive with Pahadi FM
 
@@ -22,6 +38,7 @@ The short horn briefly lowers the in-game music. The music pauses at stops, on t
 
 ## Choose a drive
 
+- **Sawaari Wars** uses the routes and passenger scores above.
 - **Beat the Clock** starts on your first use of the accelerator or brake. Clear each checkpoint before the countdown expires. A clean overtake earns 2 seconds. Each checkpoint replenishes the clock for the next leg and lets you carry up to 12 spare seconds into it. The actual bonus appears on arrival.
 - **Scenic drive** keeps manual steering, traffic, damage and repairs with no countdown. Use the pause menu to start from another stretch.
 - **Watch the drive** lets the coach follow the road. Enter or a driving key puts you in control in Scenic drive.
@@ -41,7 +58,7 @@ Rockfalls vary with each new departure. Smaller stones shake the coach. A larger
 | Roadside contact | Lose 3 seconds | Lose 5 HP |
 | Checkpoint repair | Lose 10 seconds | Restore to 100 HP |
 
-One sustained impact counts once. At zero HP the bus breaks down. Each intermediate stop opens a dhaba menu. Both modes pause while you decide. The chosen stop adds to journey time and comes off the next leg’s budget in Beat the Clock. Energy falls with distance. Steering gradually becomes up to 9% slower below 25% energy.
+One sustained impact counts once. At zero HP the bus breaks down. Each intermediate stop opens a dhaba menu. The game pauses while you decide. The chosen stop adds to journey time and comes off the next leg’s budget in Beat the Clock. Energy falls with distance. Steering gradually becomes up to 9% slower below 25% energy.
 
 | Stop | Cost | Effect |
 | --- | --- | --- |
@@ -74,7 +91,7 @@ Keyboard assist helps the wheel settle after turns. Choose **Direct** under **Es
 
 ## Trip log
 
-Expand **Trip log** on pause, at the dhaba or at the finish after a checkpoint. Leg times include service at the preceding dhaba. The log lists impacts, clean passes and the steering setting at arrival. A retry restores the last checkpoint. When you race from Shimla, this browser keeps the first arrival at each stop across attempts. **Clear saved first arrivals** resets those entries. There is no upload of driving data.
+Expand **Trip log** on pause, at the dhaba or at the finish after a checkpoint. Leg times include service at the preceding dhaba. The log lists impacts, clean passes and the steering setting at arrival. A retry restores the last checkpoint. When you play Beat the Clock from Shimla, this browser keeps the first arrival at each stop across attempts. **Clear saved first arrivals** resets those entries. There is no upload of driving data.
 
 To compare rendering speed, choose **Mist on the ridge** and drive for several seconds, press **F** and drive a little longer. Pause and check the two frame rates in **Trip log**. Forest readings last for this page session, and the graphics mode and camera affect the results. Automatic graphics lowers rendering resolution during sustained slowdowns and restores it when performance recovers. Select High detail for a fixed high resolution.
 

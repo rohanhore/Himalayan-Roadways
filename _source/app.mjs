@@ -1,3 +1,5 @@
+import {entry,queues,score} from './contest.mjs'
+import {raceMenu,raceHud,raceSheet} from './wars-ui.mjs'
 import {Resolution} from './adaptive.mjs'
 import {tripLog} from './log.mjs'
 import {setForest,showForest} from './forest.mjs'
@@ -244,8 +246,9 @@ function hud(){
  $('velocity').textContent=Math.round(abs(v)*3.6);$('gear').textContent=gear();
  $('take').hidden=!auto;document.body.classList.toggle('auto',auto)
  $('tip').hidden=auto||run.started
- $('tip').textContent=run.timed?'↑ starts the clock   ·   Steer through bends   ·   Keep left':'↑ Accelerate   ·   ↓ Brake   ·   Space Handbrake'
- $('schedule').hidden=auto
+ $('tip').textContent=run.cup?'↑ Race   ·   H Ask for room   ·   B Look back':run.timed?'↑ starts the clock   ·   Steer through bends   ·   Keep left':'↑ Accelerate   ·   ↓ Brake   ·   Space Handbrake'
+ $('schedule').hidden=auto||!!run.cup
+ raceHud($,run)
  $('condition').hidden=auto
  $('deadline').hidden=!run.timed
  $('clock').textContent=clock(run.clock)
@@ -269,12 +272,13 @@ function hud(){
 function page(next){
  quality.reset();keys={};mode=next;document.body.dataset.page=next;showTill=0
  const r=run,done=next==='done',check=next==='checkpoint',pause=next==='pause'
+ document.body.classList.toggle('wars',!!r.cup)
  $('overlay').hidden=!['done','pause','checkpoint'].includes(mode)
  if(!$('overlay').hidden){
   const where=towns[r.stage],won=r.result==='arrived'
   log.update(r)
   $('settings').hidden=!pause
-  $('scenes').hidden=r.timed
+  $('scenes').hidden=r.timed||!!r.cup
   $('stats').hidden=pause||check
   $('service').hidden=!check
   $('retry').hidden=!pause||r.auto
@@ -313,6 +317,8 @@ function page(next){
   $('title').textContent=title
   $('desc').textContent=desc
   $('resume').textContent=action
+  $('ticket').hidden=!r.cup
+  if(r.cup)raceSheet($,r,check,done,won)
   $('overlay').querySelector('.sheet').scrollTop=0
  }
  document.activeElement?.blur();sound()
@@ -321,6 +327,11 @@ function page(next){
 }
 function begin(auto=false,start=Number($('start').value),timed=false){
  startAt=start;run=new Run(start,auto,timed);run.direct=$('steering').selectedIndex===1;page('play')
+}
+function startCup(format,pace){
+ const cup=entry(format,pace);startAt=cup.legs[0][0]
+ run=new Run(startAt,false,false,null,undefined,cup)
+ run.direct=$('steering').selectedIndex===1;page('play')
 }
 function home(){run=new Run();page('menu')}
 function retry(){
@@ -338,7 +349,8 @@ function toggle(){
  else if(mode==='pause')page('play')
  else if(mode==='checkpoint')order('skip')
  else if(mode==='done'){
-  if(run.result==='arrived')begin(run.auto,startAt,run.timed)
+  if(run.result==='arrived'&&run.cup)startCup(run.cup.format,run.cup.pace)
+  else if(run.result==='arrived')begin(run.auto,startAt,run.timed)
   else retry()
  }
  else if(mode==='menu')begin(false,undefined,true)
@@ -373,6 +385,10 @@ function step(dt){
     }
    }
    if(e.kind==='debris')status('Rock impact  ·  −10 HP'+(run.timed?'  ·  −3 s':''),1.4,true)
+   if(e.kind==='starArrived'){
+    const n=queues[run.rival.stop]
+    status('Star arrived  ·  '+(n-score(n))+' still waiting',2.7)
+   }
    if(e.kind==='pass')status('Clean pass'+(run.timed?'  ·  +2 s':''),1.7)
    if(e.kind==='checkpoint')log.record(run)
    if(e.kind==='checkpoint'&&run.auto)status(towns[run.stage]+'  ·  Checkpoint',2.8)
@@ -421,6 +437,7 @@ function wire(){
  $('move').onclick=()=>begin(false,+$('stage').value)
  $('watch').onclick=()=>begin(true,+$('stage').value)
  
+ raceMenu($,startCup,radio)
  $('race').onclick=()=>begin(false,undefined,true)
 
  $('steering').onchange=e=>run.direct=e.target.selectedIndex===1
@@ -444,13 +461,14 @@ function wire(){
  })
  const map={KeyW:'up',KeyS:'down',KeyA:'left',KeyD:'right',ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',Space:'space',KeyB:'back',KeyH:'horn'}
  window.addEventListener('keydown',e=>{
-  if(e.altKey||e.ctrlKey||e.metaKey||$('info').open||$('musicBox').open)return
+  if(e.altKey||e.ctrlKey||e.metaKey||$('info').open||$('musicBox').open||$('dispatch').open)return
   const k=e.code
   if(e.target===$('dial')&&k!=='Tab')$('dial').blur()
   if(['INPUT','SELECT'].includes(e.target.tagName)&&e.target!==$('dial')&&k!=='Escape')return;
   if(e.target.tagName==='BUTTON'&&e.target.matches(':focus-visible')&&['Enter','Space'].includes(k)&&!(mode==='play'&&k==='Space'))return;
   if(map[k]||['Enter','Escape','KeyC','KeyR','KeyM','KeyP'].includes(k))e.preventDefault();
   if(e.repeat)return
+  if(k==='KeyV'&&mode==='menu'){$('wars').click();return}
   if(k==='KeyJ'){radio.open();return}
   if(['play','menu'].includes(mode)){
    if(k==='KeyK'){radio.toggle();return}
@@ -491,7 +509,7 @@ async function init(){
  engine.loop=true;engine.preservesPitch=false;
  hornClip=new Audio('data:audio/mpeg;base64,'+ASSETS.horn);
  loadOk=true;wire();page('menu');$('loader').hidden=true
- if(__TEST__)import('./film.mjs').then(m=>m.tests({begin,change,run:()=>run,step,page,render:(s,t,w,h,c)=>{
+ if(__TEST__)import('./film.mjs').then(m=>m.tests({startCup,begin,change,run:()=>run,step,page,render:(s,t,w,h,c)=>{
   mode='play';if(raf){cancelAnimationFrame(raf);raf=0};$('overlay').hidden=true;document.body.dataset.page='play';
   cam=c;time=t;run=new Run(s,true);run.v=13;run.roll=curvature(s)*.7
   if(view.width!==w||view.height!==h){renderer.setPixelRatio(1);renderer.setSize(w,h,false);camera.aspect=w/h}

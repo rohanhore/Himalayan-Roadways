@@ -1,5 +1,5 @@
 // Local regression shortcuts only. The release removes this entire import.
-export function tests({begin,change,run,step,render}){
+export function tests({startCup,page,begin,change,run,step,render}){
  const nav=document.createElement('div')
  nav.style='position:fixed;bottom:0;left:0;background:#000b;color:white;z-index:6;font:13px monospace'
  document.body.append(nav)
@@ -7,6 +7,24 @@ export function tests({begin,change,run,step,render}){
   const b=document.createElement('button');b.textContent=label;b.style.padding='5px';nav.append(b)
   b.onclick=()=>{fn();b.blur()}
  }
+ item('QA pickup',()=>{
+  startCup('sprint','regular')
+  const r=run()
+  r.s=r.next-57;r.rival.s=r.s-27;r.d=-1.51
+  page('play')
+ })
+ item('QA tickets',()=>{
+  const r=run()
+  if(!r.cup||r.pending||r.result)return
+  r.s=r.next-20;r.v=1;r.started=true;r.d=-1.94;r.hp=80
+  step(.1)
+ })
+ item('QA loss',()=>{
+  const r=run()
+  if(!r.cup||r.pending||r.result)return
+  r.s=r.next-.3;r.v=9;r.started=true;r.d=1.94
+  step(.1)
+ })
  for(let [label,s,c] of [['Bloom',565,0],['Orchard',6233,0],['Portal',13730,0],['Bore',13817,1],['Gallery',15508,0],['Hills',13701,2],['Rock exit',13879,0],['Rust',946,0]]){
   item(label,()=>render(s,135,1000,Math.round(1000*innerHeight/innerWidth),c))
  }

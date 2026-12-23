@@ -17,5 +17,6 @@ assert 'QA impact' not in html and 'Render cut' not in html
 assert 'Pahadi FM' in html and 'iframe_api' in html and 'Kufri Swing' in html and 'Sutlej Afterglow' in html
 ids=re.findall(r' id="([^"]+)"',html.split('<script>')[0])
 assert len(ids)==len(set(ids))
-assert 'V6.2' in html
+assert 'QA pickup' not in html and 'QA tickets' not in html
+assert 'V6.3' in html and 'Sawaari Wars' in html and 'Sutlej Star' in html
 print('Release asset validation passed',len(html))

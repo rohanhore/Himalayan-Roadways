@@ -24,12 +24,17 @@
  <h1>Shimla<br><em>to</em> Kalpa</h1>
  <div class="facts">21 km <b></b> Seven legs <b></b> Afternoon to night</div>
  <div id="choose"><label for="start">Depart from</label><select id="start"></select></div>
- <div id="cta"><button class="primary" id="race">Beat the Clock <svg viewBox="0 0 22 22"><path d="M3 11h16m-7-7 7 7-7 7"/></svg></button><button id="drive">Scenic drive</button><button id="ride"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m10 8 6 4-6 4Z" fill="currentColor"/></svg> Watch the drive</button></div>
+ <div id="cta"><button id="wars" class="primary" title="Race Sutlej Star (V)">Sawaari Wars <svg viewBox="0 0 22 22"><path d="M3 11h16m-7-7 7 7-7 7"/></svg></button><button id="race">Beat the Clock <svg viewBox="0 0 22 22"><path d="M3 11h16m-7-7 7 7-7 7"/></svg></button><button id="drive">Scenic drive</button><button id="ride"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m10 8 6 4-6 4Z" fill="currentColor"/></svg> Watch the drive</button></div>
 </section>
 <div id="legend"><span><kbd>↑</kbd> <kbd>↓</kbd> Speed</span><span><kbd>←</kbd> <kbd>→</kbd> Steer</span><span><kbd>C</kbd> Camera</span><span><kbd>H</kbd> Horn</span></div>
 <button id="about">About this drive</button>
 <div id="inGame">
  <div id="progress"><strong id="stretch">River road</strong><small id="distance"></small><div id="bar"><b id="fill"></b></div><div id="meta"></div></div>
+ <div id="raceBoard" hidden>
+  <div><span class="us">You <b id="yourCount"></b></span><span class="foe">Sutlej Star <b id="starCount"></b></span></div>
+  <div id="warTarget"></div><span id="warGap"></span>
+ </div>
+ <div id="boarding" hidden></div>
  <div id="schedule">
   <div id="deadline"><svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="8.2"/><path d="M10 2h4m-2 0v3m0 9 3-4m3-3 2-2"/></svg><strong id="clock"></strong></div>
   <div><span id="nextName"></span><small id="remaining"></small></div>
@@ -46,7 +51,7 @@
 <section id="overlay" hidden>
  <div class="sheet">
  <div class="eyebrow"><i></i><span id="chapter">Shimla / Kalpa</span></div>
- <h2 id="title">Paused</h2><p id="desc"></p>
+ <h2 id="title">Paused</h2><p id="desc"></p><div id="ticket" hidden></div>
  <div id="stats"><div><b id="tripTime"></b>Journey</div><div><b id="tripHealth"></b>Health</div><div><b id="tripPass"></b>Passes</div><div><b id="tripHits"></b>Impacts</div></div>
  <div id="settings">
  <div class="opt"><label for="camera">Camera</label><select id="camera"><option>Scenic chase</option><option>Driver’s seat</option><option>Valley view</option><option>Road view</option></select></div>
@@ -163,7 +168,53 @@
   <button id="fmOff" hidden>Radio off</button><button class="primary" id="tunePlay">Tune in</button>
  </div>
 </dialog>
-<dialog id="info"><h2>About this drive</h2><p>Himalayan Roadways · V6.2. Drive a 21 km interpretation of the Shimla–Kalpa road. The daylight changes with distance. Keep left and steer into the bends. Rusty barriers can break in a hard impact. Watch for rockfalls and missing barriers.</p>
+<dialog id="dispatch" aria-labelledby="warTitle">
+ <div class="raceArt" aria-hidden="true">
+  <svg viewBox="0 0 620 150" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
+   <defs>
+    <linearGradient id="dawn" x2="0" y2="1"><stop stop-color="#d77646"/><stop offset="1" stop-color="#ffe8a1"/></linearGradient>
+    <g id="fir"><path d="m0 0-7 16 4-2-8 13 5-2-9 14 13-3v8h4v-8l13 3-9-14 5 2-8-13 4 2Z"/></g>
+    <g id="warCoach">
+     <path fill="#0d2931" d="M6 23V8H91V6H10v17zm11-4V8h3v11zm64 0V8h3v11zm-58-9V3h27v7zm31 0V0h21v10z"/>
+     <path fill="#fff4da" d="M0 85V24q0-11 13-11h115q13 0 16 9l8 30v33Z"/>
+     <path fill="currentColor" d="M0 54h152v31H0zm0-33h141l-4-4H3z"/>
+     <path fill="#143b45" d="M5 25h13v23H5zm16 0h13v23H21zm16 0h13v23H37zm16 0h13v23H53zm16 0h13v23H69zm16 0h13v23H85zm17 0h15v53h-15zm19 0h19l6 23h-25z"/>
+     <path fill="#40616b" d="m121 25 23 23h-23zM6 26l11 13v6H6zm32 0 11 13v6H38zm32 0 11 13v6H70z"/>
+     <path fill="#ffcd55" d="M0 59h57L98 48v4L57 63H0zm122-2h29v3h-29z"/>
+     <path fill="#fff4da" d="M0 69h57l41-14v4L57 73H0zm142-2h10v7h-10z"/>
+     <path fill="#132e34" d="M0 79h155v6H0z"/>
+     <circle cx="26" cy="83" r="11" fill="#102733"/><circle cx="126" cy="83" r="11" fill="#102733"/>
+     <circle cx="26" cy="83" r="5" fill="#e6d2ae"/><circle cx="126" cy="83" r="5" fill="#e6d2ae"/>
+    </g>
+   </defs>
+   <path fill="url(#dawn)" d="M0 0H620V150H0Z"/><circle cx="310" cy="61" r="47" fill="#ffe097"/>
+   <path fill="#ac6553" d="m0 18 90 40 41-12 47 14 43-24 37 28 37-10 43 21 98-55 92 42 43-34 49 37v85H0Z"/>
+   <path fill="#ffe2a8" d="m390 46 46-26 51 23-29-8-1 6-21-13-6 14-4-9zM192 53l29-17 25 19-26-12-3 7-4-4z"/>
+   <path fill="#32605b" d="m0 30 135 55 75-19 52 19 36-1 96-25 40 10 32-5 91-37 63 3v120H0Z"/>
+   <g fill="#153d40"><use href="#fir" transform="translate(248 57) scale(1.6)"/><use href="#fir" transform="translate(266 73)"/><use href="#fir" transform="translate(369 44) scale(1.6)"/><use href="#fir" transform="translate(342 62)"/><use href="#fir" transform="translate(39 11) scale(2.8)"/><use href="#fir" transform="translate(568 12) scale(2.3)"/><use href="#fir" transform="translate(599 0) scale(3)"/></g>
+   <path fill="#173a3c" d="M0 89q108-19 210 8t183-10q140-34 227 0v63H0Z"/>
+   <path fill="#102629" d="M0 126q310-30 620 0v24H0Z"/>
+   <use href="#warCoach" transform="translate(74 22) scale(1.11)" color="#01877c"/>
+   <use href="#warCoach" transform="translate(546 22) scale(-1.11 1.11)" color="#cb3a26"/>
+   <path d="M72 135h476" stroke="#ffd986" stroke-width="2" stroke-dasharray="19 16" opacity=".55"/>
+  </svg>
+ </div>
+ <button id="closeDispatch" aria-label="Close race setup"><svg viewBox="0 0 24 24"><path d="m6 6 12 12m0-12-12 12"/></svg></button>
+ <div class="raceBody">
+  <div class="eyebrow"><i></i>HIMALAYAN ROADWAYS &nbsp; VS &nbsp; SUTLEJ STAR</div>
+  <h2 id="warTitle">Sawaari Wars</h2>
+  <p>Two buses, one queue. Arrive first for the bigger share. Pick up the most passengers across all stops to win.</p>
+  <div id="formats" role="group" aria-label="Route">
+   <button data-format="trial" aria-pressed="false"><span>1</span><b>Kufri practice<small>One pass, one pickup</small></b><em>240 m</em></button>
+   <button data-format="sprint" aria-pressed="true"><span>2</span><b>Three-stop sprint<small>Kufri · Rampur · Kalpa</small></b><em>1.57 km</em></button>
+   <button data-format="full" aria-pressed="false"><span>3</span><b>Full route<small>Shimla to Kalpa · Seven stops</small></b><em>21 km</em></button>
+  </div>
+  <div id="pace" role="group" aria-label="Rival speed">Rival pace<button data-pace="regular" aria-pressed="true">Regular</button><button data-pace="express" aria-pressed="false">Express</button></div>
+  <div id="pickupRule"><svg viewBox="0 0 32 38"><rect x="4" y="2" width="24" height="28" rx="5"/><path d="M5 8h22M5 19h22M9 24h2m10 0h2M9 31v4m14-4v4"/></svg><span>Brake to <b>12 km/h or less</b> in the <b>yellow left lane</b> to board. Miss it and Star takes everyone.</span></div>
+  <button id="goWars" class="primary" autofocus>Start race <svg viewBox="0 0 22 22"><path d="M3 11h16m-7-7 7 7-7 7"/></svg></button>
+ </div>
+</dialog>
+<dialog id="info"><h2>About this drive</h2><p>Himalayan Roadways · V6.3. Drive a 21 km interpretation of the Shimla–Kalpa road. The daylight changes with distance. Keep left and steer into the bends. Rusty barriers can break in a hard impact. Watch for rockfalls and missing barriers.</p>
 <p><b>Beat the Clock</b> starts with your first pedal input. Beat the deadline for the next checkpoint. Carry up to 12 seconds forward. Pass on the right for 2 extra seconds. A crash costs 3 seconds and 10 HP, or 5 HP at the roadside. At each dhaba, repair for 10 seconds or eat and repair for 18 seconds. Below 25% driver energy, steering gets slightly slower. At zero health, the bus breaks down.</p>
 <p><b>Scenic drive</b> keeps traffic and damage with no deadline. <b>Watch the drive</b> handles the road for you. Press Enter to take over.</p>
 <p>Drive with the arrows or WASD. Tap to steer, hold ↓ to reverse and press Space for the handbrake. H asks a driver ahead to make room. C changes camera. Esc pauses. R retries the leg. M toggles sound. J opens Pahadi FM. K plays or pauses, [ and ] change the track.</p>

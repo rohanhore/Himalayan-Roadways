@@ -33,7 +33,7 @@ export function stereo($,mode){
  const audio=new Audio(),web=/^https?:$/.test(location.protocol)
  const roomy=()=>innerWidth>=820&&innerHeight>=540
  const inGame=()=>['play','menu'].includes(document.body.dataset.page)
- const visible=()=>inGame()&&!box.open&&!$('info').open&&!document.hidden
+ const visible=()=>inGame()&&!box.open&&!$('info').open&&!$('dispatch').open&&!document.hidden
  let level=24,ducked=false,timer,files=[],queue=[],station=-1,index=0,active=false,small=false
  let draft=0,chosen=0,currentList='',savedFiles=null,blob='',muted=false,mediaError='',notice=''
  let yt,ready=false,serial=0,loading=false,timeout,slow,attempts=0,autoSkip

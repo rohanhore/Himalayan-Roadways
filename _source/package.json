@@ -1,6 +1,6 @@
 {
   "name": "himalayan-roadways",
-  "version": "6.2.0",
+  "version": "6.3.0",
   "dependencies": {
     "three": "0.180.0",
     "esbuild": "0.25.9"
@@ -9,6 +9,6 @@
   "type": "module",
   "scripts": {
     "build": "node pack.mjs",
-    "test": "node test.mjs && node geometry.mjs && node test-stereo.mjs && node test-hills.mjs"
+    "test": "node test.mjs && node geometry.mjs && node test-stereo.mjs && node test-hills.mjs && node test-wars.mjs"
   }
 }

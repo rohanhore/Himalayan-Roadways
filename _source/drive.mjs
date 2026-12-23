@@ -1,3 +1,4 @@
+import {dispatch,award,inBay,moveStar,rivalContact,copyCup} from './contest.mjs'
 import {split} from './log.mjs'
 import {END,bridge,roadKind,surfaceInfo,town,bends,tunnel} from './road.mjs'
 export const clamp=(a,l=0,h=1)=>Math.max(l,Math.min(h,a)),lerp=(a,b,t)=>a+(b-a)*t;
@@ -79,7 +80,8 @@ function patch(s){
  return Math.exp(-x*x*1.4)*(.65+.32*sin(n*3.77))-.28*Math.exp(-((x-1.6)**2)/1.2)
 }
 export class Run{
- constructor(s=0,auto=false,timed=false,save=null,seed=(Math.random()*4294967296)>>>0){
+ constructor(s=0,auto=false,timed=false,save=null,seed=(Math.random()*4294967296)>>>0,cup=null){
+  this.cup=copyCup(save?.cup||cup);this.rival=null
   this.splits=save?.splits?.slice()||[]
   this.origin=s;this.timed=timed;this.auto=auto&&!timed;this.direct=false
   this.stage=save?.stage??section(s);this.s=save?.s??s
@@ -94,9 +96,13 @@ export class Run{
   this.railCount=save?.railCount??0;this.hazard=null
   this.lastCarry=save?.lastCarry??0
   this.pending=save?.pending??false;this.lastGrant=save?.lastGrant??0
+  this.resetFleet()
+  if(this.cup&&!this.pending)dispatch(this)
+  this.savePoint()
+ }
+ resetFleet(){
   this.fleet=[53,221,365,542,698,882,1059,136,399,618,808,1091,1340,1582,1755].map((u,i)=>spawn(i,this.s+u))
   if(this.auto)for(const c of this.fleet)if(c.dir>0)c.s+=125
-  this.savePoint()
  }
  take(){
   if(!this.auto)return
@@ -160,7 +166,7 @@ export class Run{
  }
  savePoint(){
   const {s,stage,hp,hits,passes,clock,elapsed,energy,seed,railCount,pending,lastGrant,lastCarry}=this
-  this.save={splits:this.splits.slice(),s,stage,hp,hits,passes,clock,elapsed,energy,seed,railCount,pending,lastGrant,lastCarry}
+  this.save={cup:copyCup(this.cup),splits:this.splits.slice(),s,stage,hp,hits,passes,clock,elapsed,energy,seed,railCount,pending,lastGrant,lastCarry}
  }
  retry(){
   const r=new Run(this.origin,this.auto,this.timed,this.save)
@@ -175,6 +181,7 @@ export class Run{
   if(fix)this.hp=100
   if(choice==='meal'||choice==='both')this.energy=100
   if(choice==='chai')this.energy=min(100,this.energy+35)
+  if(this.cup)dispatch(this,cost)
   // Keep the pre-purchase checkpoint as a retry point. Restoring it also
   // restores time and health, so a repeat visit can never stack benefits.
   return true
@@ -223,7 +230,8 @@ export class Run{
    // distant cars match a common cruising speed to prevent long convoys.
    const cruiseSpeed=c.dir<0?lerp(c.base,13.4,ease(84,245,delta)):this.auto?16.7:lerp(c.base,11.1,ease(87,235,delta))
    let target=cruiseSpeed*(c.yieldFor>0?.67:1)
-   const hazard=this.hazard
+   const star=this.rival
+   const hazard=this.hazard||(star&&this.slides.find(h=>Math.abs(h.s-star.s)<156&&h.kind!=='gravel'))
    if(hazard&&hazard.kind!=='gravel'){
     const dist=hazard.s-this.s
     if(c.dir>0&&dist> -108&&c.s<hazard.s+6){
@@ -240,6 +248,19 @@ export class Run{
    if(c.dir===1&&delta<0&&delta>-36&&this.d<.18&&abs(this.d-c.d)<2.7){
     const clear=-delta-extent(c)-(hazard&&hazard.kind!=='gravel'?20:2)
     target=min(target,max(0,this.v+clear*.7),max(0,clear*1.8))
+   }
+   if(star){
+    const delta=c.s-star.s
+    if(c.dir>0&&delta<0&&delta> -46&&abs(star.d-c.d)<(w+2.5)*.5+.1){
+     const room=-delta-(len+9.2)*.5-2
+     target=min(target,max(0,star.v+room*.7),max(0,room*1.55))
+    }
+    if(c.dir<0&&delta> -18&&delta<93&&(star.d>-.96||star.passing!==null)){
+     lane=limit
+     if(star.d>.44&&delta>10)target=min(target,max(0,(delta-16)*.89))
+    }
+    if(c.dir<0&&hazard&&hazard.kind!=='gravel'&&star.s<hazard.s+38&&star.s>hazard.s-157&&c.s>hazard.s+30)
+     target=min(target,max(0,(c.s-hazard.s-64)*.87))
    }
    for(const b of fleet){
     if(b.dir!==c.dir||b===c)continue
@@ -338,6 +359,7 @@ export class Run{
   this.shake=max(0,this.shake-dt*1.64)
   if(this.timed&&(this.clock-=dt)<=0)return this.end('late')
   this.slideTick(dt);this.traffic(dt)
+  if(this.cup)moveStar(this,dt)
   const grade=route(this.s).grade,turn=curvature(this.s),type=roadKind(this.s),grip=surfaceInfo[type][1]
   let old=this.v
   const steer=Number(!!k.right)-Number(!!k.left)
@@ -388,6 +410,7 @@ export class Run{
   if(this.result||this.fall)return this.result
   this.slideContact();if(this.result)return this.result
   this.contacts()
+  if(this.cup&&!this.result)rivalContact(this)
   if(this.result)return this.result
   this.steer=smooth(this.steer,clamp(this.auto?turn*17:this.wheel,-1,1),7)
   const drift=clamp(turn*this.v*this.v,-13,13),travel=clamp(speed/14)
@@ -396,6 +419,11 @@ export class Run{
   const sway=type===5?.032*sin(.32*this.s)*travel:0
   this.roll=smooth(this.roll,clamp(drift*.005+this.steer*.016+sway,-.075,.075),4.8)
   this.pitch=smooth(this.pitch,clamp((this.v-old)/dt*.0029,-.032,.017)+(front-rear)*.021*travel,9)
+  if(this.cup){
+   const docked=inBay(this)
+   if(docked||this.s>=this.next)award(this,!docked)
+   return this.result
+  }
   if(this.s>END-.18){this.s=END;this.splits.push(split(this,true));return this.end('arrived')}
   if(this.stage<6&&this.s>=this.next){
    this.stage++

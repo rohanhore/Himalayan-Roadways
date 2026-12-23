@@ -31,7 +31,7 @@ function glassPane(w,h,count){
   rect(0,h*.42,w,h*.12,'#76939714');
  })
 }
-function face(color,truck=false){
+function face(color,truck=false,star=false){
  return art(768,410,({rect,txt,shape,g,w,h})=>{
   rect(0,0,w,h,color);
   rect(0,7,w,5,'#fcbb48');rect(0,17,w,3,'#fef3bf');rect(0,291,w,6,'#ffb83d');
@@ -41,11 +41,11 @@ function face(color,truck=false){
    shape('#b83126',[x-21,53],[x,35],[x+21,53],[x,71]);
    g.beginPath();g.arc(x,53,6,0,7);g.fillStyle='#fff8bd';g.fill()
   }
-  txt(w*.5,truck?208:184,truck?131:121,truck?'GOOD LUCK':'HIMALAYAN','#061f32');
-  txt(w*.5-3,truck?204:180,truck?131:121,truck?'GOOD LUCK':'HIMALAYAN','#fff1c0');
+  txt(w*.5,truck?208:184,truck?131:121,truck?'GOOD LUCK':star?'SUTLEJ':'HIMALAYAN','#061f32');
+  txt(w*.5-3,truck?204:180,truck?131:121,truck?'GOOD LUCK':star?'SUTLEJ':'HIMALAYAN','#fff1c0');
   if(!truck){
    for(let sign of [-1,1])for(let k=0;k<3;k++)rect(384+sign*(225+9*k)-71,206+k*15,142,7,['#f8df81','#f5a830','#ff7547'][k]);
-   txt(w*.5,254,64,'ROADWAYS','#ffbb36')
+   txt(w*.5,254,64,star?'★  STAR  ★':'ROADWAYS','#ffbb36')
   }else txt(384,265,49,'INDIA  •  ROADLINES','#fbda71');
   rect(0,304,w,105,'#a42321');
   txt(154,384,86,'HORN');txt(601,384,86,'PLEASE');txt(360,387,89,'OK','#ffcc49');
@@ -55,10 +55,10 @@ function face(color,truck=false){
 function banner(word,base='#282728',color='#ffdc8e'){
  return art(600,90,({rect,txt})=>{rect(0,0,600,90,base);txt(300,71,74,word,color,568,'700 ')})
 }
-export function vehicle(type,id=0,hero=false){
+export function vehicle(type,id=0,hero=false,star=false){
  const group=new T.Group(),b=new Batch(),[w,l]=size[type],half=w/2,end=l/2,bus=type==='bus',truck=type==='lorry',big=truck||bus;
  const wheels=[],shell=new T.Group();group.add(shell);
- const body=hero?0x086564:bus?liveries[id%5]:truck?0xaf3f23:type==='taxi'?0xfff0ce:[0xc53f2c,0x23839a,0x9fa8b0,0xf6e4cf,0x485061][id%5];
+ const body=star?0xd83e25:hero?0x086564:bus?liveries[id%5]:truck?0xaf3f23:type==='taxi'?0xfff0ce:[0xc53f2c,0x23839a,0x9fa8b0,0xf6e4cf,0x485061][id%5];
  const paint='#'+body.toString(16).padStart(6,'0');
  const box=(...a)=>b.box(...a);
  function soft(y,z,w,h,l,color,r=.09){
@@ -88,7 +88,7 @@ export function vehicle(type,id=0,hero=false){
     rect(0,0,1024,142,paint);for(let k=0;k<4;k++)for(let a of [-1,1]){
      let s=512+a*(303+58*k);shape(k%2?'#fde068':'#f9633a',[s-26,29],[s+16,29],[s+38,111],[s,111])
     }
-    txt(512,110,95,'HIMALAYAN ROADWAYS', '#fff6dc',530)
+    txt(512,110,95,star?'SUTLEJ STAR':'HIMALAYAN ROADWAYS', '#fff6dc',530)
    });
    decal(shell,insignia,4.5,.51,x+d*.062,1.39,0,d*Math.PI/2);
    for(let k=0;k<2;k++)box(d*1.07,3.48+k*.14,0,.057,.057,7.2,chrome);
@@ -104,13 +104,13 @@ export function vehicle(type,id=0,hero=false){
   box(0,2.39,end+.018,2.19,1.03,.035,black);
   decal(shell,glassPane(560,224,4),2.074,.932,0,2.39,end+.04);
   for(let y of [2.01,2.14,2.27])box(0,y,end+.062,2.16,.032,.03,0xb7a794);
-  decal(shell,banner(hero?'K A L P A   •   07':'LOCAL   EXPRESS'),2.015,.275,0,3.043,end+.019);
-  decal(shell,face(paint),1.97,1.035,0,1.302,end+.042);
+  decal(shell,banner(star?'SUTLEJ  STAR  •  11':hero?'K A L P A   •   07':'LOCAL   EXPRESS'),2.015,.275,0,3.043,end+.019);
+  decal(shell,face(paint,false,star),1.97,1.035,0,1.302,end+.042);
   for(let x of [-1.18,-.88])box(x,2.135,end+.128,.037,2.85,.048,chrome);
   for(let j=0;j<10;j++)box(-1.03,1+j*.268,end+.113,.328,.037,.045,chrome);
   box(0,2.35,-end-.018,2.26,1.14,.037,black);
   decal(shell,glassPane(560,224,2),2.175,1.033,0,2.35,-end-.042,Math.PI);
-  decal(shell,banner(hero?'HIMALAYAN  ROADWAYS':'PAHADI   LOCAL'),2.06,.26,0,3.062,-end-.02,Math.PI);
+  decal(shell,banner(star?'SUTLEJ  STAR  •  11':hero?'HIMALAYAN  ROADWAYS':'PAHADI   LOCAL'),2.06,.26,0,3.062,-end-.02,Math.PI);
   for(let i=0;i<23;i++)box(i*.09-.99,2.7+.18*Math.cos(i*Math.PI/5.5),-end-.06,.075,.087,.052,i%3?gold:0xe8451c);
   box(0,2.35,-end-.069,.055,1.06,.065,cream);
   box(0,1.164,-end-.04,1.37,.64,.045,black);

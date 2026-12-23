@@ -1,4 +1,4 @@
-# Himalayan Roadways V6.2 source
+# Himalayan Roadways V6.3 source
 
 The playable game is in the repository root. Edit the files in this directory to change the game.
 
@@ -15,6 +15,10 @@ npm test
 The first command downloads the build dependencies. The build writes `../index.html`. This file contains all scripts, fonts, scenery and recordings. Open it locally in a recent browser with WebGL 2 and gzip decompression support. The optional YouTube player needs a web origin. Run `python3 preview.py` here to test the release via localhost.
 
 ## Edit the drive
+
+- `contest.mjs` defines the Sawaari Wars dispatches, braking zone, queues, scores, rival driver and bus contacts. The sixth argument of `Run` takes the result of `entry(format, pace)`.
+- `stands.mjs` draws the yellow lane, stop signs, passengers and the rival marker. `wars-ui.mjs` manages route selection, the scoreboard and the ticket summary.
+- `test-wars.mjs` covers missed pickups, winning and losing splits, collision damage, service costs and retries. Its driving tests only send steering, throttle, horn, braking and stop decisions.
 
 - `page.html.in`, `style.css` and `app.mjs` contain the menus, input, cameras, sound and jump points.
 - `road.mjs` and `drive.mjs` contain the route clock, checkpoints, bidirectional traffic simulation, collisions, steering and automatic speed profile.
