@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {Batch,decal} from './mesh.mjs'
 import {at,route,ease,lerp} from './drive.mjs'
-import {town,bridge,tunnel,plazas,temples,bridges,caves,pairs,openSide,bends,km,hindi,towns,damU} from './road.mjs'
+import {dhaba,town,bridge,tunnel,plazas,temples,bridges,caves,pairs,openSide,bends,km,hindi,towns,damU} from './road.mjs'
 const {PI,cos,sin,abs}=Math
 const wood=0x58371f,ochre=0xe99421,iron=0x374142,cream=0xffedd0
 const shops=[
@@ -280,6 +280,36 @@ export function places({lo,hi,turf,blocks,glass,bulbs,stone,flags,unit,sign,post
     }
    }
   }
+ }
+ // The turnout between the two rows of shops is reserved for the coach.
+ if(contains(dhaba)){
+  const m=dhaba+2.4
+  add(m,-11.2,.1,5.45,.26,11.1,0xb58e69)
+  add(m,-13.16,1.6,.17,3.2,10.8,0xeab479)
+  add(m,-10.98,3.32,5.78,.22,11.18,0x185459)
+  add(m,-10.97,3.09,5.48,.24,10.98,0x533623)
+  for(let j=-5;j<=5;j++){
+   add(m+j,-8.08,2.9,.18,.44,1.02,j%2?0x9c2916:cream)
+   add(m+j,-8.17,2.69,.12,.115,.11,0xffb343,0,0,0,bulbs)
+  }
+  for(let side of [-1,1]){
+   add(m+side*5.3,-11.6,1.53,3.23,3.24,.18,0xd89558)
+   for(let f of [0,1])add(m+side*(5.2-f*3.12),-8.56,1.56,.17,3.13,.18,wood)
+   add(m+side*2.73,-11.6,2.83,.22,.095,2.34,0xffc76c,0,0,0,bulbs)
+  }
+  for(let h of [1.12,1.68,2.24]){
+   add(m,-12.76,h,.59,.085,8.2,wood)
+   for(let j=-7;j<=7;j++)blocks.cylinder(...at(m+j*.47,-12.6,h+.19),.23,.31,.23,pick([0xc47426,0xe7bd80,0x38857d,0x8f2a16]))
+  }
+  add(m+1.23,-9.57,.61,1.17,.98,6.44,0xb65127)
+  add(m+1.23,-9.57,1.15,1.29,.12,6.6,cream)
+  for(let j=0;j<7;j++)blocks.cylinder(...at(m+.7+j*.25,-9.29,1.32),.154,.2,.154,cream)
+  for(let j of [2.88,3.75])blocks.cylinder(...at(m+j,-9.64,1.39),.63,.4,.63,0x9a9d93)
+  poster('पहाड़ी ढाबा','JEORI   •   HOT CHAI','#902616',5.7,2.24,at(m,-8.64,4.53),PI/2-route(m).a,'#ffe3a7')
+  for(let j of [-1.9,1.9])add(m+j,-8.77,4.31,.13,2.43,.13,wood)
+  people(m+2.3,-10.48,at(m+2.3,-10.48,.22),0x438674)
+  people(m+1.1,-8.69,at(m+1.1,-8.69,.22),0xc36219)
+  lamps.push({s:m,pt:at(m,-8.95,2.63),power:1.4})
  }
  for(let s of [59,326,1851,2954,3939,3986,5980,7260,8154,9888,12958,14297,14336,14348,16730,18870,19802,20625,20661,20976])if(contains(s))pennants(s)
  for(let s of [12,10007,20974])if(contains(s)){

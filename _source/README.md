@@ -1,4 +1,4 @@
-# Himalayan Roadways V5.1.1 source
+# Himalayan Roadways V6 source
 
 The playable game is in the repository root. Edit the files in this directory to change the game.
 
@@ -17,14 +17,14 @@ The first command downloads the build dependencies. The build writes `../index.h
 ## Edit the drive
 
 - `page.html.in`, `style.css` and `app.mjs` contain the menus, input, cameras, sound and jump points.
-- `road.mjs` and `drive.mjs` contain the route clock, surfaces, driving model and automatic speed profile.
+- `road.mjs` and `drive.mjs` contain the route clock, checkpoints, bidirectional traffic simulation, collisions, steering and automatic speed profile.
 - `vehicle.mjs`, `traffic.mjs` and `cabin.mjs` define the vehicles, oncoming traffic, dashboard and tyre contact.
 - `stereo.mjs` manages local music and opens a YouTube Music link in a separate tab. Local tracks are selected by the player and are never uploaded.
 - `cascade.mjs` builds the waterfall, spray and wet ledges.
-- `world.mjs` and `atmosphere.mjs` draw the valley, water, trees, sky, shadows and lighting.
+- `forest.mjs`, `world.mjs` and `atmosphere.mjs` draw the valley, water, trees, sky, shadows and lighting.
 - `roadside.mjs`, `places.mjs` and `mesh.mjs` construct the road, signs, settlements and landmarks.
 - `assets/` contains the texture, font and sound files, along with licences. The bus uses one recorded horn.
-- `geometry.mjs` checks road coverage and contact geometry. `test.mjs` checks route completion and controls. Run `node pack.mjs --qa` for a local preview with camera tests in `qa-preview.html`. This leaves the release file untouched.
+- `geometry.mjs` checks road coverage and contact geometry. `test.mjs` checks route completion and controls. Run `node pack.mjs --qa` for a local preview with gameplay test buttons in `qa-preview.html`. This leaves the release file untouched.
 
 ## Optional terrain regeneration
 

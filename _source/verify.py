@@ -1,7 +1,7 @@
 from pathlib import Path
 import re,base64,gzip,json,numpy as np
 html=Path('../index.html').read_text()
-assert 'Test local queue' not in html and 'Render cut' not in html and 'KalpaFrames' not in html
+assert 'Test local queue' not in html and 'Render cut' not in html and 'KalpaFrames' not in html and 'QA impact' not in html and 'QA service' not in html
 assert not re.search('<(?:script|link|img|audio|video) [^>]*(?:src|href)=',html)
 for k in ['land','tri','trees','edge','houses','track','wet','shade','bars','water']:
  x=re.search('"'+k+'":"(.*?)"',html)[1]

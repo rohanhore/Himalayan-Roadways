@@ -1,3 +1,5 @@
+import {setForest,showForest} from './forest.mjs'
+import {gaps,dhaba} from './road.mjs'
 import {stereo} from './stereo.mjs'
 import {reveal,band,bridge,tunnel,openSide,km,towns,section,sight,stampAt,roadKind,surfaceInfo,roadNames,bends,caves,bridges,END} from './road.mjs'
 import {traffic} from './traffic.mjs'
@@ -15,12 +17,12 @@ const cab=$('cab'),view=$('view');
 const pos=new T.Vector3(),target=new T.Vector3(),up=new T.Vector3(0,1,0);
 const unit=(s,d,h)=>new T.Vector3().fromArray(at(s,d,h))
 let feel=0,startAt=0;
-const stops=[[0,'Shimla'],[796,'Hill school'],[1023,'First gravel'],[1414,'Roadside shrine'],[1810,'Kufri hairpins'],[2497,'Cricket ground'],[3000,'Kufri'],[3570,'Deodar forest'],[3900,'Forest temple'],[6000,'Narkanda'],[6164,'Apple orchards'],[6815,'First descent'],[8060,'Sutlej bends'],[9134,'River lookout'],[9870,'Rampur bazaar'],[10411,'Sutlej bridge'],[11876,'River road'],[12920,'Jeori'],[13685,'Cliff tunnel'],[14240,'Taranda Mata'],[14620,'Gravel works'],[15056,'Cascade'],[16000,'Karcham'],[16354,'Karcham bridge'],[17501,'Blue hour'],[18843,'Reckong Peo'],[19373,'Night climb'],[20563,'Kalpa village'],[20820,'Bus stand']]
+const stops=[[0,'Shimla'],[796,'Hill school'],[1023,'First gravel'],[1414,'Roadside shrine'],[1810,'Kufri hairpins'],[2497,'Cricket ground'],[3000,'Kufri'],[3500,'Deodar forest'],[3640,'Mist on the ridge'],[3900,'Forest temple'],[4040,'Sunlit bend'],[4370,'Cloud bank'],[6000,'Narkanda'],[6164,'Apple orchards'],[6815,'First descent'],[8060,'Sutlej bends'],[9134,'River lookout'],[9870,'Rampur bazaar'],[10000,'Rampur'],[10411,'Sutlej bridge'],[11876,'River road'],[12856,'Jeori dhaba'],[13000,'Jeori'],[13685,'Cliff tunnel'],[14240,'Taranda Mata'],[14620,'Gravel works'],[15056,'Cascade'],[16000,'Karcham'],[16354,'Karcham bridge'],[17501,'Blue hour'],[19000,'Reckong Peo'],[19373,'Night climb'],[20563,'Kalpa village'],[20820,'Bus stand']]
 let water,gravel,engineGain=.24,hornGain=.68,lastBell=-100
 
 function arrange(dt){
  const home=mode==='menu',r=run,s=home?9167:r.s,d=home?-1.93:r.d,p=route(s);
- const lookBack=!!keys.back&&!home;
+ const lookBack=!!keys.back&&!home&&!r.fall;
  let speed=Math.abs(r.v),fov=53,tilt=0,pitch=0,yaw=0
  const damp=dt<0?1:1-Math.exp(-dt*4.7)
  const rough=roadKind(s),rattle=clamp(speed/16)*surfaceInfo[rough][2]
@@ -36,11 +38,30 @@ function arrange(dt){
  const focus=reveal(s)
  const rise=(cam===0?((r.auto?.753:.2)*focus):cam===2?1:0)*(1-overhead);
  feel=lerp(feel,rise,dt<0?1:1-Math.exp(-dt*2.6))
- const roll=home?0:r.roll,bodySpin=home?0:Math.atan2(r.vx,Math.max(7,speed))*.61
+ const roll=home?0:r.roll,bodySpin=home?0:r.heading
  hero.move(s,d,bodySpin,home?false:r.brake,false,roll,home?0:r.pitch)
  hero.group.visible=home||(!lookBack&&cam!==1&&cam!==3)
- other.move(s,time)
- if(home){
+ if(!home){
+  hero.group.position.y+=r.jolt
+  if(r.fall){
+   const {age,side,v}=r.fall
+   hero.group.position.set(...at(s+age*v*.62,d+side*age*7.4,.04-6*age*age))
+   hero.group.rotation.z-=side*age*1.8;hero.group.rotation.x-=age*.9
+   hero.group.visible=true
+  }
+ }
+ other.move(r,home)
+ if(r.parked&&!home){
+  hero.group.visible=true
+  pos.copy(unit(dhaba+10.1,4.65,3.27))
+  target.copy(unit(dhaba+.02,-7.14,1.15))
+  fov=44
+ }else if(!home&&r.fall){
+  const {side,age}=r.fall
+  pos.copy(unit(s-14,-side*1.65,6.6))
+  target.copy(unit(s+5,d+side*age*4.6,1.2-3.1*age*age))
+  fov=61+6*age
+ }else if(home){
   const port=camera.aspect<1;
   pos.copy(unit(s-17.6,port?-3.35:-4.56,port?6.8:5.22))
   target.copy(unit(s+3.9,-2.12,2.13))
@@ -67,11 +88,18 @@ function arrange(dt){
  }
  if(!home&&camera.aspect<1.2)fov+=clamp((1.2-camera.aspect)*24,0,23)
  if(!home){pos.y+=rattle*(sin(s*.69)+.62*sin(s*1.67));pitch+=rattle*.043*cos(s*1.091)}
+ if(!home){
+  const shock=r.shake**2
+  pos.y+=r.jolt*(cam===1?.93:.49)+shock*.17*sin(69*time)
+  tilt+=shock*.034*sin(53*time)
+  yaw+=shock*.024*cos(61*time)
+  pitch+=shock*.018*sin(40*time)
+ }
  const dir=target.sub(pos);
  camera.position.copy(pos);camera.rotation.set(atan2(dir.y,Math.hypot(dir.x,dir.z))+pitch,-atan2(dir.x,-dir.z)-yaw,tilt,'YXZ')
  camera.fov=fov;camera.updateProjectionMatrix()
- document.body.classList.toggle('inside',cam===1&&!home&&!lookBack)
- if(cam===1&&!home&&!lookBack)cockpit(cab,cab.width,cab.height,r.steer,gear(),Math.round(speed*3.6),'KALPA  •  '+stampAt(s),time)
+ document.body.classList.toggle('inside',cam===1&&!home&&!lookBack&&!r.fall&&!r.parked)
+ if(cam===1&&!home&&!lookBack&&!r.fall&&!r.parked)cockpit(cab,cab.width,cab.height,r.steer,gear(),Math.round(speed*3.6),'KALPA  •  '+stampAt(s),time)
  animate(time,hero.group.position,p.a+bodySpin,s);
  renderer.render(scene,camera)
 }
@@ -123,11 +151,52 @@ function sound(){
  engine.volume=engineGain;ambience(true);
  if(engine.paused)engine.play().catch(()=>{})
 }
-function honk(){if(muted||mode!=='play')return;if(hornGain>0)radio.duck();hornClip.currentTime=0;hornClip.volume=hornGain;hornClip.play().catch(()=>{})}
-function status(txt,length=2){
+function thump(amount){
+ if(muted||!context||context.state!=='running')return
+ const at=context.currentTime
+ for(let [hz,gain] of [[134,.35],[62,.24],[207,.1]]){
+  const osc=context.createOscillator(),volume=context.createGain()
+  osc.type=hz===207?'sawtooth':'triangle'
+  osc.frequency.setValueAtTime(hz,at)
+  osc.frequency.exponentialRampToValueAtTime(hz*.24,at+.22)
+  volume.gain.setValueAtTime(gain*amount/10,at)
+  volume.gain.exponentialRampToValueAtTime(.0001,at+.29)
+  osc.connect(volume).connect(context.destination)
+  osc.start(at);osc.stop(at+.31)
+ }
+}
+function honk(){
+ if(mode!=='play'||run.fall)return
+ if(run.horn()&&!run.auto)status('Moving left  ·  Check for oncoming traffic',2.2)
+ if(muted)return;
+ if(hornGain>0)radio.duck();hornClip.currentTime=0;hornClip.volume=hornGain;hornClip.play().catch(()=>{})}
+function status(txt,length=2,hurt=false){
+ $('hint').classList.toggle('hurt',hurt)
  $('hint').textContent=txt;showTill=time+length;$('hint').hidden=false;
 }
 function gear(){let v=run.v;return v<-.1?'R':v<.2?'N':'D'+Math.min(5,Math.ceil(v/4.7))}
+function clock(seconds){
+ const n=Math.max(0,Math.ceil(seconds-1e-6))
+ return Math.floor(n/60)+':'+String(n%60).padStart(2,'0')
+}
+function advisory(){
+ const r=run,s=r.s
+ if(r.fall)return ''
+ if(keys.space)return 'Handbrake'
+ if(r.auto)return ''
+ if(r.stage===3&&!r.tea&&abs(s-dhaba)<75)return r.canPark?'Chai at Jeori  ·  Press T':s<dhaba+24?'Jeori dhaba  ·  Keep left and slow to 15 km/h':''
+ const risk=r.fleet.find(c=>c.dir<0&&c.s>s-4&&c.s<s+Math.max(47,r.v*3.6))
+ if(risk&&r.d>-.53)return 'Oncoming traffic  ·  Keep left'
+ const gap=gaps.find(([a,b])=>a-s<94&&s<b)
+ if(gap)return 'Missing barrier on the '+(gap[2]<0?'left':'right')
+ if(bends.some(c=>c-s>57&&c-s<130))return 'Hairpin ahead  ·  Slow down'
+ if(tunnel(s,43)&&!tunnel(s))return 'Tunnel  ·  Automatic lights'
+ if(roadKind(s+42)===2&&roadKind(s)!==2)return 'Gravel ahead  ·  Brake early'
+ if(roadKind(s+42)===5&&roadKind(s)!==5)return 'Ruts ahead  ·  Slow down'
+ if(r.rail)return 'Steer away from the roadside'
+ if(r.started&&r.fleet.some(c=>c.dir===1&&c.s-s>11&&c.s-s<60&&!c.yieldFor&&r.d<-.45))return 'H  ·  Ask for room to pass'
+ return ''
+}
 function hud(){
  let {s,v,auto}=run;
  $('stretch').textContent=sight(s)
@@ -142,37 +211,126 @@ function hud(){
  engine.volume=clamp(engineGain*(tunnel(s)?1.41:1))
  $('velocity').textContent=Math.round(abs(v)*3.6);$('gear').textContent=gear();
  $('take').hidden=!auto;document.body.classList.toggle('auto',auto)
- $('tip').hidden=auto||s>startAt+4||v>1
- if(showTill<=time){
-  const text=keys.space?'Handbrake':bends.some(c=>c-s>57&&c-s<130)?'Hairpin ahead  ·  Slow down':tunnel(s,43)&&!tunnel(s)?'Tunnel  ·  Automatic lights':roadKind(s+42)===2&&roadKind(s)!==2?'Gravel ahead  ·  Brake early':roadKind(s+42)===5&&roadKind(s)!==5?'Ruts ahead  ·  Slow down':run.pass<49&&run.d>-.6?'Keep left  ·  Oncoming vehicle':''
+ $('tip').hidden=auto||run.started
+ $('tip').textContent=run.timed?'↑ starts the clock   ·   Steer through bends   ·   Keep left':'↑ Accelerate   ·   ↓ Brake   ·   Space Handbrake'
+ $('schedule').hidden=auto
+ $('condition').hidden=auto
+ $('deadline').hidden=!run.timed
+ $('clock').textContent=clock(run.clock)
+ $('schedule').classList.toggle('urgent',run.timed&&run.clock<=30)
+ $('nextName').textContent=towns[run.stage+1]
+ const rem=Math.max(0,run.next-s)
+ $('remaining').textContent=(rem>=1000?(rem/1000).toFixed(2)+' km':Math.ceil(rem)+' m')+' ahead'
+ $('health').firstElementChild.style.width=run.hp+'%'
+ $('health').firstElementChild.style.background=run.hp>55?'#91deb1':run.hp>25?'var(--gold)':'#ff8a63'
+ $('hp').textContent=run.hp+' HP'
+ $('impact').style.opacity=run.shake*.83
+ $('park').hidden=!run.canPark
+ const text=advisory()
+ if(showTill<=time||run.fall||text.startsWith('Oncoming')&&run.shake<=0){
+  $('hint').classList.remove('hurt')
   $('hint').hidden=!text;$('hint').textContent=text
  }
  engine.playbackRate=clamp(.78+Math.abs(v)*.022+.21*Number(!!keys.up||auto)+.14*(Math.abs(v)%4.7)/4.7,.52,1.65)
 }
 function page(next){
- keys={};mode=next;document.body.dataset.page=next;showTill=0;
- const done=next==='done'
- $('overlay').hidden=!['done','pause'].includes(mode)
+ keys={};mode=next;document.body.dataset.page=next;showTill=0
+ const r=run,done=next==='done',check=next==='checkpoint',pause=next==='pause',tea=next==='tea'
+ $('overlay').hidden=!['done','pause','checkpoint','tea'].includes(mode)
  if(!$('overlay').hidden){
-  $('title').textContent=done?'Welcome to Kalpa':'Paused'
-  $('desc').textContent=done?((END-startAt)/1000).toFixed(2)+' km from your departure · '+stampAt(END):sight(run.s)+' · '+stampAt(run.s)+' · '+(run.s/1000).toFixed(2)+' of 21 km'
-  $('stage').value=stops.findLast(t=>t[0]<=run.s)[0]
-  $('resume').textContent=done?'Drive again':'Resume'
+  const where=towns[r.stage],won=r.result==='arrived'
+  $('settings').hidden=!pause
+  $('scenes').hidden=r.timed
+  $('stats').hidden=pause||tea
+  $('repair').hidden=!check
+  $('retry').hidden=!pause||r.auto
+  $('retry').textContent='Retry this leg  ·  R'
+  $('tripTime').textContent=clock(r.elapsed)
+  $('tripHealth').textContent=r.hp+' HP'
+  $('tripPass').textContent=r.passes
+  $('tripHits').textContent=r.hits
+  $('stage').value=stops.findLast(t=>t[0]<=r.s)[0]
+  $('chapter').textContent=(r.auto?'Watch the drive':r.timed?'Beat the time':'Scenic drive')+'  /  Leg '+(r.stage+1)+' of 7'
+  let title='Paused',desc=sight(r.s)+' · '+stampAt(r.s)+' · '+(r.s/1000).toFixed(2)+' of 21 km'
+  let action='Resume'
+  if(pause&&r.timed)desc=towns[r.stage+1]+' in '+((r.next-r.s)/1000).toFixed(2)+' km · '+clock(r.clock)+' left · '+r.hp+' HP'
+  if(check){
+   title=where
+   desc=(r.timed?'Checkpoint bonus +'+clock(r.lastGrant)+' · '+clock(r.clock)+' left. ':'Checkpoint reached. ')+'Repair to restore all 100 HP or keep your current health.'
+   $('repair').textContent='Repair  ·  10 seconds  [E]'
+   action='Continue'
+  }
+  if(tea){
+   title='Chai at Jeori'
+   desc=r.timed?'Clock paused · '+clock(r.clock)+' left':'Next stop · Jeori checkpoint'
+   action='Back on the road'
+  }
+  if(done){
+   title=({arrived:'Welcome to Kalpa',late:'Time’s up',broken:'Bus breakdown',fell:'Over the edge'})[r.result]
+   const remaining=clock(r.clock)+' to spare'
+   desc=won?((END-startAt)/1000).toFixed(2)+' km from your departure · '+(r.timed?remaining:stampAt(END)):
+    ({late:'You ran out of time before '+towns[r.stage+1]+'. A clean pass earns 2 seconds.',broken:'The bus has no health left. Repair at a checkpoint to restore 100 HP.',fell:'The bus went through a gap in the barrier. Watch for the striped posts.'})[r.result]
+   action=won?'Drive again':'Retry leg'
+  }
+  if(tea)$('chapter').textContent='Pahadi Dhaba   /   '+stampAt(r.s)
+  $('title').textContent=title
+  $('desc').textContent=desc
+  $('resume').textContent=action
+  $('overlay').querySelector('.sheet').scrollTop=0
  }
- document.activeElement?.blur();sound();stamp=performance.now();
+ document.activeElement?.blur();sound()
  if(mode==='play')hud()
- arrange(-1);if(!raf&&mode==='play')raf=requestAnimationFrame(frame)
+ arrange(-1);stamp=performance.now();if(!raf&&mode==='play')raf=requestAnimationFrame(frame)
 }
-function begin(auto=false,start=Number($('start').value)){startAt=start;run=new Run(start,auto);page('play');stamp=performance.now()}
-function toggle(){if(mode==='play')page('pause');else if(mode==='pause')page('play');else if(mode==='done')begin(false,startAt);else if(mode==='menu')begin(false)}
-function take(){run.auto=false;keys={};hud();status('You’re driving',1.2)}
+function begin(auto=false,start=Number($('start').value),timed=false){
+ startAt=start;run=new Run(start,auto,timed);run.direct=$('steering').selectedIndex===1;page('play')
+}
+function home(){run=new Run();page('menu')}
+function retry(){
+ run=run.retry();page(run.pending?'checkpoint':'play')
+}
+function chooseRepair(accept){
+ if(!run.resolve(accept))return
+ page('play')
+ status(accept?'Fully repaired   ·   −10 s':'Continuing with '+run.hp+' HP')
+}
+function toggle(){
+ if(mode==='play')page('pause')
+ else if(mode==='pause')page('play')
+ else if(mode==='checkpoint')chooseRepair(false)
+ else if(mode==='tea'){run.depart();page('play')}
+ else if(mode==='done'){
+  if(run.result==='arrived')begin(run.auto,startAt,run.timed)
+  else retry()
+ }
+ else if(mode==='menu')begin(false,undefined,true)
+}
+function take(){run.take();keys={};hud();status('You’re driving  ·  Keep left',1.8)}
+function mist(on){
+ setForest(on);$('forestSwitch').checked=on
+ if(mode==='play')status(on?'Forest weather on':'Forest weather off',1.3)
+}
 function change(n){
  cam=n%4;$('camera').selectedIndex=cam
  if(mode==='play'){status(labels[cam]);arrange(-1)}
 }
 function step(dt){
- time+=dt;run.pass=other.positions(run.s,time);
- for(let q=dt;q>0;q-=1/90)if(run.tick(keys,Math.min(1/90,q))){page('done');return true}
+ time+=dt
+ for(let q=dt;q>0;q-=1/90){
+  run.tick(keys,Math.min(1/90,q))
+  for(let e of run.events){
+   if(e.kind==='hit'){
+    thump(e.hp)
+    status((e.hp===10?'Collision':'Roadside impact')+'  ·  −'+e.hp+' HP'+(run.timed?'  ·  −3 s':''),2,true)
+   }
+   if(e.kind==='fall')thump(10)
+   if(e.kind==='pass')status('Clean pass'+(run.timed?'  ·  +2 s':''),1.7)
+   if(e.kind==='checkpoint')status(towns[run.stage]+(run.timed?'  ·  +'+clock(e.grant):'  ·  Checkpoint'),2.8)
+  }
+  run.events.length=0
+  if(run.result){page('done');return true}
+  if(run.pending){page('checkpoint');return true}
+ }
  return false
 }
 function frame(now){
@@ -194,7 +352,8 @@ function release(k){if(keys[k])flush();keys[k]=false}
 function input(k){
  if(mode!=='play')return;
  if(k==='horn'){honk();return}
- flush();if(run.auto&&k!=='back')take()
+ flush();if(mode!=='play')return
+ if(run.auto&&k!=='back')take()
  keys[k]=true
 }
 function wire(){
@@ -211,8 +370,14 @@ function wire(){
  $('move').onclick=()=>begin(false,+$('stage').value)
  $('watch').onclick=()=>begin(true,+$('stage').value)
  
+ $('race').onclick=()=>begin(false,undefined,true)
+ $('park').onclick=()=>{if(mode==='play'&&run.park())page('tea')}
+ $('steering').onchange=e=>run.direct=e.target.selectedIndex===1
+ $('forestSwitch').onchange=e=>mist(e.target.checked)
+ $('repair').onclick=()=>chooseRepair(true)
+ $('retry').onclick=retry
  $('drive').onclick=()=>begin();$('ride').onclick=()=>begin(true)
- $('take').onclick=()=>{take();$('take').blur()};$('menu').onclick=()=>{run=new Run();page('menu')};$('resume').onclick=$('pause').onclick=toggle;
+ $('take').onclick=()=>{take();$('take').blur()};$('menu').onclick=home;$('resume').onclick=$('pause').onclick=toggle;
  $('cam').onclick=()=>change(cam+1);$('camera').onchange=e=>change(e.target.selectedIndex)
  $('quality').onchange=e=>{setting=e.target.selectedIndex;budget=1;lag=0;resize()}
  $('engineLevel').oninput=e=>engineGain=Number(e.target.value)/100
@@ -231,19 +396,23 @@ function wire(){
   if(e.altKey||e.ctrlKey||e.metaKey||$('info').open||$('musicBox').open)return
   const k=e.code;
   if(['INPUT','SELECT'].includes(e.target.tagName)&&k!=='Escape')return;
-  if(e.target.tagName==='BUTTON'&&e.target.matches(':focus-visible')&&['Enter','Space'].includes(k))return;
+  if(e.target.tagName==='BUTTON'&&e.target.matches(':focus-visible')&&['Enter','Space'].includes(k)&&!(mode==='play'&&k==='Space'))return;
   if(map[k]||['Enter','Escape','KeyC','KeyR','KeyM','KeyP'].includes(k))e.preventDefault();
   if(e.repeat)return
   if(k==='KeyM')$('sound').click()
   if(k==='KeyC'&&mode==='play')change(cam+1)
-  if(k==='KeyR'&&mode!=='menu')begin(false,startAt)
+  if(k==='KeyR'&&['play','done','pause'].includes(mode)){retry();return}
+  if(k==='KeyF'&&mode==='play')mist(!showForest())
+  if(k==='KeyE'&&mode==='checkpoint'){chooseRepair(true);return}
+  if(k==='KeyT'&&mode==='play')$('park').click()
   if(k==='Enter'){if(mode==='play'&&run.auto)take();else toggle();return}
-  if(k==='Escape'||k==='KeyP'){if(mode!=='menu')mode==='done'?page('menu'):toggle();return}
-  if(mode==='menu'&&map[k]==='up')begin()
+  if(k==='Escape'||k==='KeyP'){if(mode==='done')home();else if(['play','pause','tea'].includes(mode))toggle();return}
+  if(mode==='menu'&&map[k]==='up')begin(false,undefined,true)
   if(map[k])input(map[k])
  })
  window.addEventListener('keyup',e=>{release(map[e.code])})
  window.addEventListener('blur',()=>{keys={};if(mode==='play')page('pause')})
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='play')page('pause')})
  window.addEventListener('resize',resize)
 }
 async function init(){
@@ -260,7 +429,7 @@ async function init(){
  engine.loop=true;engine.preservesPitch=false;
  hornClip=new Audio('data:audio/mpeg;base64,'+ASSETS.horn);
  loadOk=true;wire();page('menu');$('loader').hidden=true
- if(__TEST__)import('./film.mjs').then(m=>m.tests({begin,change,render:(s,t,w,h,c)=>{
+ if(__TEST__)import('./film.mjs').then(m=>m.tests({begin,change,run:()=>run,step,page,render:(s,t,w,h,c)=>{
   mode='play';if(raf){cancelAnimationFrame(raf);raf=0};$('overlay').hidden=true;document.body.dataset.page='play';
   cam=c;time=t;run=new Run(s,true);run.v=13;run.roll=curvature(s)*.7
   if(view.width!==w||view.height!==h){renderer.setPixelRatio(1);renderer.setSize(w,h,false);camera.aspect=w/h}

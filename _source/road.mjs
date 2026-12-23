@@ -58,3 +58,8 @@ export function sight(s){
  if(bends.some(c=>Math.abs(c-s)<58))return 'Hairpin bend'
  return [[208,'Shimla bus stand'],[518,'Shimla bazaar'],[1250,'Hill road'],[2400,'Kufri ascent'],[3130,'Kufri'],[4740,'Deodar forest'],[5800,'Fir ridge'],[6180,'Narkanda'],[6800,'Apple country'],[8770,'The descent'],[9740,'Sutlej valley'],[10410,'Rampur bazaar'],[11100,'Rampur outskirts'],[12770,'River road'],[13110,'Jeori'],[14500,'Taranda cliffs'],[15000,'Road works'],[15250,'Cascade'],[15850,'Rock gallery'],[16700,'Karcham'],[18700,'Kinnaur valley'],[19140,'Reckong Peo'],[20500,'Kalpa climb'],[20900,'Kalpa village'],[Infinity,'Kalpa bus stand']].find(a=>a[0]>s)[1]
 }
+
+// Missing sections are shared by the rail geometry, HUD and collision checks.
+export const gaps=[1323,4428,5856,7509,9081,11715,14529,17190,20262].map(s=>[s,s+42,openSide(s)])
+export function brokenRail(s){return gaps.find(([a,b])=>s>=a&&s<b)}
+export const dhaba=12986

@@ -2,8 +2,8 @@ import fs from 'node:fs'
 import assert from 'node:assert/strict'
 const src=fs.readFileSync('../index.html','utf8')
 globalThis.ASSETS=JSON.parse(src.split('const ASSETS=')[1].split(';\n')[0])
-const {Run,at,route,unpack,curvature}=await import('./drive.mjs')
-const {END,roadKind,caves,bridges,km}=await import('./road.mjs')
+const {Run,at,route,unpack,curvature,clamp}=await import('./drive.mjs')
+const {END,roadKind,caves,bridges,km,gaps,openSide,town,tunnel,bridge,dhaba}=await import('./road.mjs')
 const assets=await unpack()
 for(let [name,v] of Object.entries(assets)){
  if(!fs.existsSync(name+'.bin')){assert(v.length>0&&v.every(Number.isFinite));continue}
@@ -35,25 +35,128 @@ for(let i=1;i<=END;i++){
  maxt=Math.max(maxt,Math.abs(curvature(i)));assert(Math.abs(curvature(i))<.035)
 }
 console.log('Plan length',len,'ascent/descent',climb,down,'radius',1/maxt)
-for(let auto of [true,false])for(let start of [0,...km.slice(1,7),20820]){
- let a=new Run(start,auto)
- for(let i=0;i<190000;i++){
-  a.tick({up:true},1/90)
-  assert(a.s>=0&&a.s<=END&&Math.abs(a.d)<=3.10)
-  if(a.s===END){console.log(auto?'Autodrive':'Manual',start,'to finish',i/90);break}
+
+const dt=1/90
+function runSteps(r,keys,count){
+ for(let i=0;i<count;i++)r.tick(keys,dt)
+}
+const close=(x,y)=>assert(Math.abs(x-y)<1e-5,x+' vs '+y)
+{
+ let a=new Run(0,false,true);const clock=a.clock
+ runSteps(a,{},300);assert.equal(a.clock,clock);assert.equal(a.elapsed,0)
+ runSteps(a,{up:true},90)
+ close(a.clock,clock-1);assert(a.v>3)
+ runSteps(a,{up:true},9000)
+ assert(a.hp<100&&a.hits>=1&&a.s<km[1])
+ const b=new Run(1600);b.fleet=[];b.v=16;b.started=true
+ runSteps(b,{up:true},2300)
+ assert(b.hp<100||b.fall,'A bend must require steering')
+ const manual=new Run(3200);manual.direct=true;manual.v=14;manual.started=true
+ const a0=route(manual.s).a
+ runSteps(manual,{},35)
+ close(route(manual.s).a+manual.heading,a0)
+}
+for(const s of [190,3550,10493,14700,15450,20200]){
+ let b=new Run(s);b.fleet=[]
+ runSteps(b,{up:true},258)
+ assert(b.v>7)
+ const origin=b.d
+ runSteps(b,{right:true},44);assert(b.d>origin)
+ runSteps(b,{space:true},190);assert.equal(b.v,0)
+ runSteps(b,{down:true},180);assert(b.v<0)
+}
+{
+ let a=new Run(0,false,true),t=a.clock,c=a.fleet[0]
+ assert.equal(a.horn(),1);assert.equal(a.horn(),0)
+ runSteps(a,{up:true},140);assert(c.d<-2.8&&c.v<c.base)
+ assert(a.fleet[7].s<136&&c.s>53)
+ assert.equal(a.hp,100);close(a.clock,t-a.elapsed)
+}
+{
+ const r=new Run(0,false,true)
+ r.s=20;r.d=.5;r.v=20;r.started=true
+ r.fleet=[r.fleet[0]]
+ let initial=r.clock
+ runSteps(r,{up:true},360)
+ assert.equal(r.passes,1);assert.equal(r.hp,100)
+ close(r.clock,initial-r.elapsed+2)
+ r.contacts();assert.equal(r.passes,1)
+ const b=new Run(0,false,true),c=b.fleet[0]
+ b.s=c.s-8;b.v=14;b.started=true;b.fleet=[c];initial=b.clock
+ for(let i=0;i<70;i++){b.s=c.s-8.1;b.contacts()}
+ assert.equal(b.hits,1);assert.equal(b.hp,90);close(b.clock,initial-3)
+ b.s+=24;b.contacts();assert.equal(b.passes,0)
+ const f=new Run(0,false,true)
+ f.s=100;f.d=2.02;f.started=true;f.v=15;f.fleet=[f.fleet[7]]
+ runSteps(f,{up:true},110);assert.equal(f.hp,90);assert.equal(f.hits,1)
+ const u=new Run(0,false,true)
+ u.s=18;initial=u.clock
+ for(let i=0;i<150;i++){u.d=-3.1;u.edge(dt)}
+ assert.equal(u.hp,95);assert.equal(u.hits,1);close(u.clock,initial-3)
+ u.d=-2;u.edge(dt);u.d=-3.12;u.edge(dt);assert.equal(u.hp,90)
+ u.hp=5;u.hit(5);assert.equal(u.result,'broken')
+ assert.equal(u.retry().hp,100)
+}
+for(const [a,b,side] of gaps){
+ for(let s=a;s<b;s++){
+  assert.equal(openSide(s),side);assert(!town(s,side)&&!tunnel(s)&&!bridge(s))
  }
- assert.equal(a.s,END)
+ const f=new Run(a);f.d=side*2.96;f.v=12;f.started=true
+ runSteps(f,{left:side<0,right:side>0},350);assert.equal(f.result,'fell')
 }
-for(let s of [190,3550,10493,14700,15450,20200]){
- let b=new Run(s,false)
- for(let j=0;j<320;j++)b.tick({up:true},.01)
- assert(b.v>8)
- let origin=b.d
- for(let j=0;j<40;j++)b.tick({right:true},.01)
- assert(b.d>origin)
- for(let j=0;j<200;j++)b.tick({space:true},.01)
- assert.equal(b.v,0)
- for(let j=0;j<250;j++)b.tick({down:true},.01)
- assert(b.v<0)
+{
+ let a=new Run(2999,false,true);a.v=8;a.hp=60;a.hits=4
+ runSteps(a,{up:true},100)
+ assert(a.pending&&a.stage===1&&a.lastGrant>0)
+ let saved=a.clock
+ runSteps(a,{up:true},120);close(a.clock,saved)
+ assert(a.resolve(false));assert.equal(a.hp,60)
+ a=a.retry();assert(a.pending);assert(a.resolve(true))
+ assert.equal(a.hp,100);close(a.clock,saved-10)
+ assert(!a.resolve(true));a=a.retry();assert(!a.pending)
+ close(a.clock,saved-10);assert.equal(a.hits,4);assert.equal(a.stage,1)
+ a.clock=.02;runSteps(a,{up:true},10);assert.equal(a.result,'late')
+ const b=new Run(dhaba-5,false,true);b.v=5;assert(!b.park())
+ b.v=3;assert(b.park());saved=b.clock
+ runSteps(b,{up:true},100);close(b.clock,saved);b.depart();assert(!b.park())
+ const c=new Run(20913,false,false);c.clock=.05
+ runSteps(c,{up:true},130);assert(!c.result);assert.equal(c.clock,.05)
 }
-console.log('Steering, brakes and reverse OK')
+console.log('Steering, brakes, penalties, yielding, passes, cliff gaps, repairs, dhaba and retries passed')
+// Feed only ordinary steering, horn, throttle, brake and service choices
+// to a keyboard driver at 10 Hz. No changes to position, health or clock.
+const test=(auto,timed)=>{
+ const r=new Run(0,auto,timed);let near=300
+ let input={},passing=false
+ for(let i=0;i<260000&&!r.result;i++){
+  if(!auto&&i%9===0){
+   const lead=r.fleet.filter(c=>c.dir===1&&c.s>r.s-12).sort((a,b)=>a.s-b.s)[0]
+   const opp=r.fleet.filter(c=>c.dir<0&&c.s>=r.s-9).sort((a,b)=>a.s-b.s)[0]
+   let dist=lead?lead.s-r.s:Infinity,oppDist=opp?opp.s-r.s:Infinity
+   if(dist>60)passing=false
+   if(dist<45&&dist>9&&oppDist>191&&r.v>9){r.horn();passing=true}
+   if(dist<-10)passing=false
+   const lane=passing?.43:-1.85
+   const speed=Math.max(12,19-230*Math.abs(curvature(r.s+14)))
+   const target=dist<27&&dist>0&&!passing?Math.min(speed,lead.v+(dist-18)*.56):speed
+   const yaw=clamp((lane-r.d)/Math.max(7,r.v*.53),-.15,.15)
+   const desiredSteer=(yaw-r.heading)*7.5+.58*curvature(r.s+.14*r.v)*r.v
+   input={left:desiredSteer<-.07,right:desiredSteer>.07,up:r.v<target+.18,down:r.v>target+1.1}
+  }
+  r.tick(input,1/90)
+  if(r.events.length){
+
+   r.events.length=0
+  }
+  if(r.pending)r.resolve(true)
+  if(auto)for(const c of r.fleet)if(c.dir===1)near=Math.min(near,Math.abs(c.s-r.s))
+ }
+ assert.equal(r.result,'arrived')
+ assert.equal(r.stage,6)
+ assert.equal(r.s,END)
+ if(auto){assert.equal(r.hp,100);assert(near>10);r.take();assert(!r.auto)}
+ else {assert(r.passes>5);assert(r.clock>0)}
+ console.log(auto?'Watch':'Timed',r.result,'distance',r.s,'hits',r.hits,'passes',r.passes,'elapsed',Math.round(r.elapsed))
+}
+test(true,false)
+test(false,true)

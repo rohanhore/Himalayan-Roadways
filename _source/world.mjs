@@ -1,3 +1,4 @@
+import {forestEdge} from './forest.mjs'
 import * as T from 'three'
 import {Batch,solid,decal,surface} from './mesh.mjs'
 import {data,at,route,clamp,rng,ease,unpack} from './drive.mjs'
@@ -12,7 +13,8 @@ async function texture(name){
 const windows=new T.MeshLambertMaterial({vertexColors:true})
 windows.defines={GLASS_LIGHT:1}
 export async function world(scene,small,renderer){
- const [pine,rock,sky,apple]=await Promise.all(['pine','rock','sky','apple'].map(texture).concat(unpack()))
+ const [pine,rock,sky,apple,packed]=await Promise.all(['pine','rock','sky','apple'].map(texture).concat(unpack()))
+ forestEdge(packed)
  const clock={value:0},coach={value:new T.Vector4()}
  const {bind,update}=lightWorld(scene,renderer,small,sky,clock,coach)
  const g=new T.BufferGeometry(),position=data('land'),idx=data('tri')
@@ -91,6 +93,7 @@ export async function world(scene,small,renderer){
    const u=Math.floor(rand()*3)/3,rot=rand()*PI
    const col=new T.Color([0x9cb69a,0xaccaa9,0xb5ba84,0x7fac9a,0xd2cc8e][i/4%5]).multiplyScalar(near?1.18:.9)
    let bottom=col.clone().multiplyScalar(.56),w=h*(.227+rand()*.062)
+   if(i>=packed.firstNewPine)w=Math.min(3.47,w*.814)
    y-=h*.076
    const count=near?3:2
    for(let j=0;j<count;j++){

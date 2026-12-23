@@ -1,7 +1,8 @@
+import {canopyMap,forestWeather,forestShader} from './forest.mjs'
 import * as T from 'three'
 import {clamp,ease,at,route} from './drive.mjs'
 import {band,caves} from './road.mjs'
-const atmosphere=`
+const environment=`
 uniform sampler2D peaks;
 uniform float hazeTime;
 uniform vec4 weather;
@@ -54,6 +55,8 @@ vec3 panorama(vec3 v){
  return c;
 }`
 export function lightWorld(scene,renderer,small,sky,clock,coach){
+ const atmosphere=environment+'\n#define FOREST_STEPS '+(small?10:18)+'\n'+forestShader
+ const forest={value:new T.Vector3()},crown={value:canopyMap()}
  const sun=new T.DirectionalLight(0xffdfaa,2.52),hemi=new T.HemisphereLight(0xcbe4ff,0xf0d3a4,1.56)
  sun.castShadow=true
  let span=small?1024:3072
@@ -64,7 +67,7 @@ export function lightWorld(scene,renderer,small,sky,clock,coach){
  scene.fog=new T.FogExp2(0xafc3c9,.00155)
  sky.wrapS=T.MirroredRepeatWrapping;sky.wrapT=T.ClampToEdgeWrapping
  const weather={value:new T.Vector4()},sunAxis={value:new T.Vector3()},lampAim={value:new T.Vector3()},lights={value:Array.from({length:5},()=>new T.Vector4())}
- const uniforms={peaks:{value:sky},hazeTime:clock,weather,probe:coach,sunAxis,lampAim,lights}
+ const uniforms={forest,crown,peaks:{value:sky},hazeTime:clock,weather,probe:coach,sunAxis,lampAim,lights}
  const dome=new T.Mesh(new T.SphereGeometry(3540,48,24),new T.ShaderMaterial({
   side:T.BackSide,depthWrite:false,uniforms,
   vertexShader:'varying vec3 ray;void main(){ray=position;gl_Position=projectionMatrix*viewMatrix*vec4(position+cameraPosition,1.);}',
@@ -73,6 +76,7 @@ export function lightWorld(scene,renderer,small,sky,clock,coach){
   void main(){
    gl_FragColor=vec4(panorama(normalize(ray)),1.);
    #include <colorspace_fragment>
+   gl_FragColor.rgb=forestAir(gl_FragColor.rgb,normalize(ray),1600.);
   }`
  }));dome.frustumCulled=false;dome.renderOrder=30;scene.add(dome)
  T.ShaderChunk.fog_pars_vertex+='\nvarying vec3 horizonRay;\n'
@@ -88,6 +92,12 @@ export function lightWorld(scene,renderer,small,sky,clock,coach){
  float movingShade=1.-smoothstep(-.38,.76,sin(.037*here.x-hazeTime*.066)+.68*sin(.029*here.z+hazeTime*.119));
  vec3 baseCol=gl_FragColor.rgb;
  float darkness=max(weather.y,weather.z);
+ if(forest.z>0.&&rangeM<125.){
+  float hole=sunOpening(here);
+  float leafShade=forest.z*(1.-smoothstep(60.,125.,rangeM));
+  float passLight=forest.y*hole*(.9+.1*sin(hazeTime*.67+.14*here.z));
+  gl_FragColor.rgb*=mix(vec3(1.),vec3(.81,.875,.922)+vec3(.47,.297,.134)*passLight,leafShade);
+ }
  gl_FragColor.rgb*=mix(vec3(1.),vec3(.814,.85,.924),movingShade);
  #ifdef BASIC_SHADE
   gl_FragColor.rgb*=mix(vec3(1.),vec3(.28,.34,.48),darkness);
@@ -121,6 +131,7 @@ export function lightWorld(scene,renderer,small,sky,clock,coach){
  if(rangeM>430.){
   gl_FragColor.rgb=mix(gl_FragColor.rgb,linearToOutputTexel(vec4(panorama(rayDir),1.)).rgb,smoothstep(430.,1020.,rangeM));
  }
+ gl_FragColor.rgb=forestAir(gl_FragColor.rgb,rayDir,rangeM);
  #endif`
  const materials=new WeakSet()
  function bind(obj){
@@ -137,12 +148,14 @@ export function lightWorld(scene,renderer,small,sky,clock,coach){
  function update(s,nodes){
   const golden=ease(6700,15300,s),blue=ease(14550,19000,s),deep=ease(16700,20250,s)
   let tunnel=Math.max(...caves.map(([a,b])=>band(s,a+8,b-8,15)))
+  forestWeather(forest,s,clock.value)
   weather.value.set(golden,blue,tunnel,band(s,3620,4320,590))
   const v=sunAxis.value.set(-.84,.37-.277*golden-.172*blue,-.5).normalize()
   const a=route(s+12)
   lampAim.value.set(Math.sin(a.a),a.grade,-Math.cos(a.a))
   sun.color.copy(warm).lerp(orange,golden)
   sun.intensity=(2.52-.31*golden)*(1-.964*blue)*(1-.978*tunnel)
+  sun.intensity*=1.-forest.value.x*.27+forest.value.y*.24
   hemi.color.copy(day).lerp(night,blue)
   hemi.groundColor.copy(floor).lerp(dark,blue)
   hemi.intensity=(1.54-.48*golden-.51*blue-.075*deep)*(1-.9*tunnel)

@@ -1,5 +1,5 @@
 import {streamMaterial,cascade} from './cascade.mjs'
-import {town,roadKind,bends,bridge,tunnel,openSide} from './road.mjs'
+import {town,roadKind,bends,bridge,tunnel,openSide,brokenRail,gaps} from './road.mjs'
 import {places} from './places.mjs'
 import * as T from 'three'
 import {Batch,surface,decal,solid} from './mesh.mjs'
@@ -210,7 +210,7 @@ export function roadside(scene,rock,clock,coach,attach,drop,small,apple){
   }
   if(bridge(s,1)||tunnel(s,1))continue
   const side=openSide(s),d=4.38*side
-  if(s%3===0&&town(s,side)<.2){
+  if(s%3===0&&town(s,side)<.2&&!brokenRail(s)){
    if(Math.sin(s*.009)>.23||bends.some(c=>Math.abs(s-c)<71)){
     unit(s,d,.32,.47,.67,1.93,0xefe4cc,0,Math.atan(route(s).grade));
     for(let dir of [-1,1])unit(s+dir*.65,d,.323,.49,.68,.42,0x36383a,0,Math.atan(route(s).grade));
@@ -222,6 +222,11 @@ export function roadside(scene,rock,clock,coach,attach,drop,small,apple){
    }
 
    if(town(s,-side)<.04&&rnd()<.65)unit(s,-side*4.91,.198,.4,.65,3.03,0x887968,0,Math.atan(route(s).grade))
+  }
+  if(s%3===0&&gaps.some(([a,b])=>s===a-3||s===b)){
+   unit(s,d, .82,.16,1.66,.16,0x222831)
+   for(let h of [.43,.95,1.47])unit(s,d,h,.21,.26,.21,0xffac28)
+   bulbs.box(...at(s,d,1.71),.23,.14,.23,0xff3921,-route(s).a)
   }
   for(let c of bends)if(abs(s-c)<49&&s%12===0){
    let dir=Math.sign(route(c+12).a-route(c-12).a),x=-dir*4.89

@@ -23,30 +23,44 @@
  <h1>Shimla<br><em>to</em> Kalpa</h1>
  <div class="facts">21 km <b></b> Seven legs <b></b> Afternoon to night</div>
  <div id="choose"><label for="start">Depart from</label><select id="start"></select></div>
- <div id="cta"><button class="primary" id="drive">Drive <svg viewBox="0 0 22 22"><path d="M3 11h16m-7-7 7 7-7 7"/></svg></button><button id="ride"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m10 8 6 4-6 4Z" fill="currentColor"/></svg> Watch the drive</button></div>
+ <div id="cta"><button class="primary" id="race">Beat the time <svg viewBox="0 0 22 22"><path d="M3 11h16m-7-7 7 7-7 7"/></svg></button><button id="drive">Scenic drive</button><button id="ride"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m10 8 6 4-6 4Z" fill="currentColor"/></svg> Watch the drive</button></div>
 </section>
 <div id="legend"><span><kbd>↑</kbd> <kbd>↓</kbd> Speed</span><span><kbd>←</kbd> <kbd>→</kbd> Steer</span><span><kbd>C</kbd> Camera</span><span><kbd>H</kbd> Horn</span></div>
 <button id="about">About this drive</button>
 <div id="inGame">
  <div id="progress"><strong id="stretch">River road</strong><small id="distance"></small><div id="bar"><b id="fill"></b></div><div id="meta"></div></div>
+ <div id="schedule">
+  <div id="deadline"><svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="8.2"/><path d="M10 2h4m-2 0v3m0 9 3-4m3-3 2-2"/></svg><strong id="clock"></strong></div>
+  <div><span id="nextName"></span><small id="remaining"></small></div>
+ </div>
+ <div id="condition"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="16" rx="3"/><path d="M5 12h14M8 7h8m-8 8h1m6 0h1M8 19v2m8-2v2"/></svg><div id="health"><i></i></div><b id="hp"></b></div>
+ <div id="impact"></div>
+ <button id="park" hidden>Chai stop <kbd>T</kbd></button>
  <div id="speed"><strong id="velocity">0</strong><span>KM/H<br><b id="gear">N</b></span></div>
- <div id="hint"></div>
+ <div id="hint" role="status"></div>
  <button id="take">Take the wheel <kbd>Enter</kbd></button>
- <div id="tip"><b>↑</b> Accelerate &nbsp;·&nbsp; <b>↓</b> Brake &nbsp;·&nbsp; <b>Space</b> Handbrake</div>
- <div id="touch"><div><button data-input="left">←</button><button data-input="right">→</button><button data-input="horn">H</button></div><div><button data-input="down">↓</button><button data-input="up">↑</button></div></div>
+ <div id="tip">↑ to start &nbsp; · &nbsp; Steer through bends &nbsp; · &nbsp; Keep left</div>
+ <div id="touch"><div><button data-input="left">←</button><button data-input="right">→</button><button data-input="horn">H</button></div><div><button data-input="space" aria-label="Handbrake">P</button><button data-input="down">↓</button><button data-input="up">↑</button></div></div>
 </div>
 <section id="overlay" hidden>
  <div class="sheet">
- <div class="eyebrow"><i></i> SHIMLA &nbsp; / &nbsp; KALPA</div>
+ <div class="eyebrow"><i></i><span id="chapter">Shimla / Kalpa</span></div>
  <h2 id="title">Paused</h2><p id="desc"></p>
+ <div id="stats"><div><b id="tripTime"></b>Journey</div><div><b id="tripHealth"></b>Health</div><div><b id="tripPass"></b>Passes</div><div><b id="tripHits"></b>Impacts</div></div>
+ <div id="settings">
  <div class="opt"><label for="camera">Camera</label><select id="camera"><option>Scenic chase</option><option>Driver’s seat</option><option>Valley view</option><option>Road view</option></select></div>
  <div class="opt"><label for="quality">Graphics</label><select id="quality"><option>Automatic</option><option>Performance</option><option>High detail</option></select></div>
+ <div class="opt"><label for="steering">Steering</label><select id="steering"><option>Keyboard assist</option><option>Direct</option></select></div>
+ <div class="opt"><label for="forestSwitch">Forest mist &amp; light</label><input type="checkbox" id="forestSwitch" checked></div>
  <div class="opt"><label for="engineLevel">Engine</label><input id="engineLevel" type="range" min="0" max="100" value="24"></div>
  <div class="opt"><label for="hornLevel">Horn</label><input id="hornLevel" type="range" min="0" max="100" value="68"></div>
  <div class="opt"><span>Road music</span><button id="pauseMusic">Songs &amp; volume ↗</button></div>
- <div class="opt"><label for="stage">Jump to</label><select id="stage"></select></div>
- <div id="jump"><button id="move">Drive from here</button><button id="watch">Watch from here</button></div>
- <p class="instructions">Use arrows or WASD to drive. Hold ↓ after stopping to reverse. Space brakes hard. H sounds the horn. C changes view. Hold B to look back. R restarts.</p>
+ <div id="scenes"><div class="opt"><label for="stage">Jump to</label><select id="stage"></select></div>
+ <div id="jump"><button id="move">Drive from here</button><button id="watch">Watch from here</button></div></div>
+ <p class="instructions">Arrows or WASD to drive. Hold ↓ to reverse. Space brakes hard. H asks traffic to move left. C changes view. Hold B to look back. R retries the leg. T stops for chai in Jeori.</p>
+ </div>
+ <button id="repair" class="primary" hidden>Repair</button>
+ <button id="retry" hidden>Retry checkpoint</button>
  <div id="buttons"><button id="resume" class="primary">Resume</button><button id="menu">Title screen</button></div>
  </div>
 </section>
@@ -70,9 +84,11 @@
  <a id="ytOpen" target="_blank" rel="noopener noreferrer"></a>
  <button class="primary" id="musicBack">Back</button>
 </dialog>
-<dialog id="info"><h2>About this drive</h2><p>Himalayan Roadways · V5.1.1. A compressed 21 km interpretation of the road from Shimla to Kalpa. The clock follows your distance from Shimla. This scenic drive has no timer or damage system.</p>
-<p>Arrows or WASD control speed and lane position. Steering follows the bends, with help keeping left around oncoming traffic. Hold the down arrow to reverse. Space applies the handbrake. C changes camera. Esc pauses. R restarts. M toggles sound.</p>
-<p>While watching, press Enter or use the arrows to take over. Press Esc for scene selection, camera and graphic settings.</p>
+<dialog id="info"><h2>About this drive</h2><p>Himalayan Roadways · V6. Drive a 21 km interpretation of the Shimla–Kalpa road. The daylight changes with distance. Keep left and steer into the bends. Watch for missing barriers at the cliff edge.</p>
+<p><b>Beat the time</b> starts with your first pedal input. Reach each checkpoint to add time. Pass on the right for 2 extra seconds. A crash costs 3 seconds and 10 HP, or 5 HP at the roadside. Repair at a checkpoint for 10 seconds. At zero health, the bus breaks down.</p>
+<p><b>Scenic drive</b> keeps traffic and damage with no deadline. <b>Watch the drive</b> handles the road for you. Press Enter to take over.</p>
+<p>Drive with the arrows or WASD. Tap to steer, hold ↓ to reverse and press Space for the handbrake. H asks a driver ahead to make room. C changes camera. Esc pauses. R retries the leg. M toggles sound.</p>
+<p>Keyboard assist helps the bus settle after a turn. Select Direct in the pause menu to hold your heading when you release the keys.</p>
 <p>Engine and short horn edited from India Bus Ride by Alcappuccino on Freesound (CC0). Built with Three.js. Typefaces include Fraunces, Eczar, Barlow Condensed and DM Sans.</p><button class="primary" id="close">Back</button></dialog>
 </main>
 <div id="loader"><strong>Himalayan Roadways</strong><span id="loadStatus">Preparing the road to Kalpa…</span></div>
