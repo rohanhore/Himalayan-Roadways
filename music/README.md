@@ -4,15 +4,20 @@ The home page plays *Valley Ki Dhun* after your first tap, click or keypress. Li
 
 ## On the road
 
-Press **J** or tap the radio icon. Preview all eight Pahaadi FM tracks from the home page. On the road each direction has its own four tracks, including in Watch the Drive. The coral label beside each title names the raga that inspired the arrangement. These short pieces take liberties with the classical forms.
+Press **J** or tap the radio icon. Preview all fourteen Pahaadi FM tracks from the home page. On the road each direction has its own seven tracks, including in Watch the Drive. The coral label beside each title names the raga that inspired the arrangement. These short pieces take liberties with the classical forms.
+
+Keep the 14 MP3s in `music/tracks/` for the web edition. The home theme and tuning sound travel inside the page. RJ recordings still go under `music/rj/`.
 
 ### Kalpa → Shimla · Morning ragas
 
 | Title | Raga | Lead instrument |
 | --- | --- | --- |
 | Kinnaur First Light | Ahir Bhairav | Bansuri |
+| Peo in Blue | Lalit | Santoor |
 | Chai at Karcham | Deshkar | Sitar |
+| Dhoop on the Sutlej | Bhairav | Sarod |
 | Jeori Mist | Todi | Sarangi |
+| Luhri Chai Club | Jaunpuri | Bansuri |
 | Sunni Side Up | Alhaiya Bilawal | Tabla |
 
 ### Shimla → Kalpa · Evening ragas
@@ -20,8 +25,11 @@ Press **J** or tap the radio icon. Preview all eight Pahaadi FM tracks from the 
 | Title | Raga | Lead instrument |
 | --- | --- | --- |
 | Shaam in Shimla | Marwa | Sarangi |
+| Kufri Golden Hour | Puriya Dhanashree | Sitar |
 | Narkanda Skies | Bhoopali | Santoor |
+| Rampur Lights | Hamsadhwani | Mandolin |
 | Sutlej Drift | Yaman | Sarod |
+| Kinnaur Ki Raat | Shuddha Kalyan | Bansuri |
 | Kalpa Afterglow | Kedar | Bansuri |
 
 ## Language and voice

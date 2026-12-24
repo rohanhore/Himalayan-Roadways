@@ -1038,3 +1038,90 @@ body.wars.roadAlertOn #hint{top:calc(3.8vh + 153px)}
  #musicBox .rjOption{margin-block:2px}
  #musicBox #fmHelp{margin-block:6px}
 }
+
+/* Real places and the corresponding views from the drive. */
+#places .storyHeading{margin-bottom:12px}
+#postcards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+#postcards button,.expandPhoto{position:relative;display:block;overflow:hidden;border-radius:10px;isolation:isolate;background:#202d4b}
+#postcards button{aspect-ratio:1.13;border:1px solid #d3e2ff40}
+#postcards img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .28s ease}
+#postcards button:hover img{transform:scale(1.06)}
+#postcards button:hover{border-color:#ffac9e}
+#postcards button:after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,#060c20ef,transparent 58%)}
+#postcards span,.expandPhoto span{position:absolute;left:9px;bottom:8px;z-index:1;color:white;font:600 14px Body;text-shadow:0 1px 3px #0009}
+#photoAlbum{width:min(1010px,95vw);max-height:94dvh;padding:0 22px;background:#101932;box-shadow:0 18px 80px #000b;scrollbar-width:thin;overscroll-behavior:contain}
+#photoAlbum::backdrop{background:#060b20b8}
+.albumHead,.albumFoot{display:flex;align-items:center;gap:14px;position:sticky;z-index:2;background:#101932}
+.albumHead{inset:auto;top:0;padding:16px 0 14px;justify-content:flex-start}
+.albumHead h2{font:400 clamp(26px,4vw,35px)/1.12 Display,Georgia;letter-spacing:-.02em;margin:0}
+#albumCount{color:#ffb6a9;letter-spacing:.09em;font:700 16px Title}
+#closeAlbum,.albumFoot>button{border-radius:50%;width:40px;height:40px;flex-shrink:0;background:#1d2b4a;border:1px solid #a6c7ff52;color:white}
+#closeAlbum{margin-left:auto;font:24px Arial}
+#closeAlbum:hover,.albumFoot>button:hover{background:#34486b}
+#photoPair{display:grid;gap:15px;grid-template-columns:repeat(2,minmax(0,1fr));touch-action:pan-y}
+#photoPair figure{margin:0;min-width:0}
+#photoPair.expanded{grid-template-columns:1fr}
+.expandPhoto{border-radius:9px;width:100%;cursor:zoom-in;touch-action:pan-y;background:#091027}
+.expandPhoto img{display:block;width:100%;height:clamp(170px,31vw,318px);object-fit:contain;user-select:none;-webkit-user-drag:none}
+.expandPhoto span{top:10px;bottom:auto;left:10px;background:#0d162ae0;font:700 13px Title;text-transform:uppercase;letter-spacing:.1em;padding:5px 9px;border-radius:5px}
+.expandPhoto:after{position:absolute;right:10px;bottom:9px;content:'⤢';font:19px/29px Arial;width:29px;height:29px;border-radius:6px;color:white;background:#0a1128c7}
+.expanded .expandPhoto{cursor:zoom-out}
+.expanded .expandPhoto img{height:min(56dvh,600px)}
+.expanded .expandPhoto:after{content:'−'}
+#photoPair figcaption{font:600 14px/1.4 Body;margin-top:7px;color:#ffb5a7}
+#photoPair figure+figure figcaption{color:#a9dbff}
+#placeStory{font-size:16px;line-height:1.48;color:#eff4ff;margin:18px 0 9px;max-width:79ch}
+#photoCredit{color:#b2c5de;font-size:12px;line-height:1.6}
+#photoCredit a{color:inherit;text-underline-offset:3px}
+.albumFoot{bottom:0;justify-content:center;padding:13px 0;gap:10px}
+.albumFoot svg{width:20px;height:20px;stroke:currentColor;stroke-width:2;fill:none}
+#photoSteps{display:flex;align-items:center}
+#photoSteps button{width:29px;height:40px}
+#photoSteps button:before{content:'';background:#7585a3;width:7px;height:7px;border-radius:50%}
+#photoSteps [aria-current=true]:before{background:#ffa894;width:18px;border-radius:5px}
+.albumLive{position:absolute;overflow:hidden;width:1px;height:1px;clip-path:inset(50%)}
+@media(max-width:600px){
+ #postcards{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+ #postcards button{grid-column:span 2;aspect-ratio:1.16}
+ #postcards button:nth-child(-n+2){grid-column:span 3;aspect-ratio:1.55}
+ #postcards span{font-size:13px;left:7px;bottom:6px}
+ #photoAlbum{padding-inline:12px}
+ #photoPair{grid-template-columns:minmax(0,1fr);gap:10px}
+ .expandPhoto img{height:clamp(139px,24dvh,235px)}
+ #photoPair figcaption{font-size:13px;margin-top:4px}
+ #placeStory{font-size:14px;line-height:1.4;margin:12px 0 7px}
+ .albumHead{padding:9px 0;gap:11px}
+ .albumFoot{padding:7px 0}
+}
+@media(max-height:480px){
+ .albumHead{padding:5px 0;position:relative}
+ .albumFoot{padding:6px 0;position:relative}
+ .expandPhoto img{height:51dvh}
+ #photoAlbum{padding-inline:14px}
+ #placeStory{margin:8px 0 6px;font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){#postcards img{transition:none}}
+#photoAlbum .albumHead{top:0}
+#photoPair .expandPhoto span{font-size:12px}
+@media(min-width:570px) and (max-height:480px){
+ #photoAlbum[open]{display:grid;grid-template-columns:1fr auto}
+ .albumHead{grid-area:1/1/2/3}
+ .albumFoot{grid-area:1/2/2/3;align-self:center;padding:0;margin-right:48px;z-index:3;gap:4px}
+ .albumFoot>button{width:35px;height:35px}
+ #photoSteps button{width:24px}
+ #photoPair{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #photoPair.expanded{grid-template-columns:1fr}
+ #photoPair,#placeStory,#photoCredit{grid-column:1/-1}
+ #placeStory{font-size:13px;margin:7px 0 4px;line-height:1.36}
+ #photoPair figcaption{font-size:12px;margin-top:4px}
+ #photoCredit{padding-bottom:7px;font-size:11px}
+ .expandPhoto img{height:47dvh}
+}
+@media(max-height:715px){
+ #musicBox #songs{max-height:94px}
+ #musicBox #voiceCheck{margin-block:5px 9px}
+ #musicBox .voiceLine{padding-top:7px}
+}
+@media(max-height:640px){
+ #musicBox .tunerFoot{position:sticky;bottom:-13px;padding-block:5px;background:#111831}
+}

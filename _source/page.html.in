@@ -231,6 +231,10 @@
  <div class="aboutCopy">
   <p>Welcome aboard! Take the afternoon bus from Shimla to Kalpa, or catch the first one back. Each 21 km journey reimagines a stretch of the Indian Himalayas, from apple orchards and roadside dhabas to the hairpins high above the Sutlej. There’s a window seat for you, too.</p>
   <p>When I first saw <a href="https://stradapassosera.com/" target="_blank" rel="noopener noreferrer">Strada Passo Sera</a>, a drive from the Alps to the coast, I wondered what it would feel like to take a local bus through Himachal instead. I built the road, then started wondering who was waiting at the next stop. A farmer with a delivery? A rival after your passengers? That’s how one scenic drive grew into several ways to play.</p>
+  <section aria-labelledby="placesHeading" id="places">
+   <div class="storyHeading"><h3 id="placesHeading">A glimpse of Himachal</h3><span>Tap to compare with the game</span></div>
+   <div id="postcards"></div>
+  </section>
   <div class="storyHeading"><h3>Pick a story</h3><span>Tap a mode to explore</span></div>
   <div id="storyList"></div>
   <section id="basics">
@@ -239,6 +243,27 @@
    <ul><li><b>H</b> Sound the horn to ask for room</li><li><b>Space</b> Handbrake</li><li><b>C</b> Change camera</li><li><b>J</b> Pahaadi FM</li><li><b>R</b> Retry this leg</li><li><b>Esc</b> Pause or resume</li></ul>
   </section>
  </div>
+</dialog>
+<dialog id="photoAlbum" aria-labelledby="placeHeading" aria-describedby="placeStory">
+ <header class="albumHead">
+  <div id="albumCount"></div>
+  <h2 id="placeHeading"></h2>
+  <button id="closeAlbum" aria-label="Close photos" autofocus>×</button>
+ </header>
+ <div id="photoPair">
+  <figure><button class="expandPhoto" aria-pressed="false" aria-label="Enlarge photograph"><img id="placePhoto" alt=""><span>Photograph</span></button>
+   <figcaption id="photoCaption"></figcaption></figure>
+  <figure><button class="expandPhoto" aria-pressed="false" aria-label="Enlarge game view"><img id="placeGame" alt=""><span>In the game</span></button>
+   <figcaption id="gameCaption"></figcaption></figure>
+ </div>
+ <p id="placeStory"></p>
+ <div id="photoCredit"><a id="photographer" target="_blank" rel="noopener noreferrer"></a> · <a id="photoLicence" target="_blank" rel="noopener noreferrer"></a> · Reduced for display</div>
+ <div class="albumFoot">
+  <button id="prevPlace" aria-label="Previous place"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l-7 7 7 7"/></svg></button>
+  <div id="photoSteps" aria-label="Choose a place"></div>
+  <button id="nextPlace" aria-label="Next place"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5l7 7-7 7"/></svg></button>
+ </div>
+ <span class="albumLive" id="photoStatus" role="status"></span>
 </dialog>
 <dialog id="storyDisc" aria-labelledby="storyName" aria-describedby="storyText">
  <div id="storyVista" aria-hidden="true"></div>

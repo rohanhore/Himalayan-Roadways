@@ -1,8 +1,10 @@
-# Himalayan Roadways V7.4
+# Himalayan Roadways V7.5
 
-Open `index.html` in a browser with WebGL 2. Select a mode to see the story, objective, driving guide and rules. Each direction covers a fictional 21 km in seven legs.
+Extract the ZIP first. Keep `index.html`, `music/` and `places/` together. Open `index.html` in a browser with WebGL 2. Select a mode to see the story, objective, driving guide and rules. Each direction covers a fictional 21 km in seven legs.
 
-Open **About this game** and tap a mode to read its short story. **Wanna try?** opens the matching departure page. **Break Check** is a preview of the name only and cannot be played yet.
+Open **About this game** and tap a photograph under **A glimpse of Himachal**. Each photograph is paired with a view from the game and its distance from the starting town. Tap either image to enlarge it, then tap again to compare. Swipe or use the arrows to change places. Palampur is an inspiration for the hillside tea gardens, outside the two fictional routes. See [photograph credits](places/CREDITS.txt) for the original files.
+
+Under **Pick a story**, tap a mode to read its short story. **Wanna try?** opens the matching departure page. **Break Check** is a preview of the name only and cannot be played yet.
 
 Before you start any mode, choose **English** or **Hindi** under **Radio & road signs**. Your choice sets the language of the hourly show and the larger top line of roadside signs. The second language appears below. Uncheck **RJ announcements** for music alone. You can change both settings with **J** during a drive.
 
@@ -53,7 +55,7 @@ After Rampur this service takes the valley road through Luhri and Sunni. To expl
 
 The clock follows distance, so you can take a break. Press **Esc** and choose **Drive from here** to jump to another point in the same direction. **R** retries your current leg. **Sawaari Wars** and **Beat the Clock** use the outward road towards Kalpa.
 
-Both terrain sets travel in the HTML file. The morning route is prepared the first time you choose it. To update a site, replace `index.html`, keep your existing `music/rj/` recordings and add any missing language folders. The [recording brief](music/rj/Pahaadi-FM-Itineraries.txt) contains both itineraries, the hourly cues and Hindi and English scripts.
+Both terrain sets travel in the HTML file. The morning route is prepared the first time you choose it. To update a site, replace `index.html`, upload `places/` and `music/tracks/`, and keep the existing `music/rj/` recordings. The [recording brief](music/rj/Pahaadi-FM-Itineraries.txt) contains both itineraries, the hourly cues and Hindi and English scripts.
 
 ## Pahaadi FM
 
@@ -63,7 +65,7 @@ The player reads the title and artist tags embedded in each track. The artist ma
 
 The home page plays *Valley Ki Dhun* quietly after the first tap, click or keypress. The direction sets the instrumental playlist. The language sets the voice and road signs. RJ Meera hosts the afternoon from 3 to 8 PM. RJ Tara starts at 5 AM and signs off at noon. Broadcasts run on the hour only. Tara first comes on 15 game minutes after the 4:45 AM departure. Her noon sign-off plays 780 m before Shimla. Both journeys end 15 game minutes after the last broadcast. The music level fades to 12% under each voice, then returns. Tunnels briefly weaken reception. Retrying a leg lets you hear the same hours again. Uncheck **RJ announcements** to skip the voice and its volume change. **Radio off** silences both. **M** mutes all game audio.
 
-Pahaadi FM opens the morning run with *Kinnaur First Light* and the afternoon with *Shaam in Shimla*. Each playlist has four original instrumentals inspired by morning or evening ragas. The game shows the raga beside the title in coral. Preview all eight on the home page. They work offline. For a quick sound check, enable **RJ announcements**, open **J → Check announcements**, select a route and a time and choose **Listen**. You can also use **Load MP3s** to audition one language’s files from your device for this session. See [the music guide](music/README.md) for the playlist and home theme. No outside music service or account is required.
+Pahaadi FM opens the morning run with *Kinnaur First Light* and the afternoon with *Shaam in Shimla*. Each playlist has seven original instrumentals inspired by morning or evening ragas. The game shows the raga beside the title in coral. Preview all fourteen on the home page. The standalone edition also includes all fourteen for offline use. For a quick sound check, enable **RJ announcements**, open **J → Check announcements**, select a route and a time and choose **Listen**. You can also use **Load MP3s** to audition one language’s files from your device for this session. See [the music guide](music/README.md) for the playlist and home theme. No outside music service or account is required.
 
 ### Add your recordings
 
@@ -185,6 +187,6 @@ Try Blossom road, Apple orchards, Cliff tunnel and Rock gallery in the departure
 
 ## GitHub Pages
 
-Keep `index.html` and `music/` together at the root of the folder served by Pages. To preview the game with your hourly recordings, run `python3 _source/preview.py` from the extracted directory. The playable HTML includes the scenery, effects, eight original radio tracks and the home theme.
+At the root of your Pages site, keep `index.html` alongside the `places/` and `music/` folders. Keep existing RJ recordings when merging the music folders. No build step is needed. To preview the game with your hourly recordings, run `python3 _source/preview.py` from the extracted directory. The web edition includes the scenery, effects and home theme in the page. Photos, comparison views and radio tracks load on demand from the same site.
 
 See the [source guide](_source/README.md), [credits](CREDITS.txt), [licences](LICENSES.txt) and [backlog](TODO.md).

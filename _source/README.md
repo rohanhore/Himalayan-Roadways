@@ -1,4 +1,4 @@
-# Himalayan Roadways V7.4 source
+# Himalayan Roadways V7.5 source
 
 The playable game is in the repository root. `about.mjs` builds the story list from the route buttons and opens the same briefing pages. Disabled entries have no story or launch action. Edit the files in this directory to change the game.
 
@@ -12,14 +12,18 @@ npm run build
 npm test
 ```
 
-The first command downloads the build dependencies. Run `python3 verify.py` to validate the release assets. The build writes `../index.html`. This file contains all scripts, fonts, scenery, sound effects and the eight built-in radio tracks and the home theme. Open it locally in a recent browser with WebGL 2 and gzip decompression support. Hourly voice recordings are optional and load separately. My Music also works offline. Run `python3 preview.py` here to test the release via localhost.
+The first command downloads the build dependencies. Run `python3 verify.py` to validate the release assets. The build writes `../index.html`. This file contains all scripts, fonts, scenery, sound effects and the home theme. Keep `../music/tracks/` and `../places/` alongside the page for on-demand media. Use `npm run offline` followed by `python3 verify.py --offline` for a single-file edition with all 14 built-in tracks and the photo gallery embedded. Open it locally in a recent browser with WebGL 2 and gzip decompression support. Hourly voice recordings are optional and load separately. My Music also works offline. Run `python3 preview.py` here to test the release via localhost.
+
+## A glimpse of Himachal
+
+`places.json` pairs each photograph with a view rendered from the road at the indicated distance. `about.mjs` assigns thumbnail sources on the first About visit and opens a comparison on tap. The source and licence links are also in [places/CREDITS.txt](../places/CREDITS.txt). Keep the metadata with the JPEGs. The WebP files are in-game images.
 
 ## Morning Errands and Pahaadi FM
 
 - `errands.mjs` defines jobs, budgets, condition loss, stars, the two bonus offers and speed breaker locations. Deadlines use elapsed driving and service seconds. Ratings combine condition and punctuality. The punctuality component decays linearly from full credit at the deadline to zero after an additional 38% of the original time allowance.
 - `errand-world.mjs` adds speed breakers and four rows of stalls only during Morning Errands. `errand-ui.mjs` draws the live load, checkpoint feedback and final review. `drive.mjs` saves a copy of each checkpoint before any optional service.
 - `node test-errands.mjs` checks damage, grading, retry, service charges and both a smooth and a fast simulated drive. These are reproducible runs on one traffic seed.
-- `songs.json` groups eight instrumentals by shift and gives the lead instrument and raga for each piece. `pack.mjs` embeds all eight radio tracks plus the home theme, and `stereo.mjs` sets the order, route openers and track labels. Local files use temporary browser URLs and stay on the player’s device.
+- `songs.json` groups fourteen instrumentals by shift and gives the lead instrument and raga for each piece. `pack.mjs` writes a path or embeds each recording based on the build, and `stereo.mjs` sets the order, route openers and track labels. Local files use temporary browser URLs and stay on the player’s device.
 
 - `cautions.mjs` reads the same surface and speed breaker limits used by the damage model. It only provides speed coaching in Morning Errands. Landslide warnings take priority and include lane guidance.
 - `boards.mjs` refreshes bilingual roadside signs and stands in place. `stereo.mjs` saves the language and RJ preferences independently. Changing the language keeps the current journey’s playlist.

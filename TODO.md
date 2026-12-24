@@ -23,6 +23,12 @@ These concepts are parked for separate modes. Keep Scenic Drive available in cle
 
 - [ ] Explore a separate return journey challenge after the mountain hairpins. Keep this idea for a future version.
 
+## Completed in V7.5
+
+- [x] Add three raga-inspired instrumentals in each direction and keep the existing recordings.
+- [x] Pair five photographs of Himachal with in-game views under About this game.
+- [x] Load the media on demand in the web edition and include it in the offline build.
+
 ## Completed in V7.4
 
 - [x] Reserve driving speed prompts for Morning Errands.

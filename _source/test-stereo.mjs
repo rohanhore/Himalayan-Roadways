@@ -46,7 +46,7 @@ class Audio{
 }
 Object.assign(globalThis,{location:{protocol:'file:'},Audio,
  window:{addEventListener(k,fn){listeners[k]=fn}},document:{createElement:()=>new Element(),addEventListener(){}},
- ASSETS:{homeTheme:'welcome',fm:JSON.parse(fs.readFileSync('songs.json')).map(({file,...track})=>({...track,mp3:file})),tune:'tune'}})
+ ASSETS:{homeTheme:'welcome',fm:JSON.parse(fs.readFileSync('songs.json')).map(({file,...track})=>({...track,src:'music/tracks/'+file+'.mp3'})),tune:'tune'}})
 const state={mode:'menu',muted:false,listen(){this.muted=false},pauseIfDriving(){this.mode='pause'},resume(){this.mode='play'}}
 const player=stereo($,()=>state)
 const [music]=clips
@@ -59,7 +59,7 @@ const r={s:0,stage:0,started:true,splits:[],elapsed:1,cup:{}}
 player.page(r);player.sync()
 assert(music.volume>quiet)
 assert.equal($('track').textContent,'Shaam in Shimla')
-assert.equal($('songs').children.length,4)
+assert.equal($('songs').children.length,7)
 assert.equal($('playingRaga').textContent,'Raga Marwa')
 const level=music.volume
 player.tick(r)
@@ -99,7 +99,7 @@ plays('1500','english');player.rewind(loop);player.page(loop);player.tick(loop);
 const morningPlay=(key,lang='english')=>assert.equal(voice().src,'music/rj/return/'+lang+'/'+key+'.mp3')
 const night={s:0,stage:0,path:{night:true},started:true}
 const opening=clips.length;player.page(night);player.tick(night);assert.equal(clips.length,opening);assert.equal($('track').textContent,'Kinnaur First Light')
-assert.equal($('songs').children.length,4)
+assert.equal($('songs').children.length,7)
 assert.equal($('playingRaga').textContent,'Raga Ahir Bhairav')
 for(const [s,key] of [[634,'0500'],[3400,'0600'],[6239,'0700'],[8943,'0800'],[11575,'0900'],[14060,'1000'],[17100,'1100'],[20220,'1200']]){
  night.s=s;player.tick(night);morningPlay(key);end()
@@ -173,17 +173,21 @@ $('clipTest').click();assert(voice().src.startsWith('blob:'))
 $('clipTest').click();assert(voice().paused)
 $('originals').click()
 assert.equal($('track').textContent,'Shaam in Shimla')
-assert.equal($('songs').children.length,4)
+assert.equal($('songs').children.length,7)
 const rotations=[]
 for(const night of [false,true]){
  const trip={stage:0,s:1,started:true,path:{night}}
  state.mode='play';player.page(trip);player.tick(trip)
  const rotation=new Set()
- for(let i=0;i<8;i++){
+ for(let i=0;i<14;i++){
   assert($('playingRaga').textContent.startsWith('Raga '))
+  const selected=ASSETS.fm.find(song=>song.title===$('track').textContent)
+  assert.equal(selected.src,music.src)
+  assert.equal(selected.shift,night?'morning':'evening')
+  assert.equal('Raga '+selected.raga,$('playingRaga').textContent)
   rotation.add($('track').textContent);music.onended()
  }
- assert.equal(rotation.size,4)
+ assert.equal(rotation.size,7)
  rotations.push(rotation)
 }
 assert(![...rotations[0]].some(s=>rotations[1].has(s)))

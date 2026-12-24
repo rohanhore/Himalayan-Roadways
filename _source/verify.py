@@ -1,6 +1,8 @@
 from pathlib import Path
 import re,base64,json
-html=Path('../index.html').read_text()
+import sys
+offline='--offline' in sys.argv
+html=Path('../Himalayan-Roadways-V7.5.html' if offline else '../index.html').read_text()
 assert 'Test local queue' not in html and 'Render cut' not in html and 'KalpaFrames' not in html and 'QA impact' not in html and 'QA service' not in html
 assert not re.search('<(?:script|link|img|audio|video) [^>]*(?:src|href)=',html)
 overnight=json.loads(html.split('const ASSETS=')[1].split(';\n')[0])['overnight']
@@ -32,16 +34,32 @@ assert 'data-pace' not in html and 'id="pace"' not in html
 assert 'id="headStart"' in html
 assert 'About this game' in html and 'id="storyDisc"' in html and 'id="storyTry"' in html
 assert 'id="breakCheck" class="soon" disabled' in html and '<small>New</small>' not in html
-fm=json.loads(html.split('const ASSETS=')[1].split(';\n')[0])['fm']
-assert len(fm)==8 and len({row['raga'] for row in fm})==8
-assert all(sum(r['shift']==period for r in fm)==4 for period in ['morning','evening'])
+manifest=json.loads(html.split('const ASSETS=')[1].split(';\n')[0])
+def check(url,name,mime):
+ path=Path('..',name)
+ assert path.stat().st_size>10000
+ if offline:
+  prefix='data:'+mime+';base64,'
+  assert url.startswith(prefix) and base64.b64decode(url[len(prefix):])==path.read_bytes()
+ else:assert url==name
+places=manifest['places']
+assert len(places)==len(set(row['id'] for row in places))==5
+assert 'id="photoAlbum"' in html and 'id="postcards"' in html
+for p,desc in zip(places,json.loads(Path('places.json').read_text()),strict=True):
+ assert all(p[k]==v for k,v in desc.items())
+ assert p['author'] and p['source'].startswith('https://commons.wikimedia.org/wiki/File:') and p['terms'].startswith('https://creativecommons.org/licenses/')
+ check(p['photo'],'places/'+p['id']+'.jpg','image/jpeg')
+ check(p['game'],'places/'+p['id']+'-drive.webp','image/webp')
+fm=manifest['fm']
+assert len(fm)==14 and len({row['raga'] for row in fm})==14
+assert all(sum(r['shift']==period for r in fm)==7 for period in ['morning','evening'])
 for row,track in zip(fm,json.loads(Path('songs.json').read_text()),strict=True):
  name=track.pop('file')
  assert all(row[k]==value for k,value in track.items())
- assert base64.b64decode(row['mp3'])==Path('assets/audio/music/'+name+'.mp3').read_bytes()
+ check(row['src'],'music/tracks/'+name+'.mp3','audio/mpeg')
 assert 'Morning Errands' in html and 'Loading the valley' in html
 assert 'Purani Yaadein' not in html and 'Pahaadi Beats' not in html and 'Musafir' not in html
 assert 'raised patch' not in html.lower() and 'Speed breaker' in html
 assert all(k in ids for k in 'tripHindi tripEnglish warHindi warEnglish tripRJ warRJ rjEnabled roadAlert'.split())
-assert base64.b64decode(re.search('"homeTheme":"(.*?)"',html)[1])==Path('assets/audio/music/Valley-Ki-Dhun.mp3').read_bytes()
+assert base64.b64decode(re.search('"homeTheme":"(.*?)"',html)[1])==Path('assets/audio/Valley-Ki-Dhun.mp3').read_bytes()
 print('Release asset validation passed',len(html))

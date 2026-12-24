@@ -7,6 +7,13 @@
     "shift": "morning"
   },
   {
+    "file": "Peo-in-Blue",
+    "title": "Peo in Blue",
+    "artist": "Santoor",
+    "raga": "Lalit",
+    "shift": "morning"
+  },
+  {
     "file": "Chai-at-Karcham",
     "title": "Chai at Karcham",
     "artist": "Sitar",
@@ -14,10 +21,24 @@
     "shift": "morning"
   },
   {
+    "file": "Dhoop-on-the-Sutlej",
+    "title": "Dhoop on the Sutlej",
+    "artist": "Sarod",
+    "raga": "Bhairav",
+    "shift": "morning"
+  },
+  {
     "file": "Jeori-Mist",
     "title": "Jeori Mist",
     "artist": "Sarangi",
     "raga": "Todi",
+    "shift": "morning"
+  },
+  {
+    "file": "Luhri-Chai-Club",
+    "title": "Luhri Chai Club",
+    "artist": "Bansuri",
+    "raga": "Jaunpuri",
     "shift": "morning"
   },
   {
@@ -35,6 +56,13 @@
     "shift": "evening"
   },
   {
+    "file": "Kufri-Golden-Hour",
+    "title": "Kufri Golden Hour",
+    "artist": "Sitar",
+    "raga": "Puriya Dhanashree",
+    "shift": "evening"
+  },
+  {
     "file": "Narkanda-Skies",
     "title": "Narkanda Skies",
     "artist": "Santoor",
@@ -42,10 +70,24 @@
     "shift": "evening"
   },
   {
+    "file": "Rampur-Lights",
+    "title": "Rampur Lights",
+    "artist": "Mandolin",
+    "raga": "Hamsadhwani",
+    "shift": "evening"
+  },
+  {
     "file": "Sutlej-Drift",
     "title": "Sutlej Drift",
     "artist": "Sarod",
     "raga": "Yaman",
+    "shift": "evening"
+  },
+  {
+    "file": "Kinnaur-Ki-Raat",
+    "title": "Kinnaur Ki Raat",
+    "artist": "Bansuri",
+    "raga": "Shuddha Kalyan",
     "shift": "evening"
   },
   {

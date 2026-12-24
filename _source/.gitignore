@@ -4,4 +4,5 @@ __pycache__/
 *.bin
 !track.bin
 qa-preview.html
+Himalayan-Roadways-V7.5.html
 .DS_Store

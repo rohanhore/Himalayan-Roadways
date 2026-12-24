@@ -7,7 +7,7 @@ const data=key=>'data:audio/mpeg;base64,'+ASSETS[key]
 const stamp=t=>Math.floor(t/60)+':'+String(Math.floor(t)%60).padStart(2,'0')
 export function stereo($,state){
  const box=$('musicBox'),music=new Audio(),noise=new Audio(data('tune'))
- const library=ASSETS.fm.map(({title,artist,raga,shift,mp3})=>({title,artist,raga,shift,src:'data:audio/mpeg;base64,'+mp3}))
+ const library=ASSETS.fm
  const evening=library.filter(item=>item.shift==='evening')
  const morning=library.filter(item=>item.shift==='morning')
  const theme={title:'Valley Ki Dhun',artist:'Home theme',raga:'Pahadi',src:data('homeTheme'),home:true}
@@ -24,7 +24,7 @@ export function stereo($,state){
  function setProgramme(){
   list=programme();bag=[];failed.clear()
   index=Math.max(0,list.indexOf(current))
-  $('fmHelp').textContent=run?(homebound()?'Kalpa → Shimla':'Shimla → Kalpa')+' · '+programmeTitle():'Preview both journeys. Each drive plays its own four ragas.'
+  $('fmHelp').textContent=run?(homebound()?'Kalpa → Shimla':'Shimla → Kalpa')+' · '+programmeTitle()+' ('+list.length+')':'Preview both journeys · 7 ragas per drive'
   rows()
  }
  const host=key=>morningSlots.includes(key)?'RJ Tara':'RJ Meera'
