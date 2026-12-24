@@ -38,7 +38,7 @@ export function receipt($,r,check,done,won){
   $('serveInfo').textContent='Service time counts toward every open deadline.'
  }else if(done&&won){
   $('title').textContent=score(e).total>=target?'Morning well spent':'Room to improve'
-  $('chapter').textContent='Morning Errands  /  Shimla · Noon'
+  $('chapter').textContent='Morning Errands  /  Shimla · 12:15 PM'
   $('desc').textContent='Five errands complete. '+(score(e).total>=target?'You met the 3.70-star target.':'Aim for 3.70 stars. Slow down before speed breakers and leave time for stops.')
  }
  let html=check?'':summary(e)

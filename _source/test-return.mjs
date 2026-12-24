@@ -11,15 +11,15 @@ for(let m=0;m<=END;m++){
  const cue=cueAt(m?m-1:null,m,true)
  if(cue)events.push([cue,m])
 }
-assert.deepEqual(events.map(([k])=>k),morningSlots.slice(0,-1))
-assert.deepEqual(events.map(([,m])=>m),[1267,4150,6908,9629,12150,14820,17880])
+assert.deepEqual(events.map(([k])=>k),morningSlots)
+assert.deepEqual(events.map(([,m])=>m),[634,3400,6239,8943,11575,14060,17100,20220])
 await unpack()
 const midday=route(11376)
 const assets=await unpack(true)
 for(const data of Object.values(assets))assert(data.length>0&&data.every(Number.isFinite))
 assert.notDeepEqual(route(11376),midday)
 assert.deepEqual(homeward.km,[0,1900,4900,7800,11000,13300,17100,21000])
-assert.deepEqual(homeward.km.map(homeward.stamp),['04:30','05:15','06:15','07:20','08:30','09:30','10:45','12:00'])
+assert.deepEqual(homeward.km.map(homeward.stamp),['04:45','05:30','06:30','07:35','08:45','09:45','11:00','12:15'])
 for(let s=1;s<=END;s++)assert(returnTime(s)>returnTime(s-1))
 for(const [start,name] of returnStarts){
  const r=new Run(start,false,false,null,42,null,true)

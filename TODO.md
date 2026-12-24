@@ -19,9 +19,16 @@ These concepts are parked for separate modes. Keep Scenic Drive available in cle
 - [ ] Show an early, safe example of how to recognise a duplicate. Repeat each essential clue in the diary and on the road. Make the player’s immediate objective clear even with the radio off.
 - [ ] Prototype a single leg before committing to a full story.
 
-### 3. Brake Fail, Ab Kya? (working title)
+### 3. Break Check
 
 - [ ] Explore a separate return journey challenge after the mountain hairpins. Keep this idea for a future version.
+
+## Completed in V7.4
+
+- [x] Reserve driving speed prompts for Morning Errands.
+- [x] Give each journey four raga-inspired tracks and show the raga names in coral.
+- [x] Move the morning drive to 4:45 AM–12:15 PM and play the noon broadcast before Shimla.
+- [x] Add story previews with links to the playable modes, update the credit and mark Break Check as coming soon.
 
 ## Completed in V7.3
 

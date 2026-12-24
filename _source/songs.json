@@ -1,32 +1,58 @@
 [
-  [
-    "Kinnaur-First-Light",
-    "Kinnaur First Light",
-    "Bansuri · Ahir Bhairav"
-  ],
-  [
-    "Sutlej-Drift",
-    "Sutlej Drift",
-    "Sarod · Yaman"
-  ],
-  [
-    "Narkanda-Skies",
-    "Narkanda Skies",
-    "Santoor · Bhoopali"
-  ],
-  [
-    "Chai-Break",
-    "Chai Break",
-    "Tabla · Kafi"
-  ],
-  [
-    "Kufri-Switchbacks",
-    "Kufri Switchbacks",
-    "Sitar · Desh"
-  ],
-  [
-    "Shaam-in-Shimla",
-    "Shaam in Shimla",
-    "Sarangi · Bageshri"
-  ]
+  {
+    "file": "Kinnaur-First-Light",
+    "title": "Kinnaur First Light",
+    "artist": "Bansuri",
+    "raga": "Ahir Bhairav",
+    "shift": "morning"
+  },
+  {
+    "file": "Chai-at-Karcham",
+    "title": "Chai at Karcham",
+    "artist": "Sitar",
+    "raga": "Deshkar",
+    "shift": "morning"
+  },
+  {
+    "file": "Jeori-Mist",
+    "title": "Jeori Mist",
+    "artist": "Sarangi",
+    "raga": "Todi",
+    "shift": "morning"
+  },
+  {
+    "file": "Sunni-Side-Up",
+    "title": "Sunni Side Up",
+    "artist": "Tabla",
+    "raga": "Alhaiya Bilawal",
+    "shift": "morning"
+  },
+  {
+    "file": "Shaam-in-Shimla",
+    "title": "Shaam in Shimla",
+    "artist": "Sarangi",
+    "raga": "Marwa",
+    "shift": "evening"
+  },
+  {
+    "file": "Narkanda-Skies",
+    "title": "Narkanda Skies",
+    "artist": "Santoor",
+    "raga": "Bhoopali",
+    "shift": "evening"
+  },
+  {
+    "file": "Sutlej-Drift",
+    "title": "Sutlej Drift",
+    "artist": "Sarod",
+    "raga": "Yaman",
+    "shift": "evening"
+  },
+  {
+    "file": "Kalpa-Afterglow",
+    "title": "Kalpa Afterglow",
+    "artist": "Bansuri",
+    "raga": "Kedar",
+    "shift": "evening"
+  }
 ]

@@ -18,7 +18,7 @@ function zones(path){
 }
 const crossings=bumps.map(s=>({start:s-3,end:s+3,limit:breakerLimit,label:'Speed breaker'}))
 export function caution(r){
- if(r.auto||r.fall||r.parked||r.result)return null
+ if(!r.errands||r.auto||r.fall||r.parked||r.result)return null
  const speed=Math.abs(r.v)*3.6
  // Landslides already have a priority speed and lane advisory.
  if(['gravel','block'].includes(r.hazard?.kind)&&r.hazard.s-r.s> -12)return null
@@ -38,7 +38,7 @@ export function caution(r){
   if(x.start-r.s>ahead)break
   consider(x)
  }
- if(r.errands)consider(crossings.find(x=>x.end>=r.s))
+ consider(crossings.find(x=>x.end>=r.s))
  return best
 }
 export function showCaution($,r){

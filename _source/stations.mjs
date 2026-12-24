@@ -25,13 +25,13 @@ export async function tags(file,base){
 // departure (including a sprint segment) starts a new observation interval.
 
 export const slots=['1500','1600','1700','1800','1900','2000']
-// The noon clip doubles as the Shimla arrival. Only the finish screen can request it.
+// Noon is a normal on-road broadcast, 780 metres before Shimla.
 export const morningSlots=['0500','0600','0700','0800','0900','1000','1100','1200']
 export function cueAt(previous,current,morning=false){
  if(morning){
   const now=returnTime(current),last=previous==null?now:returnTime(previous)
   const hour=Math.floor(now/60)
-  if(hour>=5&&hour<=11&&(previous==null?now===hour*60:last<hour*60))return String(hour).padStart(2,'0')+'00'
+  if(hour>=5&&hour<=12&&(previous==null?now===hour*60:last<hour*60))return String(hour).padStart(2,'0')+'00'
   return
  }
  const now=timeAt(current),hour=Math.floor(now/60)

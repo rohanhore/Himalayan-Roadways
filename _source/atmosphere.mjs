@@ -1,5 +1,5 @@
 import {surface} from './mesh.mjs'
-import {returnTime} from './journey.mjs'
+import {schedule,returnTime} from './journey.mjs'
 import {valleyRoad} from './morning-road.mjs'
 import {forestWeather,forestShader} from './forest.mjs'
 import * as T from 'three'
@@ -247,7 +247,8 @@ export function lightWorld(scene,renderer,small,sky,clock,coach){
  const orange=new T.Color(0xff914b),warm=new T.Color(0xffdfaa),day=new T.Color(0xcbe4ff),night=new T.Color(0x809ee3),floor=new T.Color(0xf0d3a4),dark=new T.Color(0x637196)
  function update(s,nodes,nightDrive=false){
   const dir=nightDrive?-1:1
-  const minutes=nightDrive?returnTime(21000-s):0
+  // Keep the same light at each landmark, including sunrise near Karcham.
+  const minutes=nightDrive?270+returnTime(21000-s)-schedule[0]:0
   uniforms.nightArc.value=nightDrive?(minutes-270)/90:0
   const golden=nightDrive?ease(288,366,minutes)*ease(524,382,minutes):ease(6700,15300,s)
   const blue=nightDrive?ease(386,296,minutes):ease(14550,19000,s)

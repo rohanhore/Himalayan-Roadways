@@ -1,6 +1,6 @@
-# Himalayan Roadways V7.3 source
+# Himalayan Roadways V7.4 source
 
-The playable game is in the repository root. Edit the files in this directory to change the game.
+The playable game is in the repository root. `about.mjs` builds the story list from the route buttons and opens the same briefing pages. Disabled entries have no story or launch action. Edit the files in this directory to change the game.
 
 ## Rebuild locally
 
@@ -19,10 +19,10 @@ The first command downloads the build dependencies. Run `python3 verify.py` to v
 - `errands.mjs` defines jobs, budgets, condition loss, stars, the two bonus offers and speed breaker locations. Deadlines use elapsed driving and service seconds. Ratings combine condition and punctuality. The punctuality component decays linearly from full credit at the deadline to zero after an additional 38% of the original time allowance.
 - `errand-world.mjs` adds speed breakers and four rows of stalls only during Morning Errands. `errand-ui.mjs` draws the live load, checkpoint feedback and final review. `drive.mjs` saves a copy of each checkpoint before any optional service.
 - `node test-errands.mjs` checks damage, grading, retry, service charges and both a smooth and a fast simulated drive. These are reproducible runs on one traffic seed.
-- `songs.json` lists the six new instrumentals. The two original recordings retain their titles. `pack.mjs` embeds all eight radio tracks plus the home theme, and `stereo.mjs` sets the order, route openers and track labels. Local files use temporary browser URLs and stay on the player’s device.
+- `songs.json` groups eight instrumentals by shift and gives the lead instrument and raga for each piece. `pack.mjs` embeds all eight radio tracks plus the home theme, and `stereo.mjs` sets the order, route openers and track labels. Local files use temporary browser URLs and stay on the player’s device.
 
-- `cautions.mjs` reads the same surface and speed breaker limits used by the damage model. It looks ahead along the selected direction. Landslide warnings take priority and include lane guidance.
-- `boards.mjs` refreshes bilingual roadside signs and stands in place. `stereo.mjs` saves the language and RJ preferences independently. The instrumental playlist is shared.
+- `cautions.mjs` reads the same surface and speed breaker limits used by the damage model. It only provides speed coaching in Morning Errands. Landslide warnings take priority and include lane guidance.
+- `boards.mjs` refreshes bilingual roadside signs and stands in place. `stereo.mjs` saves the language and RJ preferences independently. Changing the language keeps the current journey’s playlist.
 
 ## Return drive and loading scene
 
@@ -32,7 +32,7 @@ The first command downloads the build dependencies. Run `python3 verify.py` to v
 - `world.mjs` prepares the second terrain on the first homeward departure and switches the active scene. `return-life.mjs` animates the ropeway and roadside activity. `atmosphere.mjs` controls the light from before dawn through noon.
 - `morning-road.mjs` reads the new return terrain profile. `morning-places.mjs` builds the Luhri bridge, farms, mill, nursery and camp. The `night` flag and `overnight/` directory select this terrain for compatibility. `returnTime()` controls the light and radio independently of the terrain name.
 - `riverside.mjs` builds the crop beds, market and Twin Falls. `morning-life.mjs` animates kayaks, cyclists and market deliveries. The `deliveries` list in `morning-road.mjs` sets the four market locations. Rendering, traffic and collision checks share those locations. `tunnels.mjs` closes each mountain portal against the surrounding ground.
-- `stations.mjs` schedules hourly broadcasts on both drives. `stereo.mjs` requests `1200.mp3` only on arrival and looks in `music/rj/return/<language>/`. If cue names change, update `preview.py` as well.
+- `stations.mjs` schedules hourly broadcasts on both drives. `stereo.mjs` requests `1200.mp3` at 20,220 m on the final approach to Shimla and looks in `music/rj/return/<language>/`. If cue names change, update `preview.py` as well.
 - `loading.mjs` embeds two rendered 3D game views at build time. Its animation and reduced-motion rules are in `style.css`.
 - `node test-return.mjs` checks all 40 return starts and retries, verifies the market blockage and drives all seven legs using simulated controls. `node geometry.mjs --overnight` checks road coverage and tyre contact. `node test-tours.mjs` checks all 77 departure options, takeover, analog steering, market clearances and landslide placement. All run as part of `npm test`.
 

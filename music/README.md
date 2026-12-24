@@ -4,22 +4,29 @@ The home page plays *Valley Ki Dhun* after your first tap, click or keypress. Li
 
 ## On the road
 
-Press **J** or tap the radio icon. **Pahaadi FM** plays eight instrumentals. The morning drive opens with *Kinnaur First Light*. The afternoon opens with *Narkanda Skies*. The six new ensemble tracks draw on the moods of the ragas listed below, with room for other instruments to answer the lead.
+Press **J** or tap the radio icon. Preview all eight Pahaadi FM tracks from the home page. On the road each direction has its own four tracks, including in Watch the Drive. The coral label beside each title names the raga that inspired the arrangement. These short pieces take liberties with the classical forms.
 
-| Title | Musical inspiration |
-| --- | --- |
-| Narkanda Skies | Santoor and flute, Bhoopali |
-| Kufri Swing | Original game recording |
-| Sutlej Drift | Sarod, Yaman |
-| Chai Break | Tabla and melody, Kafi |
-| Kinnaur First Light | Bansuri, Ahir Bhairav |
-| Kufri Switchbacks | Sitar, Desh |
-| Sutlej Afterglow | Original game recording |
-| Shaam in Shimla | Sarangi, Bageshri |
+### Kalpa → Shimla · Morning ragas
+
+| Title | Raga | Lead instrument |
+| --- | --- | --- |
+| Kinnaur First Light | Ahir Bhairav | Bansuri |
+| Chai at Karcham | Deshkar | Sitar |
+| Jeori Mist | Todi | Sarangi |
+| Sunni Side Up | Alhaiya Bilawal | Tabla |
+
+### Shimla → Kalpa · Evening ragas
+
+| Title | Raga | Lead instrument |
+| --- | --- | --- |
+| Shaam in Shimla | Marwa | Sarangi |
+| Narkanda Skies | Bhoopali | Santoor |
+| Sutlej Drift | Yaman | Sarod |
+| Kalpa Afterglow | Kedar | Bansuri |
 
 ## Language and voice
 
-Choose **English** or **Hindi** before starting a drive or change the setting under **Radio & road signs** in the player. The language you choose appears first on road signs and sets the voice track. Both languages share the same instrumental music.
+Choose **English** or **Hindi** before starting a drive or change the setting under **Radio & road signs** in the player. The language you choose appears first on road signs and sets the voice track. Both languages use the playlist for your direction.
 
 Uncheck **RJ announcements** to keep the music playing without voice breaks. With announcements on, the music fades to 12% of your chosen volume while the host speaks. Playback speed stays the same. Missing recordings are skipped. Both Pahaadi FM and My Music support hourly announcements.
 

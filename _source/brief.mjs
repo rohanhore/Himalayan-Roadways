@@ -17,9 +17,9 @@ const guides={
  },
  night:{
   title:'Scenic Drive',action:'Drive to Shimla',
-  story:['It’s *4:30 AM* in Kalpa. Most of the town is asleep, the kettle is on and the first bus to Shimla is yours.',
+  story:['It’s *4:45 AM* in Kalpa. Most of the town is asleep, the kettle is on and the first bus to Shimla is yours.',
    'Catch the sunrise by Karcham. After Rampur, follow the Sutlej through Luhri and Sunni, then climb the pine ridge into Shimla.'],
-  objective:['Bring everyone to *Shimla* for lunch. The clock reaches noon as you arrive, however long you take.',
+  objective:['Bring everyone to *Shimla* for lunch. You’ll pull into the stand at *12:15 PM*. The clock follows the road.',
    'Start in Kalpa for all seven legs. For a shorter run, try *Sunrise crossing* or *Lake lookout*.'],
   guide:[controls,horn,'Press [C] twice for Valley View. Headlights come on automatically.'],
   rules:[rocks,'At markets, slow down, let traffic clear and pass the lorry on the right. Eat and repair at dhabas.',
@@ -47,14 +47,14 @@ const guides={
  }
 }
 guides.rideBack={...guides.ride,action:'Ride to Shimla',
- story:['The first bus leaves *Kalpa at 4:30 AM*. You’ve got a window seat and a flask of tea for the descent.',
+ story:['The first bus leaves *Kalpa at 4:45 AM*. You’ve got a window seat and a flask of tea for the descent.',
  'Watch the first light wash over Karcham, then follow the river through wildflowers and busy village markets.'],
- objective:['Ride all the way to *Shimla* by noon or choose a stretch below.',
+ objective:['Ride all the way to *Shimla* at *12:15 PM* or choose a stretch below.',
  'Try *Sunrise crossing* for the river at dawn or *Twin falls* for a view over the cascade.']
 }
 guides.errands={
  title:'Morning Errands',action:'Start the run',
- story:['It’s *4:30 AM in Kalpa*. The first passenger is a grower with six crates of apples and a favour to ask. Can you get them to Sunni Bakery?',
+ story:['It’s *4:45 AM in Kalpa*. The first passenger is a grower with six crates of apples and a favour to ask. Can you get them to Sunni Bakery?',
  'By the time you leave town, the phone is ringing again. A vegetable seller needs a lift for his produce. There’s a school run in Jeori. And someone’s wedding flowers still haven’t left Luhri.'],
  objective:['Reach *Shimla* with an average of *3.70 stars* across five errands. Bring the vegetables to Karcham and the children to school in Rampur.',
  'Leave the apples in Sunni. Collect the bakery order there and take it to Shimla with the marigolds. Pickups and drop-offs happen automatically.'],
@@ -167,7 +167,7 @@ export function briefings($,begin,departures){
  }
  $('briefClose').onclick=()=>d.close()
  $('beginMode').onclick=()=>{d.close();begin(active==='ride',active==='errands'?0:undefined,active==='race',night,active==='errands')}
- for(const box of [d,$('dispatch'),$('info'),$('musicBox')])box.addEventListener('click',e=>{
+ for(const box of [d,$('dispatch'),$('info'),$('musicBox'),$('storyDisc')])box.addEventListener('click',e=>{
   if(e.target!==box)return
   const rect=box.getBoundingClientRect()
   if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom)box.close()

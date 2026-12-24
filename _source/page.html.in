@@ -28,14 +28,14 @@
    <button id="drive"><svg viewBox="0 0 24 24"><path d="m1 20 7-12 4 5 4-8 7 15zM6 12l2 2 2-3"/><circle cx="5" cy="4" r="2"/></svg><span>Scenic Drive</span><i aria-hidden="true">›</i></button><button id="race"><svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="8.5"/><path d="M9 2h6m-3 0v3m0 9 4-4m2-2 2-2"/></svg><span>Beat the Clock</span><i aria-hidden="true">›</i></button><button id="wars"><svg viewBox="0 0 24 24"><path d="M5 22V3m0 1c6-5 8 4 15 0v11c-7 4-9-5-15 0"/></svg><span>Sawaari Wars</span><i aria-hidden="true">›</i></button><button id="ride"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m10 8 6 4-6 4Z" fill="currentColor"/></svg><span>Watch the Drive</span><i aria-hidden="true">›</i></button>
   </section>
   <section class="departure sunrise" aria-label="Kalpa to Shimla">
-   <div class="routeHead"><svg viewBox="0 0 32 32"><path d="M2 24h28M6 28h20M9 24a7 7 0 1 1 14 0M16 13V3m-4 4 4-4 4 4M5 12l3 3m19-3-3 3M2 19l3 1m25-1-3 1"/></svg><div><h2>Kalpa <span>→</span> Shimla</h2><small>4:30 AM – Noon</small></div></div>
-   <button id="driveBack"><svg viewBox="0 0 24 24"><path d="m1 20 7-12 4 5 4-8 7 15zM6 12l2 2 2-3"/><circle cx="5" cy="4" r="2"/></svg><span>Scenic Drive</span><i aria-hidden="true">›</i></button><button id="errands"><svg viewBox="0 0 24 24"><path d="M2 10h20l-2 10H4ZM6 10l4-7m8 7-4-7M9 14v3m6-3v3"/></svg><span>Morning Errands</span><small>New</small><i aria-hidden="true">›</i></button><button id="rideBack"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m10 8 6 4-6 4Z" fill="currentColor"/></svg><span>Watch the Drive</span><i aria-hidden="true">›</i></button>
+   <div class="routeHead"><svg viewBox="0 0 32 32"><path d="M2 24h28M6 28h20M9 24a7 7 0 1 1 14 0M16 13V3m-4 4 4-4 4 4M5 12l3 3m19-3-3 3M2 19l3 1m25-1-3 1"/></svg><div><h2>Kalpa <span>→</span> Shimla</h2><small>4:45 AM – 12:15 PM</small></div></div>
+   <button id="driveBack"><svg viewBox="0 0 24 24"><path d="m1 20 7-12 4 5 4-8 7 15zM6 12l2 2 2-3"/><circle cx="5" cy="4" r="2"/></svg><span>Scenic Drive</span><i aria-hidden="true">›</i></button><button id="errands"><svg viewBox="0 0 24 24"><path d="M2 10h20l-2 10H4ZM6 10l4-7m8 7-4-7M9 14v3m6-3v3"/></svg><span>Morning Errands</span><i aria-hidden="true">›</i></button><button id="breakCheck" class="soon" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.4"/><path d="M12 8v5m0 3v.1M5 4Q-2 12 5 20M19 4q7 8 0 16"/></svg><span>Break Check</span><small>Coming soon</small></button><button id="rideBack"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m10 8 6 4-6 4Z" fill="currentColor"/></svg><span>Watch the Drive</span><i aria-hidden="true">›</i></button>
   </section>
  </div>
  <div class="byline">Made using GPT 6.3 Astra</div>
 </section>
 <div id="legend"><span><kbd>↑</kbd> <kbd>↓</kbd> Speed</span><span><kbd>←</kbd> <kbd>→</kbd> Steer</span><span><kbd>C</kbd> Camera</span><span><kbd>H</kbd> Horn</span></div>
-<button id="about">About this drive</button>
+<button id="about">About this game</button>
 <div id="inGame">
  <div id="progress"><strong id="stretch">River road</strong><small id="distance"></small><div id="bar"><b id="fill"></b></div><div id="meta"></div></div>
  <div id="raceBoard" hidden>
@@ -118,7 +118,7 @@
  <button class="cross" id="musicBack" aria-label="Close radio">×</button>
  <div class="eyebrow"><i></i> Himalayan Roadways</div>
  <h2 id="musicTitle">Pahaadi FM</h2>
- <div id="display"><div class="freq"><i></i></div><small id="bandName"></small><strong id="track"></strong><span id="singer"></span></div>
+ <div id="display"><div class="freq"><i></i></div><small id="bandName"></small><div class="nowSong"><strong id="track"></strong><span id="playingRaga" class="raga" hidden></span></div><span id="singer"></span></div>
  <div id="transport"><button id="musicPrev" aria-label="Previous song"><svg style="transform:rotate(180deg)"><use href="#nextSong"/></svg></button><button id="musicToggle" aria-label="Play or pause"><svg><use id="playIcon" href="#nowPlay"/></svg></button><button id="musicNext" aria-label="Next song"><svg><use href="#nextSong"/></svg></button><input type="range" min="0" max="1000" value="0" id="dial" aria-label="Song position"><small id="fmTime">0:00</small></div>
  <div id="musicSources"><button id="originals">Pahaadi FM</button><button id="myMusic">My Music</button></div>
  <div class="sourceRow"><button id="folderButton">Choose folder</button><button id="fileButton">Add files</button></div>
@@ -150,7 +150,7 @@
  </div><button class="cross" id="briefClose" aria-label="Close introduction">×</button></div>
  <div id="directions" role="group" aria-label="Journey direction" hidden>
    <button id="outward" aria-pressed="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg><span>Shimla → Kalpa<small>3 PM to 8:15 PM</small></span></button>
-   <button id="returnTrip" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M20 15A9 9 0 0 1 9 3a9 9 0 1 0 11 12Z"/><path d="M17 2v6m-3-3h6"/></svg><span>Kalpa → Shimla<small>4:30 AM to noon</small></span></button>
+   <button id="returnTrip" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M20 15A9 9 0 0 1 9 3a9 9 0 1 0 11 12Z"/><path d="M17 2v6m-3-3h6"/></svg><span>Kalpa → Shimla<small>4:45 AM to 12:15 PM</small></span></button>
  </div>
  <div id="aboutMode" class="panels"></div>
  <div class="depart"><div id="choose"><label for="start">Depart from</label><select id="start"></select></div>
@@ -222,17 +222,35 @@
   <button id="goWars" class="primary" autofocus>Start race <svg viewBox="0 0 22 22"><path d="M3 11h16m-7-7 7 7-7 7"/></svg></button></div>
  </div>
 </dialog>
-<dialog id="info"><h2>About this drive</h2><p>Himalayan Roadways · V7.3. Made using GPT 6.3 Astra. Drive a 21 km interpretation of the Shimla–Kalpa road. The daylight changes with distance. Keep left and steer into the bends. Rusty barriers can break in a hard impact. Watch for rockfalls and missing barriers.</p>
-<p><b>Sawaari Wars</b> starts with one head start. Your arrival gap and time spent eating or repairing determine the next departure. Reputation wins, then cash. Earn 5 reputation per passenger and ₹100 at stands or ₹150 roadside. A hit costs 10 HP and 5 reputation, a scrape costs 5 HP and 2 reputation. Repairs cost ₹300 plus ₹20 per missing HP.</p>
-<p>Brake to 12 km/h or less in the yellow left lane. Arrive more than a second ahead to get a better share. Star’s reputation still attracts most of the queue until you catch up. After 16 and 30 seconds you lose more riders. Miss the stop and Star takes everyone. Hold B to look back.</p>
-<p>Press P or tap an offer to brake and board. Brake manually to cancel. Groups with luggage are usually safer. Some riders cause a dispute later, costing 30 seconds while Star keeps driving. Stay below 45 km/h on gravel and 35 on loose rocks to avoid a 3-point penalty. Check traffic and pass a striped roadblock on the right.</p>
-<p><b>Landslides</b> jolt both axles. Slow to 45 km/h or less before the rubble or the bus will roll, even on the clear side.</p>
-<p><b>Beat the Clock</b> opens in the driver’s seat. The timer starts with your first pedal input. Beat the deadline for the next checkpoint. Carry up to 10 seconds forward. Pass on the right without contact for 2 extra seconds. A crash costs 3 seconds and 10 HP, or 5 HP at the roadside. At each dhaba, repair for 10 seconds or eat and repair for 18 seconds. Below 25% driver energy, steering gets slightly slower. At zero health, the bus breaks down.</p>
-<p><b>Morning Errands</b> starts in Kalpa at 4:30 AM. Aim for 3.70 stars over five deliveries. Each countdown starts at pickup and measures driving and service time. Follow the advance alerts. Hold 45 km/h or less over speed breakers, ruts and gravel, or 50 on patched tarmac. The right panel shows each completed rating and your average. At Karcham and Rampur, extra jobs cost 8 seconds to load and earn a 0.10 bonus for at least 4 stars.</p>
-<p><b>Scenic Drive</b> offers the afternoon drive to Kalpa and the morning service via Luhri and Sunni. Leave Kalpa at 4:30 AM and reach Shimla at noon. Both routes keep traffic and damage with no deadline. <b>Watch the drive</b> works in both directions. Tap or click Take control to drive, or press Enter. On touchscreens, slide your left thumb sideways on the wheel while holding Drive or Brake with your right.</p>
-<p>Drive with the arrows or WASD. Tap to steer, hold ↓ to reverse and press Space for the handbrake. Press H to sound the horn and ask traffic ahead to make room. C changes camera. Esc pauses. R retries the leg. M toggles sound. J opens Pahaadi FM. K plays or pauses, [ and ] change tracks, and − or + changes the volume. Choose a folder to play local files in My Music.</p>
-<p>A light steering assist helps through bends. Ease off before hairpins and tap the opposite key to straighten out.</p>
-<p>Press J for Pahaadi FM. Choose Hindi or English for the radio and the top line on road signs. Switch off RJ announcements for music alone. Meera hosts the afternoon show from 3 to 8 PM. Tara takes the morning shift from 5 AM to noon. Add your recordings to hear the hourly broadcasts. Retrying a leg replays its cues. Missing files are skipped.</p><button class="primary" id="close">Back</button></dialog>
+<dialog id="info" aria-labelledby="aboutTitle">
+ <div id="aboutVista">
+  <div class="eyebrow">About this game</div>
+  <h2 id="aboutTitle">Himalayan Roadways</h2>
+  <button class="cross" id="close" aria-label="Close about this game" autofocus>×</button>
+ </div>
+ <div class="aboutCopy">
+  <p>Welcome aboard! Take the afternoon bus from Shimla to Kalpa, or catch the first one back. Each 21 km journey reimagines a stretch of the Indian Himalayas, from apple orchards and roadside dhabas to the hairpins high above the Sutlej. There’s a window seat for you, too.</p>
+  <p>When I first saw <a href="https://stradapassosera.com/" target="_blank" rel="noopener noreferrer">Strada Passo Sera</a>, a drive from the Alps to the coast, I wondered what it would feel like to take a local bus through Himachal instead. I built the road, then started wondering who was waiting at the next stop. A farmer with a delivery? A rival after your passengers? That’s how one scenic drive grew into several ways to play.</p>
+  <div class="storyHeading"><h3>Pick a story</h3><span>Tap a mode to explore</span></div>
+  <div id="storyList"></div>
+  <section id="basics">
+   <h3>Driving basics</h3>
+   <p>Keep left. Use the arrow keys or <b>WASD</b> to accelerate, brake and steer. Hold <b>↓</b> or <b>S</b> at a stop to reverse. On a phone, drag the wheel and hold a pedal.</p>
+   <ul><li><b>H</b> Sound the horn to ask for room</li><li><b>Space</b> Handbrake</li><li><b>C</b> Change camera</li><li><b>J</b> Pahaadi FM</li><li><b>R</b> Retry this leg</li><li><b>Esc</b> Pause or resume</li></ul>
+  </section>
+ </div>
+</dialog>
+<dialog id="storyDisc" aria-labelledby="storyName" aria-describedby="storyText">
+ <div id="storyVista" aria-hidden="true"></div>
+ <div class="discInner">
+  <div id="storyBadge" aria-hidden="true"></div>
+  <div id="storyDirection"></div>
+  <h2 id="storyName"></h2>
+  <p id="storyText"></p>
+  <button class="primary" id="storyTry">Wanna try? <span aria-hidden="true">→</span></button>
+  <button id="storyBack">Back to stories</button>
+ </div>
+</dialog>
 </main>
 <!--LOADER-->
 <!--CREDITS-->

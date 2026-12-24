@@ -30,11 +30,14 @@ gentle.s=1110
 assert.equal(roadWarning(gentle).dist,0)
 gentle.s=1450
 assert.equal(roadWarning(gentle).limit,45)
-// Approaching the end of a 50 zone, give the driver time for the adjacent 45.
-const boundary=new Run(0,false,false,null,42)
-boundary.s=14580
-assert.equal(roadWarning(boundary).limit,45)
-boundary.hazard={s:14600,kind:'gravel'}
+// The cargo guide belongs only to Morning Errands, even at the same location.
+for(const r of [new Run(0,false,false,null,42),new Run(0,false,true,null,42),new Run(0,false,false,null,42,null,true),new Run(0,true,false,null,42,null,true)]){
+ for(let s=0;s<21000;s+=5){r.s=s;assert.equal(roadWarning(r),null)}
+}
+const boundary=fresh()
+boundary.s=1110
+assert.equal(roadWarning(boundary).limit,50)
+boundary.hazard={s:1120,kind:'gravel'}
 assert.equal(roadWarning(boundary),null)
 for(const type of [2,4,5]){
  const r=fresh()

@@ -1,6 +1,6 @@
 {
   "name": "himalayan-roadways",
-  "version": "7.3.0",
+  "version": "7.4.0",
   "dependencies": {
     "esbuild": "0.25.9",
     "music-metadata": "13.6.5",

@@ -1,4 +1,4 @@
-Himalayan Roadways V7.3
+Himalayan Roadways V7.4
 India Bus Ride by Alcappuccino (CC0)
 https://freesound.org/people/Alcappuccino/sounds/263623/
 https://creativecommons.org/publicdomain/zero/1.0/
@@ -8,8 +8,10 @@ Rendering uses Three.js.
 Typefaces include Barlow Condensed, DM Sans, Eczar and Fraunces.
 The landscape, route distances and roadside landmarks are artistic interpretations.
 
-Kufri Swing and Sutlej Afterglow are the original AI-generated game instrumentals. Their recordings are unchanged.
-Six new raga-inspired pieces were generated with OpenAI Sound and mastered for driving. Valley Ki Dhun, the home theme, blends a new flute recording generated with OpenAI Sound with an excerpt from Kinnaur First Light. All nine MP3s are included.
+The scenic drive was inspired by Strada Passo Sera at https://stradapassosera.com/
+
+Eight original raga-inspired instrumentals were generated with OpenAI Sound. Kinnaur First Light, Narkanda Skies and Sutlej Drift retain their previous recordings. Chai at Karcham, Jeori Mist, Sunni Side Up, Shaam in Shimla and Kalpa Afterglow have new recordings for these two playlists.
+Valley Ki Dhun, the home theme, combines a flute recording generated with OpenAI Sound with an excerpt from Kinnaur First Light.
 RJ Meera and RJ Tara are fictional hosts. Hourly voice recordings are supplied separately. The game includes a generated tuning effect. No rival ad or third-party song is included.
 The local player uses music-metadata and the dependencies listed in LICENSES.txt.
 Made using GPT 6.3 Astra.

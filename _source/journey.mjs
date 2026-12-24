@@ -9,7 +9,7 @@ export const outbound={
 // 'night' is the terrain-bank flag inherited from V6.8. Daylight follows returnTime.
 const back=valley.km.map(s=>END-s).reverse()
 const leg=s=>Math.max(0,Math.min(6,back.findLastIndex(start=>start<=s)))
-export const schedule=[270,315,375,440,510,570,645,720]
+export const schedule=[285,330,390,455,525,585,660,735]
 export function returnTime(s){
  const i=leg(s)
  return lerp(schedule[i],schedule[i+1],clamp((s-back[i])/(back[i+1]-back[i])))

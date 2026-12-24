@@ -46,7 +46,7 @@ class Audio{
 }
 Object.assign(globalThis,{location:{protocol:'file:'},Audio,
  window:{addEventListener(k,fn){listeners[k]=fn}},document:{createElement:()=>new Element(),addEventListener(){}},
- ASSETS:{homeTheme:'welcome',fm:JSON.parse(fs.readFileSync('songs.json')).map(([mp3,title,artist])=>({mp3,title,artist})),kufri:'first',sutlej:'second',tune:'tune'}})
+ ASSETS:{homeTheme:'welcome',fm:JSON.parse(fs.readFileSync('songs.json')).map(({file,...track})=>({...track,mp3:file})),tune:'tune'}})
 const state={mode:'menu',muted:false,listen(){this.muted=false},pauseIfDriving(){this.mode='pause'},resume(){this.mode='play'}}
 const player=stereo($,()=>state)
 const [music]=clips
@@ -58,6 +58,9 @@ state.mode='play'
 const r={s:0,stage:0,started:true,splits:[],elapsed:1,cup:{}}
 player.page(r);player.sync()
 assert(music.volume>quiet)
+assert.equal($('track').textContent,'Shaam in Shimla')
+assert.equal($('songs').children.length,4)
+assert.equal($('playingRaga').textContent,'Raga Marwa')
 const level=music.volume
 player.tick(r)
 const voice=()=>clips.at(-1)
@@ -96,10 +99,36 @@ plays('1500','english');player.rewind(loop);player.page(loop);player.tick(loop);
 const morningPlay=(key,lang='english')=>assert.equal(voice().src,'music/rj/return/'+lang+'/'+key+'.mp3')
 const night={s:0,stage:0,path:{night:true},started:true}
 const opening=clips.length;player.page(night);player.tick(night);assert.equal(clips.length,opening);assert.equal($('track').textContent,'Kinnaur First Light')
-for(const [s,key] of [[1266.667,'0500'],[4150,'0600'],[6907.70,'0700'],[9628.58,'0800'],[12150,'0900'],[14820,'1000'],[17880,'1100']]){
- night.s=s;player.tick(night);morningPlay(key);if(key!=='1100')end()
+assert.equal($('songs').children.length,4)
+assert.equal($('playingRaga').textContent,'Raga Ahir Bhairav')
+for(const [s,key] of [[634,'0500'],[3400,'0600'],[6239,'0700'],[8943,'0800'],[11575,'0900'],[14060,'1000'],[17100,'1100'],[20220,'1200']]){
+ night.s=s;player.tick(night);morningPlay(key);end()
 }
-finish(night,21000,'arrived');morningPlay('1100');end();morningPlay('1200');end()
+let heardNoon=clips.length
+finish(night,21000,'arrived')
+assert.equal(clips.length,heardNoon)
+state.mode='play'
+for(const auto of [true,false]){
+ const finalLeg={auto,s:17100,stage:6,path:{night:true},started:true}
+ player.page(finalLeg)
+ for(let attempt=0;attempt<2;attempt++){
+  if(attempt){finalLeg.s=17100;player.rewind(finalLeg);player.page(finalLeg)}
+  player.tick(finalLeg);morningPlay('1100');end()
+  const prior=clips.length
+  finalLeg.s=20219.99;player.tick(finalLeg);assert.equal(clips.length,prior)
+  finalLeg.s=20220;player.tick(finalLeg);morningPlay('1200');assert(!voice().paused)
+  finalLeg.s=20999;player.tick(finalLeg);assert.equal(clips.length,prior+1)
+  if(!attempt)end()
+ }
+ const total=clips.length
+ finish(finalLeg,21000,'arrived')
+ assert(!voice().paused);end();assert.equal(clips.length,total)
+ state.mode='play'
+}
+const skipped={s:20290,stage:6,path:{night:true},started:true}
+const countSkipped=clips.length
+player.page(skipped);player.tick(skipped);finish(skipped,21000,'arrived')
+assert.equal(clips.length,countSkipped)
 state.mode='play'
 const late={s:13300,stage:5,path:{night:true},started:true}
 const before=clips.length
@@ -143,8 +172,22 @@ $('localClips').onchange({target:{files:[new File([mp3],'1500.mp3'),plain]}})
 $('clipTest').click();assert(voice().src.startsWith('blob:'))
 $('clipTest').click();assert(voice().paused)
 $('originals').click()
-assert.equal($('track').textContent,'Narkanda Skies')
-assert.equal($('songs').children.length,8)
+assert.equal($('track').textContent,'Shaam in Shimla')
+assert.equal($('songs').children.length,4)
+const rotations=[]
+for(const night of [false,true]){
+ const trip={stage:0,s:1,started:true,path:{night}}
+ state.mode='play';player.page(trip);player.tick(trip)
+ const rotation=new Set()
+ for(let i=0;i<8;i++){
+  assert($('playingRaga').textContent.startsWith('Raga '))
+  rotation.add($('track').textContent);music.onended()
+ }
+ assert.equal(rotation.size,4)
+ rotations.push(rotation)
+}
+assert(![...rotations[0]].some(s=>rotations[1].has(s)))
+state.mode='pause'
 $('pickFolder').onchange({target:{files:[plain,tagged]}})
 for(let i=0;i<20&&$('singer').textContent!=='Test Singer';i++)await new Promise(resolve=>setTimeout(resolve,5))
 assert.equal($('track').textContent,'पहाड़ी सफ़र')

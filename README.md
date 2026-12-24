@@ -1,12 +1,14 @@
-# Himalayan Roadways V7.3
+# Himalayan Roadways V7.4
 
 Open `index.html` in a browser with WebGL 2. Select a mode to see the story, objective, driving guide and rules. Each direction covers a fictional 21 km in seven legs.
+
+Open **About this game** and tap a mode to read its short story. **Wanna try?** opens the matching departure page. **Break Check** is a preview of the name only and cannot be played yet.
 
 Before you start any mode, choose **English** or **Hindi** under **Radio & road signs**. Your choice sets the language of the hourly show and the larger top line of roadside signs. The second language appears below. Uncheck **RJ announcements** for music alone. You can change both settings with **J** during a drive.
 
 ## Morning Errands
 
-Choose **Kalpa → Shimla** and then **Morning Errands**. You leave at 4:30 AM with six crates of apples. Stop at each checkpoint to see who is waiting, check your ratings and choose what to do next. The bus handles pickups and drop-offs automatically.
+Choose **Kalpa → Shimla** and then **Morning Errands**. You leave at 4:45 AM with six crates of apples. Stop at each checkpoint to see who is waiting, check your ratings and choose what to do next. The bus handles pickups and drop-offs automatically.
 
 | Pick up | Take to | Time allowed | What matters most |
 | --- | --- | --- | --- |
@@ -20,7 +22,7 @@ The daylight clock follows the route. Each job has its own countdown in driving 
 
 Watch **On board** for condition or comfort. The **Delivered** panel on the right shows the running rating and each completed job. Small screens show the latest job and overall rating. Pause for the full list.
 
-The road alert counts down the distance to rough surfaces and speed breakers. Coral means slow down. Blue means hold your speed at or below the limit until you clear the hazard. Keep to **45 km/h** on speed breakers, gravel and rutted earth, and **50 km/h** on patched tarmac. Brake early and ease into corners. Gravel, ruts, sudden braking, fast turns and impacts lower the percentages. A repair restores the bus. It cannot fix the cargo. Press **R** or pause and choose **Retry this leg** to return to the last stop with your original cargo, time and ratings.
+Only Morning Errands shows speed guidance as you drive. Its road alert counts down the distance to rough surfaces and speed breakers. Coral means slow down. Blue means hold your speed at or below the limit until you clear the hazard. Keep to **45 km/h** on speed breakers, gravel and rutted earth, and **50 km/h** on patched tarmac. Brake early and ease into corners. Gravel, ruts, sudden braking, fast turns and impacts lower the percentages. A repair restores the bus. It cannot fix the cargo. Press **R** or pause and choose **Retry this leg** to return to the last stop with your original cargo, time and ratings.
 
 Each job earns a fractional rating out of five. Aim for **3.70** across the five regular jobs. Karcham offers honey jars for Jeori. Rampur offers pears for Luhri. Each extra job takes 8 seconds to load. A rating of at least 4.00 on an extra adds 0.10 to your average, capped at five stars. Tick the box before choosing Continue or a service.
 
@@ -36,18 +38,18 @@ Choose **Kalpa → Shimla** and then **Scenic Drive**. Leave **Depart from** set
 
 Follow the tea gardens down to the ropeway and Karcham’s arched bridge. Watch for kayaks on the river. Lorries unload crates on the left at **Produce market**, **Fruit exchange**, **Marigold market** and **Peach market**. Slow down, let oncoming vehicles through and pass on the right. Move back left once the bus clears the cones. The **Valley of flowers** opens into a wildflower meadow by the river. At **Twin falls**, try Valley View to see the stream pass beneath the bridge. Around the farms, look for cyclists, terraced slopes and yellow school buses.
 
-After Rampur this service takes the valley road through Luhri and Sunni. To explore a short stretch, try **Sunrise crossing** for Karcham at 6 AM, **River mill** for the turning waterwheel, **Luhri bridge** for the suspension cables, or **Lake lookout** for the paragliders. The bus starts in Scenic Chase. Press **C** once for the driver’s seat or twice for Valley View. **F** toggles local mist and forest light.
+After Rampur this service takes the valley road through Luhri and Sunni. To explore a short stretch, try **Sunrise crossing** for Karcham at 6:15 AM, **River mill** for the turning waterwheel, **Luhri bridge** for the suspension cables, or **Lake lookout** for the paragliders. The bus starts in Scenic Chase. Press **C** once for the driver’s seat or twice for Valley View. **F** toggles local mist and forest light.
 
 | Stop | Game time | Distance |
 | --- | --- | --- |
-| Kalpa | 4:30 AM | 0 km |
-| Reckong Peo | 5:15 AM | 1.9 km |
-| Karcham | 6:15 AM | 4.9 km |
-| Jeori | 7:20 AM | 7.8 km |
-| Rampur | 8:30 AM | 11 km |
-| Luhri | 9:30 AM | 13.3 km |
-| Sunni | 10:45 AM | 17.1 km |
-| Shimla | Noon | 21 km |
+| Kalpa | 4:45 AM | 0 km |
+| Reckong Peo | 5:30 AM | 1.9 km |
+| Karcham | 6:30 AM | 4.9 km |
+| Jeori | 7:35 AM | 7.8 km |
+| Rampur | 8:45 AM | 11 km |
+| Luhri | 9:45 AM | 13.3 km |
+| Sunni | 11:00 AM | 17.1 km |
+| Shimla | 12:15 PM | 21 km |
 
 The clock follows distance, so you can take a break. Press **Esc** and choose **Drive from here** to jump to another point in the same direction. **R** retries your current leg. **Sawaari Wars** and **Beat the Clock** use the outward road towards Kalpa.
 
@@ -59,9 +61,9 @@ Press **J** or use the radio icon. Select **Pahaadi FM** for the built-in tracks
 
 The player reads the title and artist tags embedded in each track. The artist may be a band, composer or performer, depending on how the file was tagged. For untagged songs, use `Artist - Title.mp3` or `01 Artist - Title.mp3`. A plain filename supplies just the title. MP3 is the simplest option. Other audio formats depend on the browser.
 
-The home page plays *Valley Ki Dhun* quietly after the first tap, click or keypress. Both languages share the same instrumental playlist. RJ Meera hosts the afternoon from 3 to 8 PM. RJ Tara starts at 5 AM and signs off at noon. Broadcasts run on the hour only. The first half hour in Kalpa has no presenter, and the 8:15 PM arrival has no extra clip. The music level fades to 12% under each voice, then returns. Tunnels briefly weaken reception. Retrying a leg lets you hear the same hours again. Uncheck **RJ announcements** to skip the voice and its volume change. **Radio off** silences both. **M** mutes all game audio.
+The home page plays *Valley Ki Dhun* quietly after the first tap, click or keypress. The direction sets the instrumental playlist. The language sets the voice and road signs. RJ Meera hosts the afternoon from 3 to 8 PM. RJ Tara starts at 5 AM and signs off at noon. Broadcasts run on the hour only. Tara first comes on 15 game minutes after the 4:45 AM departure. Her noon sign-off plays 780 m before Shimla. Both journeys end 15 game minutes after the last broadcast. The music level fades to 12% under each voice, then returns. Tunnels briefly weaken reception. Retrying a leg lets you hear the same hours again. Uncheck **RJ announcements** to skip the voice and its volume change. **Radio off** silences both. **M** mutes all game audio.
 
-Pahaadi FM opens the morning run with *Kinnaur First Light* and the afternoon with *Narkanda Skies*. The eight built-in instrumentals work offline. For a quick sound check, enable **RJ announcements**, open **J → Check announcements**, select a route and a time and choose **Listen**. You can also use **Load MP3s** to audition one language’s files from your device for this session. See [the music guide](music/README.md) for the playlist and home theme. No outside music service or account is required.
+Pahaadi FM opens the morning run with *Kinnaur First Light* and the afternoon with *Shaam in Shimla*. Each playlist has four original instrumentals inspired by morning or evening ragas. The game shows the raga beside the title in coral. Preview all eight on the home page. They work offline. For a quick sound check, enable **RJ announcements**, open **J → Check announcements**, select a route and a time and choose **Listen**. You can also use **Load MP3s** to audition one language’s files from your device for this session. See [the music guide](music/README.md) for the playlist and home theme. No outside music service or account is required.
 
 ### Add your recordings
 

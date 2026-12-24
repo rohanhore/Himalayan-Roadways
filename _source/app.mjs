@@ -2,6 +2,7 @@ import {touchControls} from './touch.mjs'
 let clearTouches=()=>{}
 import {entry,share,cash,extraFare,accept} from './contest.mjs'
 import {outbound,homeward,returnStarts} from './journey.mjs'
+import {aboutGame} from './about.mjs'
 import {briefings} from './brief.mjs'
 import {raceMenu,raceHud,raceSheet} from './wars-ui.mjs'
 import {Resolution} from './adaptive.mjs'
@@ -246,8 +247,8 @@ function advisory(){
     const target=r.cup?35:slideLimit
     const speed=(abs(r.v)*3.6>target?'Brake to ':'Hold ≤ ')+target+' km/h'
     const lane=h.kind==='block'?' · Pass right':''
-    if(h.hit&&r.d<.6)return 'Blocked · Reverse, then pass right · ≤ 45 km/h'
-    return 'Landslide'+metres+' · '+speed+lane
+    if(h.hit&&r.d<.6)return 'Blocked · Reverse, then pass right'+(r.errands?' · ≤ 45 km/h':'')
+    return 'Landslide'+metres+(r.errands?' · '+speed:'')+lane
    }
    const label=h.kind==='market'?'Market delivery':h.kind==='barricade'?'Star’s roadblock':'Road works'
    if(h.hit&&r.d<.6)return 'Blocked · Reverse, then pass right'
@@ -261,8 +262,8 @@ function advisory(){
  const gap=gaps.find(([a,b])=>a-s<94&&s<b)
  if(gap)return 'Missing barrier on the '+(gap[2]<0?'left':'right')
  const weak=frail.find(([a,b])=>a-s<69&&s<b)
- if(weak)return 'Weak rail on the '+(weak[2]<0?'left':'right')+'  ·  Slow down'
- if(bends.some(c=>c-s>57&&c-s<130))return 'Hairpin ahead  ·  Slow down'
+ if(weak)return 'Weak rail on the '+(weak[2]<0?'left':'right')+(r.errands?'  ·  Slow down':'')
+ if(bends.some(c=>c-s>57&&c-s<130))return r.errands?'Hairpin ahead  ·  Slow down':'Hairpin ahead'
  if(tunnel(x,43)&&!tunnel(x))return 'Tunnel  ·  Automatic lights'
  if(r.rail)return 'Steer away from the roadside'
  if(r.started&&r.fleet.some(c=>c.dir===1&&c.s-s>11&&c.s-s<60&&!c.yieldFor&&r.d<-.45))return 'H  ·  Sound the horn to ask for room'
@@ -354,7 +355,7 @@ function page(next){
    action='Continue  ↵'
   }
   if(done){
-   title=({arrived:r.cup?.format==='trial'?'Kufri practice complete':night?'Noon in Shimla':'Welcome to Kalpa',late:'Time’s up',broken:'Bus breakdown',toppled:'Bus overturned',fell:'Over the edge'})[r.result]
+   title=({arrived:r.cup?.format==='trial'?'Kufri practice complete':night?'Welcome to Shimla':'Welcome to Kalpa',late:'Time’s up',broken:'Bus breakdown',toppled:'Bus overturned',fell:'Over the edge'})[r.result]
    const remaining=clock(r.clock)+' to spare'
    desc=won?((END-startAt)/1000).toFixed(2)+' km from your departure · '+(r.timed?remaining:stampAt(END)):
     ({late:'You ran out of time before '+towns[r.stage+1]+'. A clean pass earns 2 seconds.',broken:'The bus has no health left. Repair at a checkpoint to restore 100 HP.',toppled:'You crossed the landslide at '+Math.ceil(abs(r.fall?.v||0)*3.6)+' km/h. Slow to 45 km/h or less before the loose rocks.',fell:r.fall?.rail?'The rusty rail gave way. Brake before weak sections and leave a little space at the edge.':'The bus went through a gap in the barrier. Watch for the striped posts.'})[r.result]
@@ -537,14 +538,14 @@ function wire(){
  $('engineLevel').oninput=e=>engineGain=Number(e.target.value)/100
  $('hornLevel').oninput=e=>hornGain=Number(e.target.value)/100
  $('sound').onclick=()=>{muted=!muted;sound()}
- $('about').onclick=()=>{$('info').showModal();radio.sync()};$('info').onclose=()=>radio.sync();$('close').onclick=()=>$('info').close()
+ aboutGame($,radio)
  if(!document.fullscreenEnabled)$('full').hidden=true
  $('full').onclick=()=>{(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>{})}
  document.querySelectorAll('[data-pos]').forEach(b=>b.onclick=()=>begin(run.auto,Number(b.dataset.pos),false,run.path.night))
  clearTouches=touchControls($,input,release,value=>{keys.analog=value})
  const map={KeyW:'up',KeyS:'down',KeyA:'left',KeyD:'right',ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',Space:'space',KeyB:'back',KeyH:'horn'}
  window.addEventListener('keydown',e=>{
-  if(loading||e.altKey||e.ctrlKey||e.metaKey||$('info').open||$('musicBox').open||$('dispatch').open||$('brief').open)return
+  if(loading||e.altKey||e.ctrlKey||e.metaKey||$('storyDisc').open||$('info').open||$('musicBox').open||$('dispatch').open||$('brief').open)return
   const k=e.code
   if(e.target===$('dial')&&k!=='Tab')$('dial').blur()
   if(['INPUT','SELECT'].includes(e.target.tagName)&&e.target!==$('dial')&&k!=='Escape')return;
