@@ -4,7 +4,7 @@ import {parseBlob} from 'music-metadata'
 
 export const stations=[
  ['91.2 FM','Pahaadi Beats','pahaadi'],['94.3 FM','Musafir','musafir'],
- ['98.6 FM','Purani Yaadein','yaadein'],['TAPE','My Cassette'],['NH 05','Roadways Originals']
+ ['98.6 FM','Purani Yaadein','yaadein'],['LOCAL','My Music'],['NH 05','Pahaadi FM']
 ]
 export function fileInfo(name){
  const base=name.split('/').pop().replace(/\.[^./]+$/,'').replaceAll('_',' ').trim()

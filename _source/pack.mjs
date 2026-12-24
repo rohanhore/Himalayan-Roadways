@@ -23,6 +23,7 @@ art.sutlej=b64(assets+'audio/music/Sutlej-Afterglow.mp3')
 art.tune=b64("../music/effects/tune.mp3")
 let license=read(assets+'LICENSES.txt')+'\n\n'+read(assets+'Fraunces-OFL.txt')+read(assets+'Tag-Licenses.txt')
 let code=(await build({entryPoints:['app.mjs'],bundle:true,format:'iife',minify:true,target:'es2020',write:false,define:{__TEST__:JSON.stringify(qa)}})).outputFiles[0].text
+art.fm=JSON.parse(read('songs.json')).map(([name,title,instrument])=>({title,artist:instrument,mp3:b64(assets+'audio/music/'+name+'.mp3')}))
 let src=read('page.html.in').replace('<!--LOADER-->',loadingScene).replace('/*STYLE*/',()=>css).replace('/*JS*/',()=>('const ASSETS='+JSON.stringify(art)+';\n'+code).replace(/<\/script/gi,'<\\/script'))
 src=src.replace('<!--CREDITS-->',()=>'<template>'+license.replaceAll('&','&amp;').replaceAll('<','&lt;')+'</template>')
 fs.writeFileSync(qa?'qa-preview.html':'../index.html',src)

@@ -6,10 +6,13 @@ const data=key=>'data:audio/mpeg;base64,'+ASSETS[key]
 const stamp=t=>Math.floor(t/60)+':'+String(Math.floor(t)%60).padStart(2,'0')
 export function stereo($,state){
  const box=$('musicBox'),music=new Audio(),noise=new Audio(data('tune'))
- const stationsUI=[...$('stations').children],http=/^https?:$/.test(location.protocol)
- const house=[{title:'Kufri Swing',artist:'Himalayan Roadways',src:data('kufri')},{title:'Sutlej Afterglow',artist:'Himalayan Roadways',src:data('sutlej')}]
- const theme={title:'Home · Shimla',artist:'Himalayan Roadways',src:'music/home/theme.mp3',home:true}
- const homeTrack=location.protocol==='file:'?{...house[1],home:true}:theme
+ const stationsUI=[...$('stations').children,$('myMusic')],http=/^https?:$/.test(location.protocol)
+ const legacy=[{title:'Kufri Ki Chaal',artist:'Himalayan Roadways',src:data('kufri')},{title:'Sutlej Ke Us Paar',artist:'Himalayan Roadways',src:data('sutlej')}]
+ const newTracks=ASSETS.fm.map(({title,artist,mp3})=>({title,artist,src:'data:audio/mpeg;base64,'+mp3}))
+ const [flute,sarod,santoor,tabla,sitar,sarangi]=newTracks
+ const house=[santoor,legacy[0],sarod,tabla,flute,sitar,legacy[1],sarangi]
+ const theme={title:'Valley theme',artist:'Himalayan Roadways',src:'music/home/theme.mp3',home:true}
+ const homeTrack=location.protocol==='file:'?{...legacy[1],home:true}:theme
  let enabled=read('on',true),rj=read('rj',true),shuffle=read('random',false),level=read('level',28)
  let band=4,list=house,index=0,tape=[],current=null,opened=false,manual=false,paused=false
  let seen=new Set(),lastS=null,departure=null,run=null,leg=-1,wasTunnel=false,duck=false,announce='',compact,duckTimer,serial=0
@@ -29,10 +32,25 @@ export function stereo($,state){
  const allowed=()=>enabled&&canHear()&&!paused
  const display=()=>current?.title||'Choose a station'
  const singer=()=>current?.artist||''
+ let target=-1,fade=0,bag=[]
+ function gain(next){
+  if(target===next)return
+  target=next
+  if(typeof requestAnimationFrame!=='function'){music.volume=next;return}
+  cancelAnimationFrame(fade)
+  const start=performance.now(),initial=music.volume,duration=next<initial?155:540
+  if(!next||target===initial||!music.src||music.paused){music.volume=next;return}
+  function move(now){
+   const fraction=Math.max(0,Math.min(1,(now-start)/duration))
+   music.volume=initial+(next-initial)*fraction
+   if(fraction<1)fade=requestAnimationFrame(move)
+  }
+  fade=requestAnimationFrame(move)
+ }
  function volume(){
   const g=level/100,base=state().mode==='menu'&&!box.open?.46:state().mode==='checkpoint'?.46:1
-  music.volume=g*base*Math.min(duck?.24:1,announce?.50:1,wasTunnel?.24:1)
-  if(voice)voice.volume=Math.min(.97,g*1.56)
+  gain(g*base*Math.min(duck?.24:1,announce?.12:1,wasTunnel?.24:1))
+  if(voice)voice.volume=Math.min(1,g*3.1)
   noise.volume=g*.38
  }
  function update(){
@@ -56,7 +74,16 @@ export function stereo($,state){
   $('display').style.setProperty('--mark',[14,38,69,89,49][band]+'%')
   stationsUI.forEach((b,i)=>b.setAttribute('aria-pressed',String(band===i)))
   $('originals').setAttribute('aria-pressed',String(band===4))
-  $('songs').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-current',String(current?.home?current.title===list[i]?.title:i===index)))
+  const active=current?.home?list.findIndex(song=>song.title===current.title):index
+  const queue=$('songs')
+  if(queue._active!==active||queue._row!==queue.children[active]){
+   queue._active=active;queue._row=queue.children[active]
+   queue.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-current',String(i===active)))
+   if(box.open&&queue._row){
+    const top=queue._row.getBoundingClientRect?.().top
+    if(top!==undefined)queue.scrollTop+=top-queue.getBoundingClientRect().top-(queue.clientHeight-queue._row.offsetHeight)/2
+   }
+  }
  }
  function show(){
   update();clearTimeout(compact)
@@ -68,7 +95,7 @@ export function stereo($,state){
   for(const [i,item] of list.entries()){
    const b=document.createElement('button')
    b.textContent=(i+1)+'  ·  '+item.title+(item.artist?' — '+item.artist:'')
-   b.onclick=()=>{manual=true;play(i)}
+   b.onclick=()=>{manual=true;bag=[];play(i)}
    $('songs').append(b)
   }
  }
@@ -123,13 +150,25 @@ export function stereo($,state){
    return {src:'music/'+stations[n][2]+'/'+code+'.mp3',title:'Track '+code,artist:'',remote:true}
   })
   if(n!==3)remember('band',n)
-  $('fmHelp').textContent=n===3?tape.length+' local tracks · Your files stay on this device.':n===4?'Two original instrumentals. Choose a folder to play your own music.':'Tuning in…'
-  rows();play(0,user);if(user)staticSound()
+  $('fmHelp').textContent=n===3?tape.length+' local tracks · Your files stay on this device.':n===4?'Eight instrumentals · Choose a folder to play your own music.':'Tuning in…'
+  bag=[];rows();play(n===4&&homebound()?house.indexOf(flute):0,user);if(user)staticSound()
  }
  function advance(delta=1,user=true){
   if(!list.length||current?.home){choose(4,user);return}
   let i=index
-  if(shuffle&&list.length>1&&delta>0)i=(i+Math.floor(Math.random()*(list.length-1)))%list.length
+  if(shuffle&&list.length>1&&delta>0){
+   if(!bag.length){
+    bag=list.map((_,j)=>j).filter(j=>j!==index&&!failed.has(j))
+    for(let k=bag.length-1;k>0;k--){
+     const j=Math.floor(Math.random()*(k+1))
+     ;[bag[k],bag[j]]=[bag[j],bag[k]]
+    }
+   }
+   while(bag.length){
+    const j=bag.pop()
+    if(!failed.has(j)&&j!==index){play(j,user);return}
+   }
+  }
   for(let k=0;k<list.length;k++){
    i=(i+delta+list.length)%list.length
    if(!failed.has(i)){play(i,user);return}
@@ -143,7 +182,7 @@ export function stereo($,state){
  music.onerror=()=>{if(current&&music.error)unplayable()}
  function unplayable(){
   if(current===theme){
-   current={...house[1],home:true};changeSource(current.src);update();return
+   current={...legacy[1],home:true};changeSource(current.src);update();return
   }
   failed.add(index)
   if(failed.size<list.length){advance(1,false);return}
@@ -151,7 +190,7 @@ export function stereo($,state){
    const msg=band===3?'No playable tracks in this selection.':'This station has no playable files yet.'
    const previous=band
    choose(4,false);if(previous!==3)remember('band',4)
-   $('fmHelp').textContent=msg+' Playing Roadways Originals.'
+   $('fmHelp').textContent=msg+' Playing Pahaadi FM.'
   }else{paused=true;$('fmHelp').textContent='Audio unavailable. Try another file.';update()}
  }
  music.ontimeupdate=()=>{
@@ -164,7 +203,7 @@ export function stereo($,state){
  }
  $('dial').oninput=e=>{if(Number.isFinite(music.duration))music.currentTime=music.duration*e.target.value/1000}
  $('musicLevel').oninput=e=>setVolume(+e.target.value)
- $('shuffle').onchange=e=>{shuffle=e.target.checked;remember('random',shuffle)}
+ $('shuffle').onchange=e=>{bag=[];shuffle=e.target.checked;remember('random',shuffle)}
  function toggle(){
   if(!current){choose(4);return}
   if(!enabled){enabled=true;paused=false;remember('on',true)}
@@ -204,7 +243,10 @@ export function stereo($,state){
   if(replace)folderVersion++
   const id=folderVersion,offset=replace?0:tape.length
   tape=replace?batch:tape.concat(batch)
-  choose(3)
+  if(!replace&&band===3&&current?.file){
+   bag=[];list=tape;rows();update()
+   $('fmHelp').textContent=tape.length+' local tracks · Your files stay on this device.'
+  }else choose(3)
   for(let i=0;i<batch.length;i++){
    const item=batch[i]
    Object.assign(item,await tags(item.file,item))
@@ -347,7 +389,7 @@ export function stereo($,state){
   if(!opened)boot()
   if(r!==run){
    rewind(r)
-   if(enabled&&!manual&&!paused)choose(read('band',4),false)
+   if(enabled&&!manual&&!paused)choose(4,false)
   }
   if(leg!==r.stage){
    leg=r.stage;lastS=r.s;departure=cueAt(null,r.s,homebound())
@@ -376,7 +418,7 @@ export function stereo($,state){
  box.addEventListener('keydown',e=>{if(key(e.code)){e.preventDefault();e.stopPropagation()}})
  $('fmHelp').textContent='Choose a music folder or add individual files. Audio stays on your device.'
  update()
- return {open,sync,advance,toggle,rewind,page,tick,key,display:()=>!enabled?'Radio off':announce?host(announce)+' · Pahaadi FM':(band===3?'Tape':stations[band][0])+' · '+display(),duck(){
+ return {speaking:()=>!!announce&&!voice?.paused,open,sync,advance,toggle,rewind,page,tick,key,display:()=>!enabled?'Radio off':announce?host(announce)+' · Pahaadi FM':(band===3?'My Music':stations[band][0])+' · '+display(),duck(){
   duck=true;clearTimeout(duckTimer);volume();duckTimer=setTimeout(()=>{duck=false;volume()},650)
  }}
 }

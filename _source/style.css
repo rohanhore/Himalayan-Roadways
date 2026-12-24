@@ -703,3 +703,139 @@ body.touchDrive #hint{max-width:78vw;text-align:center;white-space:normal}
  body.touchDrive #speed span{font-size:10px}
  body.touchDrive #aux button{width:42px}
 }
+
+/* Two timetables share the mountain view. */
+body[data-page=menu] #home{width:min(754px,91vw);transform:translate(-50%,-48%);max-height:79vh;overflow:auto;scrollbar-width:thin;touch-action:pan-y;padding:5px}
+body[data-page=menu] #home h1{font-size:clamp(42px,min(7.4vw,9.6vh),88px);line-height:1.06;margin:1.1vh 0 3.8vh;letter-spacing:-.055em}
+#routes{display:grid;grid-template-columns:1fr 1fr;gap:clamp(10px,1.6vw,22px);text-shadow:none;text-align:left}
+.departure{--ink:#ffb095;background:linear-gradient(145deg,#202944ef,#101931f5);backdrop-filter:blur(9px);border:1px solid #eeeaff57;border-radius:17px;padding:0 17px 11px;display:flex;flex-direction:column}
+.departure.sunrise{--ink:#99dcff;background:linear-gradient(145deg,#1f3653ed,#0d1a31f5)}
+.routeHead{display:flex;align-items:center;gap:14px;padding:clamp(12px,2.6vh,23px) 4px;margin-bottom:4px;border-bottom:1px solid #fff3}
+.routeHead h2{font:700 clamp(24px,2.6vw,32px)/1 Title;letter-spacing:-.012em;margin:0 0 4px}
+.routeHead small{font:14px Body;color:#d9def4}
+.routeHead span,.routeHead svg,#routes button svg{color:var(--ink)}
+.routeHead span{font:23px Arial}
+.routeHead svg{height:36px;width:36px;stroke-width:2}
+#routes button{background:none;border:none;color:#f9f7ff;border-radius:8px;min-width:0;width:100%;font:600 clamp(14px,1.96vh,17px) Body;gap:14px;justify-content:flex-start;height:clamp(39px,6.55vh,56px);padding:0 9px;transition:background .14s,color .14s}
+#routes button i{font:24px Arial;color:#c1cee1;margin-left:auto}
+#routes button svg{width:21px;height:21px}
+#routes button small{color:#14233c;font:700 12px Title;text-transform:uppercase;letter-spacing:.08em;background:var(--ink);border-radius:4px;padding:2px 6px}
+#routes button:is(:hover,:focus-visible){background:#c5d7ff21;color:var(--ink)}
+#routes button:is(#ride,#rideBack){margin-top:auto;color:#d2defa;font-weight:400}
+#routes button:is(#ride,#rideBack):hover{color:var(--ink)}
+#home .byline{margin:2vh auto 0}
+#musicSources{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+#musicSources button{background:#0c1437aa;border-radius:7px;border:1px solid #a7c9ff44;height:37px;font-weight:bold}
+#moreFM{margin:10px 0 7px;font-size:13px;color:#dce5ff}
+#moreFM summary{cursor:pointer;margin-bottom:6px}
+#stations{grid-template-columns:1fr 1fr 1fr}
+#stations button{padding:6px 8px;font-size:12px}
+#manifest{position:absolute;top:3.8vh;right:3.1vw;margin-top:54px;background:#101830e8;border:1px solid #fff4;padding:8px 12px;width:290px;border-radius:10px;pointer-events:none}
+.tripHead,.billTotal,.drop>div:first-child{display:flex;align-items:center;justify-content:space-between}
+.tripHead{font:700 13px Title;text-transform:uppercase;letter-spacing:.11em;color:#a2d9ff}
+#manifest.warn .tripHead,.parcel time.low{color:#ff9e91}
+.parcel{display:grid;grid-template-columns:1.2fr 1fr 34px 48px;align-items:center;gap:4px;margin-top:4px;font:13px Body;font-variant-numeric:tabular-nums}
+.parcel b:last-of-type,.parcel time{text-align:right}
+.parcel span{color:#ccdaf5}
+.parcel time{font-weight:bold}
+body.errands[data-page=checkpoint] .sheet{width:min(426px,93vw);max-height:93vh;padding:20px 24px}
+body.errands[data-page=checkpoint] h2{margin:12px 0 7px;font-size:36px}
+body.errands #desc{margin:8px 0 12px}
+#receipt{font-size:14px;line-height:1.42;text-align:left}
+#receipt small{font-size:13px;color:#c5d4ec}
+.billTotal{font:bold 18px Body;color:#afddff}
+.drop{border-top:1px solid #ffffff2e;padding:8px 0}
+.rating{white-space:nowrap;color:#ffc0ac;font-variant-numeric:tabular-nums}
+.rating span{font:17px Arial;background:linear-gradient(to right,#ffab96 var(--grade),#53647d var(--grade));background-clip:text;color:transparent}
+.reply{margin:4px 0;color:#f0f3ff}
+.reply strong{color:#9edcff}
+.extra{background:#24385e;display:flex;cursor:pointer;gap:10px;align-items:center;padding:9px 12px;border-radius:9px;font-size:13px;margin-bottom:10px}
+.extra b{color:#aedcff;font-size:14px}
+.extra input{accent-color:#ffae98;height:20px;width:20px;flex-shrink:0;cursor:pointer}
+.loadList{padding:7px 11px 10px;background:#0d142a9e;border-radius:9px;margin:9px 0}
+.loadList .parcel{grid-template-columns:1.2fr 1.2fr 36px 48px}
+@media(max-width:730px) and (min-height:541px){
+ body[data-page=menu] #home{width:min(94vw,430px);max-height:81vh;top:51%;transform:translate(-50%,-50%)}
+ body[data-page=menu] #home h1{font-size:clamp(32px,9vw,40px);margin:4px 0 14px}
+ #routes{grid-template-columns:auto;gap:10px}
+ .routeHead{padding:11px 7px;gap:9px}
+ .routeHead>div{display:flex;align-items:center;justify-content:space-between;flex:1}
+ .routeHead h2{font-size:clamp(18px,5vw,23px);margin:0}
+ .routeHead span{font-size:16px}
+ .routeHead small{font-size:clamp(10px,2.8vw,13px)}
+ .routeHead svg{width:24px;height:24px}
+ .departure{padding:0 10px 6px}
+ #routes button{height:clamp(36px,5.45vh,47px);font-size:15px}
+ #legend{display:none}
+ #home .byline{margin-top:10px;font-size:11px}
+}
+@media(max-height:635px) and (min-width:731px),(max-height:540px){
+ #home .eyebrow,#legend{display:none}
+ body[data-page=menu] #home{width:min(696px,96vw);max-height:78vh;top:52%}
+ body[data-page=menu] #home h1{font-size:clamp(24px,6.5vh,38px);margin:0 0 2vh}
+ .routeHead{padding:7px 4px;gap:8px}
+ .routeHead h2{font-size:22px;margin:0}
+ .routeHead small{font-size:11px}
+ .routeHead svg{width:26px;height:26px}
+ .departure{padding:0 9px 5px}
+ #routes button{height:clamp(30px,8.5vh,43px);font-size:14px;gap:9px}
+ #home .byline{margin-top:6px;font-size:11px}
+}
+@media(max-width:920px){
+ #manifest{width:244px;padding:6px 9px;margin-top:45px}
+ .parcel{font-size:12px;gap:2px;grid-template-columns:1.2fr 1fr 31px 42px}
+ .errands #hint{max-width:45vw}
+}
+@media(max-width:630px) and (min-height:491px){
+ .errands #schedule{display:none}
+ .errands #progress{width:min(47vw,195px);min-width:0;padding:7px}
+ .errands #distance{display:none}
+ .errands #meta{font-size:10px}
+ .errands #condition{top:calc(3.8vh + 84px)}
+ .errands #manifest{margin-top:45px;width:45vw;padding:7px}
+ .errands #manifest .parcel{grid-template-columns:auto 31px 39px;font-size:11px}
+ #manifest .parcel span{display:none}
+ .errands #hint{top:calc(3.8vh + 134px);max-width:87vw}
+}
+@media(max-height:490px){
+ body.errands #condition{top:calc(3.8vh + 76px)}
+ body.errands #hint{bottom:23vh;top:auto;font-size:11px}
+ .errands #schedule{top:3.8vh;left:50%;right:auto;transform:translateX(-50%)}
+ .errands #manifest{margin-top:41px}
+}
+
+body.errands .sheet{scroll-padding-bottom:66px;scrollbar-width:thin}
+body.errands #buttons{position:sticky;bottom:-2px;background:#121b35;box-shadow:0 0 0 9px #121b35;border-top:1px solid #adbde336;padding-top:8px;z-index:2}
+body.errands[data-page=checkpoint] #service{display:grid;grid-template-columns:1fr 1fr;column-gap:12px}
+body.errands #service :is(#serveInfo,#healthRow,#serviceHint){grid-column:1/-1}
+body.errands #healthRow{margin:8px 0 2px;gap:8px}
+body.errands #healthRow b{padding:6px 3px}
+body.errands #service button,body.errands #service #repair{gap:5px;padding:7px 0;font-size:13px;min-height:40px}
+body.errands #service button small{font-size:11px}
+body.errands #serviceHint,body.errands #journeyLog{margin:7px 0 12px}
+body.errands[data-page=done] .sheet{width:min(555px,93vw)}
+body.errands[data-page=done] .drop{padding:6px 0}
+body.errands[data-page=done] #stats{margin:14px 0 6px;padding-top:10px}
+@media(max-width:760px){
+ body.errands #schedule{display:none}
+ body.errands #manifest{right:3vw}
+ body.errands #hint{top:calc(3.8vh + 130px);bottom:auto;max-width:89vw}
+}
+@media(max-width:470px){
+ body.errands[data-page=checkpoint] .sheet{padding:16px}
+ body.errands #service kbd{display:none}
+ body.errands .loadList{padding:7px}
+ .loadList .parcel{font-size:11px;grid-template-columns:1fr 1fr 31px 36px}
+ body.errands[data-page=done] .sheet{padding:18px}
+ body.errands[data-page=done] h2{font-size:33px}
+}
+@media(max-height:490px){
+ body.errands #hint{top:auto;bottom:21vh;max-width:43vw}
+ body.errands[data-page=checkpoint] .sheet{padding:13px 18px}
+ body.errands #buttons button{height:38px}
+}
+@media(max-height:480px) and (max-width:740px){
+ .errands #manifest{width:212px}
+ .errands #manifest .parcel{grid-template-columns:1fr 33px 42px}
+ .errands #manifest .parcel span{display:none}
+}

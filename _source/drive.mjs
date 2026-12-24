@@ -1,3 +1,4 @@
+import {startErrands,copyErrands,depart,handoff,damage,ride} from './errands.mjs'
 import {deliveries} from './morning-road.mjs'
 import {curbTick,loseTrust,quote,accounts,dispatch,service,settle,sabotage,moveStar,rivalContact,copyCup} from './contest.mjs'
 import {outbound,homeward} from './journey.mjs'
@@ -109,8 +110,9 @@ function patch(s){
  return Math.exp(-x*x*1.4)*(.65+.32*sin(n*3.77))-.28*Math.exp(-((x-1.6)**2)/1.2)
 }
 export class Run{
- constructor(s=0,auto=false,timed=false,save=null,seed=(Math.random()*4294967296)>>>0,cup=null,night=false){
+ constructor(s=0,auto=false,timed=false,save=null,seed=(Math.random()*4294967296)>>>0,cup=null,night=false,errands=false){
   this.path=(save?.night||night)&&!timed&&!cup&&!save?.cup?homeward:outbound
+  this.errands=copyErrands(save?.errands)??(errands&&this.path.night&&!auto&&s===0?startErrands():null)
   this.cup=copyCup(save?.cup||cup);this.rival=null
   this.splits=save?.splits?.slice()||[]
   this.origin=s;this.timed=timed;this.auto=auto&&!timed;this.boarding=null
@@ -190,6 +192,7 @@ export class Run{
     if(this.cup&&this.shockMark!==h.s&&abs(this.v)>35/3.6){
      this.shockMark=h.s;loseTrust(this,3)
     }
+    if(this.errands)damage(this,Math.max(0,abs(this.v)*3.6-25)*.21,'Loose rocks')
     this.axle=axle;this.shock=.39
     this.shake=max(this.shake,.23+abs(this.v)*.032)
     this.v*=.94
@@ -221,7 +224,7 @@ export class Run{
  }
  savePoint(){
   const {s,stage,hp,hits,passes,clock,elapsed,energy,seed,railCount,pending,lastGrant,lastCarry}=this
-  this.save={night:this.path.night,cup:copyCup(this.cup),splits:this.splits.slice(),s,stage,hp,hits,passes,clock,elapsed,energy,seed,railCount,pending,lastGrant,lastCarry}
+  this.save={errands:copyErrands(this.errands),night:this.path.night,cup:copyCup(this.cup),splits:this.splits.slice(),s,stage,hp,hits,passes,clock,elapsed,energy,seed,railCount,pending,lastGrant,lastCarry}
  }
  retry(){
   const r=new Run(this.origin,this.auto,this.timed,this.save)
@@ -232,6 +235,7 @@ export class Run{
   if(this.cup&&fix&&quote(this.hp)>accounts(this)[0].net)return false
   if(!this.pending||typeof cost!=='number'||(fix&&this.hp===100)||this.timed&&this.clock<=cost)return false
   this.pending=false;this.elapsed+=cost
+  if(this.errands)depart(this)
   if(this.timed)this.clock-=cost
   const rivalDelay=this.cup?service(this,fix):0
   if(fix)this.hp=100
@@ -256,6 +260,7 @@ export class Run{
  }
  hit(hp){
   if(this.result)return
+  if(this.errands)damage(this,hp*1.26,hp===10?'Collision':'Scrape')
   if(this.cup)this.cup.loss+=hp===10?5:2
   this.hp=max(0,this.hp-hp);this.hits++;this.shake=hp===10?1:.58
   if(this.timed)this.clock-=3
@@ -492,6 +497,7 @@ export class Run{
    this.vx=this.v*sin(this.heading)
   }
   if(!this.auto)this.energy=max(0,this.energy-abs(next-this.s)*.0086)
+  const before=this.s,decel=this.brake?(old-this.v)/dt:0
   this.d+=this.vx*dt;this.s=next
   if(this.s===0&&this.v<0)this.v=0
   if(!this.auto)this.edge(dt)
@@ -508,11 +514,12 @@ export class Run{
   if(this.cup&&!this.result)rivalContact(this)
   if(this.result)return this.result
   this.steer=smooth(this.steer,clamp(this.auto?turn*17:this.wheel,-1,1),7)
+  if(this.errands)ride(this,dt,before,decel,turn,type)
   const drift=clamp(turn*this.v*this.v,-13,13),travel=clamp(speed/14)
   const front=type===4?patch(u+dir*3.04):0,rear=type===4?patch(u-dir*2.8):0
   this.shock=max(0,this.shock-dt)
   const kick=sin((.39-this.shock)*23)*this.shock*(.20+.31*clamp(speed/12))
-  this.jolt=(front+rear)*.083*travel+kick
+  this.jolt=((front+rear)*.083*travel+kick)*(this.errands?1.38:1)
   const sway=type===5?.032*sin(.32*this.s)*travel:0
   this.roll=smooth(this.roll,clamp(drift*.005+this.steer*.016+sway,-.075,.075),4.8)
   this.pitch=smooth(this.pitch,clamp((this.v-old)/dt*.0029,-.032,.017)+(front-rear)*.021*travel+kick*this.axle*.72,12)
@@ -520,9 +527,10 @@ export class Run{
    settle(this,dt)
    return this.result
   }
-  if(this.s>END-.18){this.s=END;this.splits.push(split(this,true));return this.end('arrived')}
+  if(this.s>END-.18){this.s=END;if(this.errands)handoff(this,7);this.splits.push(split(this,true));return this.end('arrived')}
   if(this.stage<6&&this.s>=this.next){
    this.stage++
+   if(this.errands)handoff(this,this.stage)
    this.splits.push(split(this))
    const grant=legSeconds[this.stage]
    this.lastCarry=this.timed?min(carryMax,this.clock):0

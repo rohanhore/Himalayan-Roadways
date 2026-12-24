@@ -1,4 +1,4 @@
-# Himalayan Roadways V7.1 source
+# Himalayan Roadways V7.2 source
 
 The playable game is in the repository root. Edit the files in this directory to change the game.
 
@@ -12,7 +12,14 @@ npm run build
 npm test
 ```
 
-The first command downloads the build dependencies. Run `python3 verify.py` to validate the release assets. The build writes `../index.html`. This file contains all scripts, fonts, scenery, sound effects and the two built-in instrumentals. Open it locally in a recent browser with WebGL 2 and gzip decompression support. The numbered station tracks and home MP3 use a web origin. My Cassette also works offline. Run `python3 preview.py` here to test the release via localhost.
+The first command downloads the build dependencies. Run `python3 verify.py` to validate the release assets. The build writes `../index.html`. This file contains all scripts, fonts, scenery, sound effects and the eight built-in instrumentals. Open it locally in a recent browser with WebGL 2 and gzip decompression support. The numbered station tracks and home MP3 use a web origin. My Music also works offline. Run `python3 preview.py` here to test the release via localhost.
+
+## Morning Errands and Pahaadi FM
+
+- `errands.mjs` defines jobs, budgets, condition loss, stars, the two bonus offers and raised patch locations. Deadlines use elapsed driving and service seconds. Ratings combine condition and punctuality. The punctuality component decays linearly from full credit at the deadline to zero after an additional 38% of the original time allowance.
+- `errand-world.mjs` adds raised patches and four rows of stalls only during Morning Errands. `errand-ui.mjs` draws the live load, checkpoint feedback and final review. `drive.mjs` saves a copy of each checkpoint before any optional service.
+- `node test-errands.mjs` checks damage, grading, retry, service charges and both a smooth and a fast simulated drive. These are reproducible runs on one traffic seed.
+- `songs.json` lists the six new instrumentals. The original two audio files keep their old filenames. `pack.mjs` embeds all eight, and `stereo.mjs` sets the order, route openers and track labels. Local files use temporary browser URLs and stay on the player’s device.
 
 ## Return drive and loading scene
 

@@ -36,7 +36,7 @@ const guides={
   title:'Watch the Drive',action:'Take a seat',
   story:['It’s your day off. Someone else has the keys to the bus, and you’ve finally got that window seat.','The light changes along the route, from afternoon in Shimla to the first stars above Kalpa.'],
   objective:['Enjoy the ride. Choose where to join the bus below.','For the best river views, start at *River lookout*. For the full journey, start in *Shimla*.'],
-  guide:['Press [C] to change cameras. Two presses from Scenic Chase give you the wide Valley View.','Press [J] for Pahaadi FM. Choose a station or load your own songs with My Cassette.'],
+  guide:['Press [C] to change cameras. Two presses from Scenic Chase give you the wide Valley View.','Press [J] for Pahaadi FM. Choose a station or load your own songs with My Music.'],
   rules:['The driver steers, brakes and continues through every checkpoint. You can pause with [Esc].','Click *Take control* or press [Enter] to drive from here. Use the arrows to drive and [H] to sound the horn.']
  },
  wars:{
@@ -52,6 +52,16 @@ guides.rideBack={...guides.ride,action:'Ride to Shimla',
  objective:['Ride all the way to *Shimla* by noon or choose a stretch below.',
  'Try *Sunrise crossing* for the river at dawn or *Twin falls* for a view over the cascade.']
 }
+guides.errands={
+ title:'Morning Errands',action:'Start the run',
+ story:['It’s *4:30 AM in Kalpa*. The first passenger is a grower with six crates of apples and a favour to ask. Can you get them to Sunni Bakery?',
+ 'By the time you leave town, the phone is ringing again. A vegetable seller needs a lift for his produce. There’s a school run in Jeori. And someone’s wedding flowers still haven’t left Luhri.'],
+ objective:['Reach *Shimla* with an average of *3.70 stars* across five errands. Bring the vegetables to Karcham and the children to school in Rampur.',
+ 'Leave the apples in Sunni. Collect the bakery order there and take it to Shimla with the marigolds. Pickups and drop-offs happen automatically.'],
+ guide:[controls,horn,'Check *On board* for each destination, condition and time left. A + means you’re late. Brake early and cross raised patches at *30 km/h or less*.',rocks],
+ rules:['Hard braking, fast bends, rough roads and impacts cost stars. The school values comfort, the florist wants intact garlands and the vegetable seller cares most about time.',
+ 'Late deliveries still count. Meals and repairs use time. Optional jobs take *8 seconds* to load. Each one rated 4 stars or better adds *0.10* to your average, up to 5 stars.']
+}
 const headings=['Story','Objective','Guide','Rules']
 const icons=[
  'M12 6Q6 2 2 5v14q4-3 10 1 6-4 10-1V5q-5-3-10 1v14',
@@ -64,7 +74,7 @@ function postcard(mode){
  const node=document.createElement('div')
  node.className='raceArt'
  node.setAttribute('aria-hidden','true')
- const dusk=mode==='ride'||mode==='night'||mode==='rideBack',apples=mode==='race'
+ const dusk=mode==='errands'||mode==='ride'||mode==='night'||mode==='rideBack',apples=mode==='race'
  const tree=(x,y,s)=>'<path transform="translate('+x+' '+y+') scale('+s+')" fill="#182345" d="M0 0l-14 25 8-4-14 21 10-3-15 24 21-6v15h8V57l21 6-15-24 10 3-14-21 8 4Z"/>'
  const light=dusk?'#fff4db':'#fff3cd'
  const scene=dusk?'<circle cx="409" cy="27" r="26" fill="#66689d"/>':
@@ -127,6 +137,7 @@ export function briefings($,begin,departures){
  let active,night=false
  const saved=[0,0]
  function describe(){
+  if(active==='errands'){$('routeDetail').textContent='Kalpa to Shimla · 21 km · Five errands';return}
   const {km,towns,section}=night?homeward:outbound
   const s=Number($('start').value),i=section(s),left=km[i+1]-s
   saved[+night]=s
@@ -136,8 +147,9 @@ export function briefings($,begin,departures){
  $('start').onchange=describe
  function setDirection(back){
   night=back
-  const key=night?(active==='ride'?'rideBack':'night'):active,guide=guides[key]
-  $('directions').hidden=active==='race'
+  const key=active==='errands'?'errands':night?(active==='ride'?'rideBack':'night'):active,guide=guides[key]
+  $('directions').hidden=true
+  $('choose').hidden=active==='errands'
   $('outward').setAttribute('aria-pressed',String(!night))
   $('returnTrip').setAttribute('aria-pressed',String(night))
   departures('start',night);$('start').value=saved[+night]
@@ -148,13 +160,13 @@ export function briefings($,begin,departures){
  }
  $('outward').onclick=()=>setDirection(false)
  $('returnTrip').onclick=()=>setDirection(true)
- for(const key of ['race','drive','ride'])$(key).onclick=()=>{
-  active=key;setDirection(key!=='race'&&night)
+ for(const [id,key,back] of [['race','race',false],['drive','drive',false],['ride','ride',false],['driveBack','drive',true],['rideBack','ride',true],['errands','errands',true]])$(id).onclick=()=>{
+  active=key;setDirection(back)
   d.showModal();d.scrollTop=0
   $('beginMode').focus({preventScroll:true})
  }
  $('briefClose').onclick=()=>d.close()
- $('beginMode').onclick=()=>{d.close();begin(active==='ride',undefined,active==='race',night)}
+ $('beginMode').onclick=()=>{d.close();begin(active==='ride',active==='errands'?0:undefined,active==='race',night,active==='errands')}
  for(const box of [d,$('dispatch'),$('info'),$('musicBox')])box.addEventListener('click',e=>{
   if(e.target!==box)return
   const rect=box.getBoundingClientRect()

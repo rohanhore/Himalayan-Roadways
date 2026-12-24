@@ -47,14 +47,14 @@ class Audio{
 }
 Object.assign(globalThis,{location:{protocol:'file:'},Audio,
  window:{addEventListener(k,fn){listeners[k]=fn}},document:{createElement:()=>new Element(),addEventListener(){}},
- ASSETS:{kufri:'first',sutlej:'second',tune:'tune'}})
-$('stations').replaceChildren(...Array.from({length:4},()=>new Element()))
+ ASSETS:{fm:JSON.parse(fs.readFileSync('songs.json')).map(([mp3,title,artist])=>({mp3,title,artist})),kufri:'first',sutlej:'second',tune:'tune'}})
+$('stations').replaceChildren(...Array.from({length:3},()=>new Element()))
 const state={mode:'menu',muted:false,listen(){this.muted=false},pauseIfDriving(){this.mode='pause'},resume(){this.mode='play'}}
 const player=stereo($,()=>state)
 const [music]=clips
 assert(music.paused)
 listeners.pointerdown()
-assert.equal($('track').textContent,'Sutlej Afterglow')
+assert.equal($('track').textContent,'Sutlej Ke Us Paar')
 const quiet=music.volume
 state.mode='play'
 const r={s:0,stage:0,started:true,splits:[],elapsed:1,cup:{}}
@@ -65,7 +65,7 @@ player.tick(r)
 const voice=()=>clips.at(-1)
 const plays=(file,lang='hindi')=>assert.equal(voice().src,'music/rj/'+lang+'/'+file+'.mp3')
 const end=()=>voice().onended()
-plays('1500');assert.equal(music.volume,level*.5)
+plays('1500');assert.equal(music.volume,level*.12);assert(voice().volume>.85&&!music.paused)
 state.mode='pause';player.page(r);player.sync();assert(voice().paused)
 state.mode='play';player.page(r);player.sync();assert(!voice().paused)
 end();assert.equal(music.volume,level)
@@ -97,7 +97,7 @@ const loop=start(0)
 plays('1500','english');player.rewind(loop);player.page(loop);player.tick(loop);plays('1500','english');end()
 const morningPlay=(key,lang='english')=>assert.equal(voice().src,'music/rj/return/'+lang+'/'+key+'.mp3')
 const night={s:0,stage:0,path:{night:true},started:true}
-const opening=clips.length;player.page(night);player.tick(night);assert.equal(clips.length,opening)
+const opening=clips.length;player.page(night);player.tick(night);assert.equal(clips.length,opening);assert.equal($('track').textContent,'Bhor Ki Seeti')
 for(const [s,key] of [[1266.667,'0500'],[4150,'0600'],[6907.70,'0700'],[9628.58,'0800'],[12150,'0900'],[14820,'1000'],[17880,'1100']]){
  night.s=s;player.tick(night);morningPlay(key);if(key!=='1100')end()
 }
@@ -141,7 +141,7 @@ for(let i=1;i<=7;i++){
  music.error=true;music.onerror()
 }
 assert.match($('fmHelp').textContent,/no playable files/)
-assert.equal($('track').textContent,'Kufri Swing')
+assert.equal($('track').textContent,'Dhoop Ke Sikke')
 $('pickFolder').onchange({target:{files:[plain,tagged]}})
 for(let i=0;i<20&&$('singer').textContent!=='Test Singer';i++)await new Promise(resolve=>setTimeout(resolve,5))
 assert.equal($('track').textContent,'पहाड़ी सफ़र')
@@ -149,8 +149,26 @@ assert.equal($('singer').textContent,'Test Singer')
 assert(music.src.startsWith('blob:'))
 player.advance()
 assert.equal($('track').textContent,'Take Two');assert.equal($('singer').textContent,'Meera')
+const oldSource=music.src
+$('pickFiles').onchange({target:{files:[new File([mp3],'03 - Snow.mp3',{type:'audio/mpeg'})]}})
+assert.equal(music.src,oldSource)
+assert.equal($('songs').children.length,3)
+$('shuffle').onchange({target:{checked:true}})
+const heard=new Set([$('track').textContent])
+for(let i=1;i<3;i++){music.onended();heard.add($('track').textContent)}
+assert.equal(heard.size,3)
 $('tunePlay').click();assert.equal(state.mode,'play')
+const ownMusic=music.src
+const drive=start(0)
+assert(voice().src.startsWith('blob:'))
+assert.equal(music.src,ownMusic)
+assert(!music.paused)
+assert.equal(music.volume,level*.12)
 $('rjLanguage').value='off';$('rjLanguage').onchange({target:$('rjLanguage')});assert(voice().paused)
+assert.equal(music.volume,level)
+const offCount=clips.length
+drive.s=4001;player.tick(drive)
+assert.equal(clips.length,offCount);assert.equal(music.volume,level)
 player.toggle();assert(music.paused)
 player.toggle();assert(!music.paused)
 state.muted=true;player.sync();assert(music.paused)

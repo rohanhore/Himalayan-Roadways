@@ -5,7 +5,7 @@ export function loadingScene(){
  return `<div id="loader" role="status">
  <div class="travelArt" aria-hidden="true">${still('first-pass','firstSky')}${still('sunrise','lastSky')}<div class="vapour"></div></div>
  <div class="loadType"><div class="loadWordmark">Himalayan Roadways</div>
- <strong>Preparing the road<br>to <span class="firstSky">Kalpa</span><span class="lastSky">Shimla</span></strong>
+ <strong>Loading the valley…</strong>
  <div class="loadLine"><i></i></div><small id="loadStatus">Setting out…</small></div>
  </div>`
 }

@@ -13,6 +13,8 @@ import {reveal,band,bridge,tunnel,openSide,km,towns,section,sight,stampAt,roadKi
 import {traffic} from './traffic.mjs'
 import * as T from 'three'
 import {world} from './world.mjs'
+import {receipt,errandHud} from './errand-ui.mjs'
+import {roadWarning} from './errands.mjs'
 import {Run,clamp,lerp,route,at,curvature,ease,loose,slideLimit} from './drive.mjs'
 import {vehicle} from './vehicle.mjs'
 import {cockpit} from './cabin.mjs'
@@ -256,6 +258,7 @@ function advisory(){
  if(keys.space)return 'Handbrake'
  const risk=r.fleet.find(c=>c.dir<0&&c.s>s-4&&c.s<s+Math.max(47,r.v*3.6))
  if(risk&&r.d>-.53)return 'Oncoming traffic  ·  Keep left'
+ if(r.errands){const text=roadWarning(r);if(text)return text}
  const gap=gaps.find(([a,b])=>a-s<94&&s<b)
  if(gap)return 'Missing barrier on the '+(gap[2]<0?'left':'right')
  const weak=frail.find(([a,b])=>a-s<69&&s<b)
@@ -270,7 +273,7 @@ function advisory(){
 }
 function hud(){
  let {s,v,auto,path:{night,sight,stamp:stampAt,towns,road:{tunnel,roadKind}},u}=run;
- $('stretch').textContent=sight(s)
+ $('stretch').textContent=run.errands&&innerWidth<=760?'To '+towns[run.stage+1]:sight(s)
  $('distance').textContent=(s/1000).toFixed(2)+' km'
  $('meta').textContent=stampAt(s)+'   ·   '+roadNames[roadKind(u)]+'   ·   '+Math.ceil((END-s)/100)/10+' km left'
  $('fill').style.width=s/210+'%'
@@ -280,12 +283,13 @@ function hud(){
    water.gain.setTargetAtTime(muted?0:.042*band(u,night?3700:9740,16480,1200)+.143*(night?band(u,14103,14117,58):band(u,15108,15125,58)),context.currentTime,.35)
  }
  if(echoOut&&context.state==='running')echoOut.gain.setTargetAtTime(tunnel(u)?.85:0,context.currentTime,.16)
- engine.volume=clamp(engineGain*(tunnel(u)?1.15:1))
+ engine.volume=clamp(engineGain*(tunnel(u)?1.15:1)*(radio.speaking()?.42:1))
  $('velocity').textContent=loose(run.hazard)&&abs(v)*3.6>slideLimit?Math.ceil(abs(v)*3.6):Math.round(abs(v)*3.6);$('gear').textContent=gear();
  $('take').hidden=!auto;document.body.classList.toggle('auto',auto)
  $('tip').hidden=auto||run.started
  $('tip').textContent=run.cup?(run.cup.rounds.length?'↑ Depart   ·   P Roadside pickup':'↑ Chase Star   ·   B Look back'):run.timed?'↑ Start clock   ·   Clean pass +2 s   ·   Impact −3 s':'↑ Accelerate   ·   ↓ Brake   ·   Space Handbrake'
  $('schedule').hidden=auto||!!run.cup
+ errandHud($,run)
  raceHud($,run)
  $('condition').hidden=auto
  $('deadline').hidden=!run.timed
@@ -311,13 +315,14 @@ function hud(){
 function page(next){
  clearTouches();quality.reset();keys={};mode=next;document.body.dataset.page=next;showTill=0
  const r=run,{towns,stamp:stampAt,sight,inns,night}=r.path,done=next==='done',check=next==='checkpoint',pause=next==='pause'
+ document.body.classList.toggle('errands',!!r.errands)
  document.body.classList.toggle('wars',!!r.cup)
  $('overlay').hidden=!['done','pause','checkpoint'].includes(mode)
  if(!$('overlay').hidden){
   const where=towns[r.stage],won=r.result==='arrived'
   log.update(r)
   $('settings').hidden=!pause
-  $('scenes').hidden=r.timed||!!r.cup
+  $('scenes').hidden=r.timed||!!r.cup||!!r.errands
   $('stats').hidden=pause||check
   $('service').hidden=!check
   $('retry').hidden=!pause||r.auto
@@ -327,7 +332,7 @@ function page(next){
   $('tripPass').textContent=r.passes
   $('tripHits').textContent=r.hits
   $('stage').value=(night?returnStarts:stops).findLast(t=>t[0]<=r.s)[0]
-  $('chapter').textContent=(r.auto?'Watch the drive':r.timed?'Beat the Clock':night?'Sutlej morning · Kalpa to Shimla':'Scenic drive')+'  /  Leg '+(r.stage+1)+' of 7'
+  $('chapter').textContent=(r.errands?'Morning Errands':r.auto?'Watch the drive':r.timed?'Beat the Clock':night?'Sutlej morning · Kalpa to Shimla':'Scenic drive')+'  /  Leg '+(r.stage+1)+' of 7'
   let title='Paused',desc=sight(r.s)+' · '+stampAt(r.s)+' · '+(r.s/1000).toFixed(2)+' of 21 km'
   let action='Resume'
   if(pause&&r.timed)desc=towns[r.stage+1]+' in '+((r.next-r.s)/1000).toFixed(2)+' km · '+clock(r.clock)+' left · '+r.hp+' HP'
@@ -359,6 +364,7 @@ function page(next){
   $('desc').textContent=desc
   $('resume').textContent=action
   $('ticket').hidden=!r.cup
+  receipt($,r,check,done,won)
   if(r.cup)raceSheet($,r,check,done,won)
   $('overlay').querySelector('.sheet').scrollTop=0
  }
@@ -379,7 +385,7 @@ function tripUI(){
  $('bar').querySelectorAll('i').forEach((marker,i)=>marker.style.left=km[i+1]/210+'%')
  $('view').setAttribute('aria-label','Three-dimensional drive from '+run.path.towns[0]+' to '+run.path.towns[7])
 }
-async function begin(auto=false,start=Number($('start').value),timed=false,night=false){
+async function begin(auto=false,start=Number($('start').value),timed=false,night=false,errands=false){
  if(loading)return
  night=!!night&&!timed
  const first=night&&!animate.ready(true)
@@ -394,13 +400,13 @@ async function begin(auto=false,start=Number($('start').value),timed=false,night
   }catch(e){
    console.error(e);animate.choose(false);loading=false
    $('loader').hidden=true;$('loader').classList.remove('midnight')
-   home();$(auto?'ride':'drive').click()
+   home();$(errands?'errands':auto?'rideBack':'driveBack').click()
    $('routeDetail').textContent='Could not open the morning drive. '+e.message
    return
   }
  }
  animate.choose(night)
- startAt=start;run=new Run(start,auto,timed,null,undefined,null,night)
+ startAt=start;run=new Run(start,auto,timed,null,undefined,null,night,errands)
  tripUI();change(timed?1:0);page('play')
  if(first)revealHome()
 }
@@ -414,9 +420,10 @@ function retry(){
  run=run.retry();radio.rewind(run);page(run.pending?'checkpoint':'play')
 }
 function order(choice){
+ const before=run.elapsed
  if(!run.resolve(choice))return
  page('play')
- const spent=meals[choice]
+ const spent=Math.round(run.elapsed-before)
  const summary=({skip:'Back on the road',repair:'Bus repaired',chai:'Chai break',meal:'Fully rested',both:'Bus repaired  ·  Fully rested'})[choice]
  status(summary+(spent?'  ·  '+spent+' s stop':''))
 }
@@ -426,7 +433,7 @@ function toggle(){
  else if(mode==='checkpoint')order('skip')
  else if(mode==='done'){
   if(run.result==='arrived'&&run.cup)startCup(run.cup.format)
-  else if(run.result==='arrived')begin(run.auto,startAt,run.timed,run.path.night)
+  else if(run.result==='arrived')begin(run.auto,startAt,run.timed,run.path.night,!!run.errands)
   else retry()
  }
  else if(mode==='menu')$('race').click()

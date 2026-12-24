@@ -1,16 +1,34 @@
-# Himalayan Roadways V7.1
+# Himalayan Roadways V7.2
 
 Open `index.html` in a browser with WebGL 2. Select a mode to see the story, objective, driving guide and rules. Each direction covers a fictional 21 km in seven legs.
 
+## Morning Errands
+
+Choose **Kalpa → Shimla** and then **Morning Errands**. You leave at 4:30 AM with six crates of apples. Stop at each checkpoint to see who is waiting, check your ratings and choose what to do next. The bus handles pickups and drop-offs automatically.
+
+| Pick up | Take to | Time allowed | What matters most |
+| --- | --- | --- | --- |
+| Apples in Kalpa | Sunni Bakery | 21:55 | Avoid bruising the fruit over six legs |
+| Vegetables in Reckong Peo | Karcham market | 3:35 | Get there for the breakfast rush |
+| Children in Jeori | Rampur school | 4:14 | Keep the ride comfortable |
+| Marigolds in Luhri | Shimla wedding | 9:43 | Keep the garlands intact |
+| Buns in Sunni | Shimla bus stand | 5:03 | Get the order there while it’s warm |
+
+The daylight clock follows the route. Each job has its own countdown in driving minutes and seconds. The clock starts when you drive away. Time spent reading menus is free. Meals, repairs and optional loading use the seconds shown. A plus sign means you’re late. You can still finish.
+
+Watch **On board** for condition or comfort. Brake early, ease into corners and take the striped raised patches at **30 km/h or less**. Gravel, ruts, sudden braking, fast turns and impacts lower the percentages. A repair restores the bus. It cannot fix the cargo. Press **R** or pause and choose **Retry this leg** to return to the last stop with your original cargo, time and ratings.
+
+Each job earns a fractional rating out of five. Aim for **3.70** across the five regular jobs. Karcham offers honey jars for Jeori. Rampur offers pears for Luhri. Each extra job takes 8 seconds to load. A rating of at least 4.00 on an extra adds 0.10 to your average, capped at five stars. Tick the box before choosing Continue or a service.
+
 ## Watch or drive
 
-In **Watch the Drive**, choose **Shimla → Kalpa** for the afternoon or **Kalpa → Shimla** for the morning. Start at either bus stand or select any listed stretch. Tap or click **Take control**, or press **Enter**, to drive from your current position. The direction, speed, camera and time carry over. To watch another section, pause, select a departure and choose **Watch from here**.
+Choose **Watch the Drive** under **Shimla → Kalpa** for the afternoon or **Kalpa → Shimla** for the morning. Start at either bus stand or select any listed stretch. Tap or click **Take control**, or press **Enter**, to drive from your current position. The direction, speed, camera and time carry over. To watch another section, pause, select a departure and choose **Watch from here**.
 
 Touchscreens show a wheel and pedals when you drive. Rest your left thumb on the wheel and slide it sideways. A longer drag turns more sharply. Lift to straighten the wheel. Hold **Drive** with your right thumb and switch to **Brake** to slow down. Hold Brake at a stop to reverse. Use **Stop** for the handbrake and **Horn** to ask for room. Landscape orientation gives you a wider road view. Open the radio with the icon at the top.
 
 ## The first bus out of Kalpa
 
-Choose **Scenic Drive → Kalpa → Shimla**. Leave **Depart from** set to Kalpa to start in the dark. Headlights and street lamps light the first bends. The peaks turn pink on the descent, the mist gathers above the river and the last leg climbs through sunlit pines into Shimla.
+Choose **Kalpa → Shimla** and then **Scenic Drive**. Leave **Depart from** set to Kalpa to start in the dark. Headlights and street lamps light the first bends. The peaks turn pink on the descent, the mist gathers above the river and the last leg climbs through sunlit pines into Shimla.
 
 Follow the tea gardens down to the ropeway and Karcham’s arched bridge. Watch for kayaks on the river. Lorries unload crates on the left at **Produce market**, **Fruit exchange**, **Marigold market** and **Peach market**. Slow down, let oncoming vehicles through and pass on the right. Move back left once the bus clears the cones. The **Valley of flowers** opens into a wildflower meadow by the river. At **Twin falls**, try Valley View to see the stream pass beneath the bridge. Around the farms, look for cyclists, terraced slopes and yellow school buses.
 
@@ -33,13 +51,13 @@ Both terrain sets travel in the HTML file. The morning route is prepared the fir
 
 ## Pahaadi FM
 
-Press **J** or use the radio icon. **My Cassette → Choose folder** loads a local collection, including subfolders. **Add files** appends individual tracks. The files stay on the device. Choose them again after a reload. The radio remembers the volume, shuffle, RJ setting and last public station when browser storage is available.
+Press **J** or use the radio icon. Select **Pahaadi FM** for the built-in tracks or **My Music** for your own queue. **Choose folder** loads a local collection, including subfolders. **Add files** appends individual tracks. The files stay on the device. Choose them again after a reload. The radio remembers the volume, shuffle and RJ setting when browser storage is available.
 
 The player reads the title and artist tags embedded in each track. The artist may be a band, composer or performer, depending on how the file was tagged. For untagged songs, use `Artist - Title.mp3` or `01 Artist - Title.mp3`. A plain filename supplies just the title. MP3 is the simplest option. Other audio formats depend on the browser.
 
-The radio starts after the first click or keypress. The home page plays at a lower volume. Choose Hindi, English or Off. RJ Meera hosts the afternoon from 3 to 8 PM. RJ Tara starts at 5 AM and signs off at noon. Broadcasts run on the hour only. The first half hour in Kalpa has no presenter, and the 8:15 PM arrival has no extra clip. The music level drops to half under each voice, then returns. Tunnels briefly weaken reception. Retrying a leg lets you hear the same hours again. Choose **Off** beside the presenter’s name for music alone. **Radio off** silences both. **M** mutes all game audio.
+The radio starts after the first click or keypress. The home page plays at a lower volume. Choose Hindi, English or Off. RJ Meera hosts the afternoon from 3 to 8 PM. RJ Tara starts at 5 AM and signs off at noon. Broadcasts run on the hour only. The first half hour in Kalpa has no presenter, and the 8:15 PM arrival has no extra clip. The music level fades to 12% under each voice, then returns. Tunnels briefly weaken reception. Retrying a leg lets you hear the same hours again. Choose **Off** beside the presenter’s name for music alone. **Radio off** silences both. **M** mutes all game audio.
 
-The two built-in instrumentals work offline. For a quick sound check, open **J → Check announcements**, select a route and a time and choose **Listen**. You can also use **Load MP3s** to audition one language’s files from your device for this session. See [the music guide](music/README.md) for the three seven-song station folders and the optional home theme. No outside music service or account is required.
+Pahaadi FM opens the morning run with *Bhor Ki Seeti* and the afternoon with *Dhoop Ke Sikke*. The eight built-in instrumentals work offline. For a quick sound check, open **J → Check announcements**, select a route and a time and choose **Listen**. You can also use **Load MP3s** to audition one language’s files from your device for this session. See [the music guide](music/README.md) for the three seven-song station folders and the optional home theme. No outside music service or account is required.
 
 ### Add your recordings
 
@@ -161,6 +179,6 @@ Try Blossom road, Apple orchards, Cliff tunnel and Rock gallery in the departure
 
 ## GitHub Pages
 
-Keep `index.html` and `music/` together at the root of the folder served by Pages. For a local preview with hosted songs, run `python3 _source/preview.py` from the extracted directory. Adding songs to the station folders requires no rebuild. The playable HTML already includes the driving scenes, effects and two original tracks.
+Keep `index.html` and `music/` together at the root of the folder served by Pages. For a local preview with hosted songs, run `python3 _source/preview.py` from the extracted directory. Adding songs to the station folders requires no rebuild. The playable HTML already includes the driving scenes, effects and eight original tracks.
 
 See the [source guide](_source/README.md), [credits](CREDITS.txt), [licences](LICENSES.txt) and [backlog](TODO.md).

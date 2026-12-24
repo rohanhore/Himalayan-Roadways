@@ -19,6 +19,16 @@ These concepts are parked for separate modes. Keep Scenic Drive available in cle
 - [ ] Show an early, safe example of how to recognise a duplicate. Repeat each essential clue in the diary and on the road. Make the player’s immediate objective clear even with the radio off.
 - [ ] Prototype a single leg before committing to a full story.
 
+### 3. Brake Fail, Ab Kya? (working title)
+
+- [ ] Explore a separate return journey challenge after the mountain hairpins. Keep this idea for a future version.
+
+## Completed in V7.2
+
+- [x] Split the home page by direction and use a shared valley loading message.
+- [x] Add Morning Errands with five regular jobs, two optional loads and continuous ratings.
+- [x] Expand Pahaadi FM to eight tracks and lower background audio under each hourly broadcast. Keep local listening and independent RJ muting.
+
 ## Completed in V7.1
 
 - [x] Allow both directions in Watch the Drive, with a button to take over on the move.

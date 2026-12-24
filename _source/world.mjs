@@ -1,3 +1,4 @@
+import {errandWorld} from './errand-world.mjs'
 import {petals} from './season.mjs'
 import {rockfall} from './slides.mjs'
 import {forestEdge} from './forest.mjs'
@@ -215,9 +216,11 @@ export async function world(main,small,renderer,progress=()=>{}){
   geo.setIndex([0,1,3,1,2,3,3,4,0,5,6,8,6,7,8,8,4,5])
   let o=new T.Mesh(geo,new T.MeshBasicMaterial({color:0x322e2b,side:T.DoubleSide}));scene.add(o);birds.push(o)
  }
+ const tasks=night?errandWorld(scene):null
  scene.traverse(bind)
  let last=-5000,visible=[],lastRoad=-5000
  return {scene,crown,draw(time,body,bearing,s,run){
+  tasks?.(run)
   drift(s,time,run?.v||0,night?-1:1);slide(run)
   coach.value.set(body.x,body.y,body.z,bearing)
   clock.value=time
