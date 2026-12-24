@@ -53,6 +53,7 @@
  <div id="impact"></div>
  
  <div id="speed"><strong id="velocity">0</strong><span>KM/H<br><b id="gear">N</b></span></div>
+ <div id="roadAlert" hidden></div>
  <div id="hint" role="status"></div>
  <button id="take" aria-label="Take control" aria-keyshortcuts="Enter"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2.5 10q9.5-5 19 0M2.5 11q8 1 8 10M21.5 11q-8 1-8 10"/><circle cx="12" cy="12" r="1.8"/></svg> Take control <kbd>Enter</kbd></button>
  <div id="tip">↑ to start · Steer through bends · Keep left</div>
@@ -84,7 +85,7 @@
  <div class="opt"><label for="forestSwitch">Forest mist &amp; light</label><input type="checkbox" id="forestSwitch" checked></div>
  <div class="opt"><label for="engineLevel">Engine</label><input id="engineLevel" type="range" min="0" max="100" value="24"></div>
  <div class="opt"><label for="hornLevel">Horn</label><input id="hornLevel" type="range" min="0" max="100" value="68"></div>
- <div class="opt"><span>Pahaadi FM</span><button id="pauseMusic">Stations &amp; volume</button></div>
+ <div class="opt"><span>Pahaadi FM</span><button id="pauseMusic">Music &amp; announcements</button></div>
  <div id="scenes"><div class="opt"><label for="stage">Jump to</label><select id="stage"></select></div>
  <div id="jump"><button id="move">Drive from here</button><button id="watch">Watch from here</button></div></div>
  <p class="instructions">Arrows or WASD to drive. Hold ↓ to reverse. Space brakes hard. Press H to sound the horn and ask traffic ahead to make room. C changes view. Hold B to look back. R retries the leg. F toggles forest mist. J opens Pahaadi FM. K pauses music, [ and ] change songs. Watch for rusty rails and falling rocks.</p>
@@ -121,17 +122,13 @@
  <div id="transport"><button id="musicPrev" aria-label="Previous song"><svg style="transform:rotate(180deg)"><use href="#nextSong"/></svg></button><button id="musicToggle" aria-label="Play or pause"><svg><use id="playIcon" href="#nowPlay"/></svg></button><button id="musicNext" aria-label="Next song"><svg><use href="#nextSong"/></svg></button><input type="range" min="0" max="1000" value="0" id="dial" aria-label="Song position"><small id="fmTime">0:00</small></div>
  <div id="musicSources"><button id="originals">Pahaadi FM</button><button id="myMusic">My Music</button></div>
  <div class="sourceRow"><button id="folderButton">Choose folder</button><button id="fileButton">Add files</button></div>
- <details id="moreFM"><summary>More stations</summary><div id="stations">
- <button data-band="0"><small>91.2 FM</small>Pahaadi Beats</button>
- <button data-band="1"><small>94.3 FM</small>Musafir</button>
- <button data-band="2"><small>98.6 FM</small>Purani Yaadein</button>
- </div></details>
  <input id="pickFolder" hidden type="file" webkitdirectory directory multiple>
  <input id="pickFiles" hidden type="file" multiple accept="audio/*,.mp3,.flac,.m4a,.ogg,.opus,.wav,.aac">
  <p id="fmHelp" role="status">Choose a folder to play your music on this device.</p>
  <div id="songs" aria-label="Playlist" hidden></div>
  <div class="mix"><label for="musicLevel">Volume</label><input type="range" min="0" max="100" value="28" id="musicLevel"><label><input type="checkbox" id="shuffle"> Shuffle</label></div>
- <div class="voiceLine"><label for="rjLanguage" id="rjLabel">RJ Meera</label><select id="rjLanguage"><option value="hindi">Hindi</option><option value="english">English</option><option value="off">Off · Mute RJ</option></select></div>
+ <div class="voiceLine"><label for="rjLanguage">Radio &amp; road signs</label><select id="rjLanguage"><option value="hindi">Hindi first</option><option value="english">English first</option></select></div>
+ <label class="rjOption"><input type="checkbox" id="rjEnabled" checked> RJ announcements <span id="rjLabel">RJ Meera</span></label>
  <details id="voiceCheck">
   <summary>Check announcements</summary>
   <div class="voiceLine"><label for="clipTrip">Preview route</label><select id="clipTrip"><option value="outward">Shimla → Kalpa</option><option value="return">Kalpa → Shimla</option></select></div>
@@ -146,7 +143,11 @@
 </dialog>
 <dialog class="guide" id="brief" aria-labelledby="briefTitle">
  <div class="guideTop"><div><div class="eyebrow"><i></i> Himalayan Roadways &nbsp; / &nbsp; Himachal</div>
- <h2 id="briefTitle"></h2></div><button class="cross" id="briefClose" aria-label="Close introduction">×</button></div>
+ <h2 id="briefTitle"></h2></div><div class="tripSettings">
+ <div class="langGroup" role="group" aria-label="Radio and road signs"><small>Radio &amp; road signs</small>
+ <div><button id="tripHindi" aria-pressed="true">Hindi</button><button id="tripEnglish" aria-pressed="false">English</button></div></div>
+ <label class="rjOption"><input type="checkbox" id="tripRJ" checked> RJ announcements</label>
+ </div><button class="cross" id="briefClose" aria-label="Close introduction">×</button></div>
  <div id="directions" role="group" aria-label="Journey direction" hidden>
    <button id="outward" aria-pressed="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg><span>Shimla → Kalpa<small>3 PM to 8:15 PM</small></span></button>
    <button id="returnTrip" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M20 15A9 9 0 0 1 9 3a9 9 0 1 0 11 12Z"/><path d="M17 2v6m-3-3h6"/></svg><span>Kalpa → Shimla<small>4:30 AM to noon</small></span></button>
@@ -205,7 +206,11 @@
 
  <div class="guideTop"><div><div class="eyebrow"><i></i>Himalayan Roadways &nbsp; vs &nbsp; Sultaj Star</div>
  <h2 id="warTitle">Sawaari Wars <span>Express</span></h2></div>
- <button class="cross" id="closeDispatch" aria-label="Close race setup">×</button></div>
+ <div class="tripSettings">
+ <div class="langGroup" role="group" aria-label="Radio and road signs"><small>Radio &amp; road signs</small>
+ <div><button id="warHindi" aria-pressed="true">Hindi</button><button id="warEnglish" aria-pressed="false">English</button></div></div>
+ <label class="rjOption"><input type="checkbox" id="warRJ" checked> RJ announcements</label>
+ </div><button class="cross" id="closeDispatch" aria-label="Close race setup">×</button></div>
  <div class="panels" id="warPanels"></div>
  <div class="routeBox">
   <div id="formats" role="group" aria-label="Route">
@@ -217,17 +222,17 @@
   <button id="goWars" class="primary" autofocus>Start race <svg viewBox="0 0 22 22"><path d="M3 11h16m-7-7 7 7-7 7"/></svg></button></div>
  </div>
 </dialog>
-<dialog id="info"><h2>About this drive</h2><p>Himalayan Roadways · V7.2. Made using GPT 6.3 Astra. Drive a 21 km interpretation of the Shimla–Kalpa road. The daylight changes with distance. Keep left and steer into the bends. Rusty barriers can break in a hard impact. Watch for rockfalls and missing barriers.</p>
+<dialog id="info"><h2>About this drive</h2><p>Himalayan Roadways · V7.3. Made using GPT 6.3 Astra. Drive a 21 km interpretation of the Shimla–Kalpa road. The daylight changes with distance. Keep left and steer into the bends. Rusty barriers can break in a hard impact. Watch for rockfalls and missing barriers.</p>
 <p><b>Sawaari Wars</b> starts with one head start. Your arrival gap and time spent eating or repairing determine the next departure. Reputation wins, then cash. Earn 5 reputation per passenger and ₹100 at stands or ₹150 roadside. A hit costs 10 HP and 5 reputation, a scrape costs 5 HP and 2 reputation. Repairs cost ₹300 plus ₹20 per missing HP.</p>
 <p>Brake to 12 km/h or less in the yellow left lane. Arrive more than a second ahead to get a better share. Star’s reputation still attracts most of the queue until you catch up. After 16 and 30 seconds you lose more riders. Miss the stop and Star takes everyone. Hold B to look back.</p>
 <p>Press P or tap an offer to brake and board. Brake manually to cancel. Groups with luggage are usually safer. Some riders cause a dispute later, costing 30 seconds while Star keeps driving. Stay below 45 km/h on gravel and 35 on loose rocks to avoid a 3-point penalty. Check traffic and pass a striped roadblock on the right.</p>
 <p><b>Landslides</b> jolt both axles. Slow to 45 km/h or less before the rubble or the bus will roll, even on the clear side.</p>
 <p><b>Beat the Clock</b> opens in the driver’s seat. The timer starts with your first pedal input. Beat the deadline for the next checkpoint. Carry up to 10 seconds forward. Pass on the right without contact for 2 extra seconds. A crash costs 3 seconds and 10 HP, or 5 HP at the roadside. At each dhaba, repair for 10 seconds or eat and repair for 18 seconds. Below 25% driver energy, steering gets slightly slower. At zero health, the bus breaks down.</p>
-<p><b>Morning Errands</b> starts in Kalpa at 4:30 AM. Aim for 3.70 stars over five deliveries. Each countdown starts at pickup and measures driving and service time. Keep the ride smooth, especially on the school run. At Karcham and Rampur, extra jobs cost 8 seconds to load and earn a 0.10 bonus for at least 4 stars.</p>
+<p><b>Morning Errands</b> starts in Kalpa at 4:30 AM. Aim for 3.70 stars over five deliveries. Each countdown starts at pickup and measures driving and service time. Follow the advance alerts. Hold 45 km/h or less over speed breakers, ruts and gravel, or 50 on patched tarmac. The right panel shows each completed rating and your average. At Karcham and Rampur, extra jobs cost 8 seconds to load and earn a 0.10 bonus for at least 4 stars.</p>
 <p><b>Scenic Drive</b> offers the afternoon drive to Kalpa and the morning service via Luhri and Sunni. Leave Kalpa at 4:30 AM and reach Shimla at noon. Both routes keep traffic and damage with no deadline. <b>Watch the drive</b> works in both directions. Tap or click Take control to drive, or press Enter. On touchscreens, slide your left thumb sideways on the wheel while holding Drive or Brake with your right.</p>
 <p>Drive with the arrows or WASD. Tap to steer, hold ↓ to reverse and press Space for the handbrake. Press H to sound the horn and ask traffic ahead to make room. C changes camera. Esc pauses. R retries the leg. M toggles sound. J opens Pahaadi FM. K plays or pauses, [ and ] change tracks, and − or + changes the volume. Choose a folder to play local files in My Music.</p>
 <p>A light steering assist helps through bends. Ease off before hairpins and tap the opposite key to straighten out.</p>
-<p>Press J for Pahaadi FM. Choose Hindi, English or Off. Meera hosts the afternoon show from 3 to 8 PM. Tara takes the morning shift from 5 AM to noon. Add your recordings to hear the hourly broadcasts. Retrying a leg replays its cues. Missing files are skipped.</p><button class="primary" id="close">Back</button></dialog>
+<p>Press J for Pahaadi FM. Choose Hindi or English for the radio and the top line on road signs. Switch off RJ announcements for music alone. Meera hosts the afternoon show from 3 to 8 PM. Tara takes the morning shift from 5 AM to noon. Add your recordings to hear the hourly broadcasts. Retrying a leg replays its cues. Missing files are skipped.</p><button class="primary" id="close">Back</button></dialog>
 </main>
 <!--LOADER-->
 <!--CREDITS-->

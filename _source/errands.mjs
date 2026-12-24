@@ -22,7 +22,7 @@ export const jobs={
 export const target=3.70
 export const bumps=[540,1570,2350,3170,3740,5130,6350,7115,8000,9310,10220,10840,11360,12130,13650,14290,15505,16414,17780,18625,19673,20150,20610]
  .filter(s=>!road.bridge(END-s,30)&&!road.tunnel(END-s,30)&&deliveries.every(d=>Math.abs(END-s-d.u)>125))
-const limits={2:35,4:46,5:34}
+export const limits={2:45,4:50,5:45},breakerLimit=45
 export const extraAt=stage=>Object.keys(jobs).find(id=>jobs[id].extra&&jobs[id].from===stage)
 export const copyErrands=data=>data?JSON.parse(JSON.stringify(data)):null
 function load(e,id,time){
@@ -65,15 +65,6 @@ export function damage(r,amount,reason){
  for(const item of e.active)item.quality=Math.max(0,item.quality-amount*jobs[item.id].fragile)
  if(amount>.1||e.until<r.elapsed){e.notice=reason;e.until=r.elapsed+(amount>.1?2.1:1)}
 }
-export function roadWarning(r){
- const b=bumps.find(x=>x>=r.s-4)
- if(b-r.s<108)return 'Raised patch · '+(b>r.s+4?Math.ceil(b-r.s)+' m · ':'')+'30 km/h'
- for(const d of [0,22,44,66]){
-  const limit=limits[road.roadKind(r.u-d)]
-  if(limit&&Math.abs(r.v)*3.6>limit-3)return 'Rough road · '+limit+' km/h or less'
- }
- return ''
-}
 export function ride(r,dt,before,brake,turn,type){
  const speed=Math.abs(r.v)*3.6
  const b=bumps.find(x=>x>before-2.867)
@@ -82,14 +73,14 @@ export function ride(r,dt,before,brake,turn,type){
    const point=b-axle*2.867
    if(before<point&&r.s>=point){
     r.shock=.39;r.axle=axle
-    r.shake=Math.max(r.shake,clamp((speed-17)/91,0,.8))
-    damage(r,Math.max(0,speed-30)*.092,'Hard bump')
+    r.shake=Math.max(r.shake,clamp((speed-33)/95,0,.61))
+    damage(r,Math.max(0,speed-breakerLimit)*.055,'Speed breaker')
    }
   }
  }
  const rough=limits[type]
- if(speed>rough)damage(r,(speed-rough)*.049*dt,'Rough road')
+ if(speed>rough)damage(r,(speed-rough)*.032*dt,'Rough road')
  const lateral=Math.abs(turn)*r.v*r.v
- if(lateral>4)damage(r,(lateral-4)*.5*dt,'Fast corner')
- if(brake>7&&speed>9)damage(r,(brake-7)*.84*dt,'Hard braking')
+ if(lateral>4.55)damage(r,(lateral-4.55)*.38*dt,'Fast corner')
+ if(brake>7.8&&speed>9)damage(r,(brake-7.8)*.6*dt,'Hard braking')
 }

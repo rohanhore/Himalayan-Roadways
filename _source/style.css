@@ -428,10 +428,7 @@ body.auto #radio{bottom:calc(5vh + 54px)}
 #transport button{width:31px;height:31px;border-radius:50%;background:#fdf9ea11;flex:none}
 #transport #musicToggle{background:var(--accent);color:#231828;width:37px;height:37px}
 #transport svg{width:16px;height:16px;stroke:none;fill:currentColor}
-#stations{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-#stations button,.sourceRow button,.tunerFoot button:not(.primary){background:#ffffff08;border:1px solid #e5ffff33;border-radius:7px;padding:8px 6px}
-#stations button{display:block;text-align:left;padding:7px 12px;font-size:14px}
-#stations small{display:block;font:700 13px Title;color:#c3cfee;letter-spacing:.1em}
+.sourceRow button,.tunerFoot button:not(.primary){background:#ffffff08;border:1px solid #e5ffff33;border-radius:7px;padding:8px 6px}
 #musicBox [aria-pressed=true]{border-color:var(--accent);color:#ffda92;background:#ff9e9113}
 #musicBox button[aria-pressed=true] small{color:inherit}
 .sourceRow{margin-top:8px;gap:6px}
@@ -726,10 +723,6 @@ body[data-page=menu] #home h1{font-size:clamp(42px,min(7.4vw,9.6vh),88px);line-h
 #home .byline{margin:2vh auto 0}
 #musicSources{display:grid;grid-template-columns:1fr 1fr;gap:7px}
 #musicSources button{background:#0c1437aa;border-radius:7px;border:1px solid #a7c9ff44;height:37px;font-weight:bold}
-#moreFM{margin:10px 0 7px;font-size:13px;color:#dce5ff}
-#moreFM summary{cursor:pointer;margin-bottom:6px}
-#stations{grid-template-columns:1fr 1fr 1fr}
-#stations button{padding:6px 8px;font-size:12px}
 #manifest{position:absolute;top:3.8vh;right:3.1vw;margin-top:54px;background:#101830e8;border:1px solid #fff4;padding:8px 12px;width:290px;border-radius:10px;pointer-events:none}
 .tripHead,.billTotal,.drop>div:first-child{display:flex;align-items:center;justify-content:space-between}
 .tripHead{font:700 13px Title;text-transform:uppercase;letter-spacing:.11em;color:#a2d9ff}
@@ -838,4 +831,103 @@ body.errands[data-page=done] #stats{margin:14px 0 6px;padding-top:10px}
  .errands #manifest{width:212px}
  .errands #manifest .parcel{grid-template-columns:1fr 33px 42px}
  .errands #manifest .parcel span{display:none}
+}
+
+/* Choose a language before departure without starting a second radio stream. */
+.tripSettings,.langGroup,.langGroup>div,.rjOption{display:flex;align-items:center}
+.tripSettings{gap:22px;margin-left:auto;margin-right:24px;padding:10px 15px;background:#141d37e6;border:1px solid #d6e4ff38;border-radius:12px}
+.langGroup{gap:12px}
+.langGroup small,.rjOption{font:14px Body;white-space:nowrap;color:#e2ecff}
+.langGroup>div{padding:3px;gap:2px;background:#0b1229;border-radius:8px}
+.langGroup button{font-size:14px;font-weight:bold;min-width:74px;height:31px;border-radius:6px;color:#c7d7fb}
+.langGroup button[aria-pressed=true]{background:#a7dcff;color:#101c35}
+.rjOption{cursor:pointer;gap:8px;min-height:32px}
+.rjOption input,#musicBox .rjOption input{width:18px;height:18px;margin:0;accent-color:#a7dcff;cursor:pointer}
+#musicBox .rjOption{margin:6px 0;color:white}
+#rjLabel{margin-left:auto;color:#b2dfff;font-size:13px}
+#musicBox #rjLanguage{flex:0 0 46%}
+#musicBox #songs button{white-space:normal;line-height:1.35}
+#roadAlert{position:absolute;left:50%;transform:translateX(-50%);top:calc(3.8vh + 69px);pointer-events:none;white-space:nowrap;text-align:center;
+ display:flex;align-items:center;gap:11px;line-height:1.12;background:#12213bf7;color:#e7f7ff;border:1px solid #95d1fc99;border-radius:10px;padding:6px 7px 6px 14px;box-shadow:0 4px 16px #050b2144}
+#roadAlert b{font:700 17px Title;text-transform:uppercase;letter-spacing:.035em}
+#roadAlert span{font:700 14px Body;padding:6px 9px;color:#0c213a;background:#a5deff;border-radius:6px}
+#roadAlert.tooFast{background:#431a28f5;border-color:#ffae9d;color:#fff2ea}
+#roadAlert.tooFast span{background:#ffad9c;color:#380f20}
+body.roadAlertOn #hint{top:calc(3.8vh + 128px);bottom:auto}
+.deliveryHead{margin-top:8px;padding-top:7px;border-top:1px solid #d5e6ff39;display:flex;align-items:center;justify-content:space-between}
+.deliveryHead b{font:700 13px Title;text-transform:uppercase;color:#a2d9ff;letter-spacing:.1em}
+.deliveryHead strong,.deliveries b{font:700 14px Body;color:#ffc1af;font-variant-numeric:tabular-nums}
+.deliveries{display:grid;grid-template-columns:1fr 1fr;column-gap:13px;row-gap:3px;font:12px Body;margin-top:6px;color:#e4ebff}
+.deliveries span{display:flex;justify-content:space-between;gap:3px;white-space:nowrap}
+.deliveries b{font-size:12px}
+body.wars #roadAlert{top:calc(3.8vh + 100px)}
+body.wars.roadAlertOn #hint{top:calc(3.8vh + 153px)}
+@media(max-width:1100px){
+ .tripSettings{gap:12px;margin-right:14px;padding:8px 10px}
+ .langGroup{gap:6px}
+ .langGroup small,.rjOption,.langGroup button{font-size:13px}
+ .langGroup button{min-width:63px}
+ #roadAlert{flex-direction:column;gap:3px;padding:6px;min-width:176px}
+ #roadAlert b{font-size:15px}
+ #roadAlert span{font-size:13px;padding:3px 7px}
+ body.roadAlertOn #hint{top:calc(3.8vh + 135px)}
+ .deliveries,.deliveries b{font-size:11px}
+ .deliveries{column-gap:9px}
+}
+@media(max-width:934px){
+ .guideTop{flex-wrap:wrap}
+ .guideTop>.tripSettings{order:3;flex:1 0 100%;justify-content:space-between;margin:12px 0 0}
+ body.wars #roadAlert{top:calc(3.8vh + 137px)}
+ body.wars.roadAlertOn #hint{top:calc(3.8vh + 206px)}
+}
+@media(max-width:760px){
+ #roadAlert{top:calc(3.8vh + 131px);flex-direction:row;min-width:0;gap:9px;padding:5px 6px 5px 10px}
+ body.roadAlertOn #hint{top:calc(3.8vh + 175px)}
+ body.errands #roadAlert{top:calc(3.8vh + 186px)}
+ body.errands.roadAlertOn #hint{top:calc(3.8vh + 228px)}
+ body.wars #roadAlert{top:calc(3.8vh + 180px)}
+ body.wars.roadAlertOn #hint{top:calc(3.8vh + 222px)}
+}
+@media(max-width:630px){
+ .deliveryHead{margin-top:5px;padding-top:5px}
+ .deliveryHead strong{font-size:12px}
+ .deliveryHead b{font-size:11px;letter-spacing:0}
+ .deliveries{display:flex;flex-wrap:wrap;gap:2px 8px}
+ .deliveries span{font-size:11px}
+ .deliveries span:not(:last-child){display:none}
+ .tripSettings{padding:9px;gap:6px}
+ .langGroup{flex-direction:column;align-items:flex-start;gap:4px}
+ .langGroup button{min-width:58px}
+ .langGroup small,.tripSettings .rjOption{font-size:12px}
+ .tripSettings .rjOption{gap:5px;flex-wrap:wrap;white-space:normal;max-width:144px;justify-content:center;text-align:center}
+ .langGroup button{height:31px}
+ .tripSettings .rjOption input{width:19px;height:19px}
+ body.errands #roadAlert{top:calc(3.8vh + 165px)}
+ body.errands.roadAlertOn #hint{top:calc(3.8vh + 204px)}
+}
+@media(max-height:540px) and (min-width:535px){
+ #roadAlert,body.errands #roadAlert,body.wars #roadAlert{top:auto;bottom:calc(4vh + 58px);flex-direction:row;gap:7px;padding:4px 5px 4px 8px}
+ #roadAlert b{font-size:13px}
+ #roadAlert span{font-size:12px}
+ body.roadAlertOn #hint,body.wars.roadAlertOn #hint,body.errands.roadAlertOn #hint{top:auto;bottom:calc(4vh + 95px);max-width:46vw}
+ .deliveries span:not(:last-child){display:none}
+ .deliveries{display:flex;gap:0;margin-top:2px}
+ .deliveryHead{padding-top:4px;margin-top:4px}
+ body.roadAlertOn :is(#tip,#radio){display:none!important}
+ body.wars:has(#pickup:not([hidden]),#boarding:not([hidden])) #roadAlert{display:none}
+}
+/* Leave the horn and the driving wheel clear on compact landscape phones. */
+@media(max-height:540px) and (min-width:535px) and (max-width:785px){
+ body.touchDrive #roadAlert{left:45%}
+ body.touchDrive.roadAlertOn #hint{left:45%}
+}
+@media(max-height:540px) and (min-width:535px) and (max-width:650px){
+ body.touchDrive #roadAlert{flex-direction:column;gap:3px;padding:4px 6px;left:43%}
+ body.touchDrive.roadAlertOn #hint{left:43%;bottom:calc(4vh + 119px);max-width:41vw}
+ body.touchDrive:not(.auto).roadAlertOn #speed{left:43%;bottom:4vh}
+}
+@media(max-width:365px){
+ #roadAlert b{font-size:13px}
+ #roadAlert span{font-size:11px}
+ .tripSettings .rjOption{max-width:98px}
 }

@@ -4,7 +4,8 @@ const src=fs.readFileSync('../index.html','utf8')
 globalThis.ASSETS=JSON.parse(src.split('const ASSETS=')[1].split(';\n')[0])
 const {Run,unpack,clamp}=await import('./drive.mjs')
 const {END}=await import('./road.mjs')
-const {score,bumps,roadWarning,target,ride,extraAt,handoff,jobs}=await import('./errands.mjs')
+const {score,bumps,target,ride,extraAt,handoff,jobs}=await import('./errands.mjs')
+const {caution:roadWarning}=await import('./cautions.mjs')
 await unpack()
 await unpack(true)
 const fresh=()=>new Run(0,false,false,null,42,null,true,true)
@@ -12,7 +13,38 @@ assert(!new Run(0,false,false,null,42,null,true).errands)
 assert(!new Run(0,false,false,null,42,null,false,true).errands)
 const t=fresh()
 t.s=bumps[0]-3;t.v=17
-assert(roadWarning(t))
+assert.equal(roadWarning(t).label,'Speed breaker')
+assert.equal(roadWarning(t).limit,45)
+const gentle=fresh()
+gentle.s=bumps[0]-2.8;gentle.v=45/3.6
+ride(gentle,1/90,gentle.s-.2,0,0,2)
+assert.equal(gentle.errands.active[0].quality,100)
+gentle.s=bumps[0]-135
+assert(!roadWarning(gentle).over)
+gentle.v=71/3.6
+assert(roadWarning(gentle).over)
+gentle.s=1000
+assert.equal(roadWarning(gentle).label,'Rough road')
+assert.equal(roadWarning(gentle).limit,50)
+gentle.s=1110
+assert.equal(roadWarning(gentle).dist,0)
+gentle.s=1450
+assert.equal(roadWarning(gentle).limit,45)
+// Approaching the end of a 50 zone, give the driver time for the adjacent 45.
+const boundary=new Run(0,false,false,null,42)
+boundary.s=14580
+assert.equal(roadWarning(boundary).limit,45)
+boundary.hazard={s:14600,kind:'gravel'}
+assert.equal(roadWarning(boundary),null)
+for(const type of [2,4,5]){
+ const r=fresh()
+ r.v=(type===4?50:45)/3.6
+ ride(r,1,0,0,0,type)
+ assert.equal(r.errands.active[0].quality,100)
+ r.v+=3
+ ride(r,1,0,0,0,type)
+ assert(r.errands.active[0].quality<100)
+}
 t.s+=.3
 ride(t,.02,t.s-.3,0,0,0)
 assert(t.errands.active[0].quality<100&&t.shock>0)
@@ -47,7 +79,8 @@ const test=(topSpeed,careful)=>{
    const speed=Math.max(12,topSpeed-230*Math.abs(r.curve(r.s+14)))
    let target=bypass?15:dist<27&&dist>0&&!passing?Math.min(speed,lead.v+(dist-18)*.56):speed
    if((r.hazard?.kind==="gravel"||r.hazard?.kind==="block")&&r.hazard.s-r.s<56&&r.hazard.s-r.s> -7)target=Math.min(target,10.8)
-   if(careful&&roadWarning(r))target=Math.min(target,8)
+   const alert=roadWarning(r)
+   if(careful&&alert)target=Math.min(target,(alert.limit-3)/3.6)
    const yaw=clamp((lane-r.d)/Math.max(7,r.v*.53),-.15,.15)
    const desiredSteer=(yaw-r.heading)*7.5+.82*r.curve(r.s+.14*r.v)*r.v
    input={left:desiredSteer<-.07,right:desiredSteer>.07,up:r.v<target+.18,down:r.v>target+1.1}

@@ -17,7 +17,7 @@ assert 'Shimla to Kalpa' in html and 'Take control' in html and 'Watch the drive
 assert 'Beat the Clock' in html and 'Beat the time' not in html
 assert 'Meal &amp; repair' in html and 'id="service"' in html
 assert 'QA impact' not in html and 'Render cut' not in html
-assert 'Pahaadi FM' in html and 'iframe_api' not in html and 'Kufri Ki Chaal' in html and 'Sutlej Ke Us Paar' in html
+assert 'Pahaadi FM' in html and 'iframe_api' not in html and 'Kufri Swing' in html and 'Sutlej Afterglow' in html
 assert 'My Music' in html and 'webkitdirectory' in html
 assert 'music/rj/' in html and 'id="rjLanguage"' in html and '"rj":{' not in html
 assert 'sound the horn' in html and 'id="warPanels"' in html
@@ -26,7 +26,7 @@ ids=re.findall(r' id="([^"]+)"',html.split('<script>')[0])
 assert len(ids)==len(set(ids))
 assert not any('QA '+label in html for label in ['pickup','tickets','close','bill','gate','roll'])
 assert 'id="clipTrip"' in html and '4:30 AM to noon' in html
-assert 'V7.2' in html and 'Sawaari Wars' in html and 'Sultaj Star' in html
+assert 'V7.3' in html and 'Sawaari Wars' in html and 'Sultaj Star' in html
 assert 'Keyboard assist' not in html and 'id="steering"' not in html and 'Reputation' in html and 'Bus overturned' in html
 assert 'data-pace' not in html and 'id="pace"' not in html
 assert 'Carry up to 10 seconds' in html and 'id="headStart"' in html
@@ -36,4 +36,8 @@ for row,(name,title,instrument) in zip(fm,json.loads(Path('songs.json').read_tex
  assert [row['title'],row['artist']]==[title,instrument]
  assert base64.b64decode(row['mp3'])==Path('assets/audio/music/'+name+'.mp3').read_bytes()
 assert 'Morning Errands' in html and 'Loading the valley' in html
+assert 'Purani Yaadein' not in html and 'Pahaadi Beats' not in html and 'Musafir' not in html
+assert 'raised patch' not in html.lower() and 'Speed breaker' in html
+assert all(k in ids for k in 'tripHindi tripEnglish warHindi warEnglish tripRJ warRJ rjEnabled roadAlert'.split())
+assert base64.b64decode(re.search('"homeTheme":"(.*?)"',html)[1])==Path('assets/audio/music/Valley-Ki-Dhun.mp3').read_bytes()
 print('Release asset validation passed',len(html))

@@ -21,7 +21,9 @@ export function errandHud($,r){
  el.hidden=!e
  if(!e)return
  const msg=e.until>r.elapsed?e.notice:''
- const html='<div class="tripHead"><b>'+(msg||'On board')+'</b><span>'+ (msg?'Condition ↓':'Due in')+'</span></div>'+manifest(r,true)
+ const {total}=score(e)
+ const delivered=e.reports.length?'<div class="deliveryHead"><b>Delivered · '+e.reports.length+'</b><strong>★ '+total.toFixed(2)+' / 5</strong></div><div class="deliveries">'+e.reports.map(x=>'<span>'+jobs[x.id].name+(jobs[x.id].extra?' +':'')+' <b>★ '+x.stars.toFixed(2)+'</b></span>').join('')+'</div>':''
+ const html='<div class="tripHead"><b>'+(msg||'On board')+'</b><span>'+ (msg?'Condition ↓':'Due in')+'</span></div>'+manifest(r,true)+delivered
  if(el._shown!==html){el.innerHTML=html;el._shown=html;el.classList.toggle('warn',!!msg)}
 }
 export function receipt($,r,check,done,won){
@@ -37,7 +39,7 @@ export function receipt($,r,check,done,won){
  }else if(done&&won){
   $('title').textContent=score(e).total>=target?'Morning well spent':'Room to improve'
   $('chapter').textContent='Morning Errands  /  Shimla · Noon'
-  $('desc').textContent='Five errands complete. '+(score(e).total>=target?'You met the 3.70-star target.':'Aim for 3.70 stars. Slow down before the raised patches and leave time for stops.')
+  $('desc').textContent='Five errands complete. '+(score(e).total>=target?'You met the 3.70-star target.':'Aim for 3.70 stars. Slow down before speed breakers and leave time for stops.')
  }
  let html=check?'':summary(e)
  for(const item of e.reports){

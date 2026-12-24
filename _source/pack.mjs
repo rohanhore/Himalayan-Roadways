@@ -20,6 +20,7 @@ for(const n of ['land','tri','houses','edge','shade','trees','water','wet','bars
 art.engine=b64(assets+'audio/effects/motor.mp3');art.horn=b64(assets+'audio/horns/short.mp3')
 art.kufri=b64(assets+'audio/music/Kufri-Swing.mp3')
 art.sutlej=b64(assets+'audio/music/Sutlej-Afterglow.mp3')
+art.homeTheme=b64(assets+'audio/music/Valley-Ki-Dhun.mp3')
 art.tune=b64("../music/effects/tune.mp3")
 let license=read(assets+'LICENSES.txt')+'\n\n'+read(assets+'Fraunces-OFL.txt')+read(assets+'Tag-Licenses.txt')
 let code=(await build({entryPoints:['app.mjs'],bundle:true,format:'iife',minify:true,target:'es2020',write:false,define:{__TEST__:JSON.stringify(qa)}})).outputFiles[0].text

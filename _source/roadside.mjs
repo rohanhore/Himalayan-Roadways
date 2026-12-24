@@ -1,3 +1,4 @@
+import {roadSign} from './boards.mjs'
 import {heights} from './hill-gardens.mjs'
 import {ravine} from './tributary.mjs'
 import {riverside,gardenMaterial} from './riverside.mjs'
@@ -213,11 +214,9 @@ export function roadside(scene,rock,clock,coach,attach,drop,small,apple,night=fa
  const plants=new Batch()
  let turf=new Batch(),granite=new Batch(),blocks=new Batch(),grit=new Batch(),green=new Batch(),glass=new Batch(),bulbs=new Batch(),flags=new Batch(),falls=new Batch()
  const poster=(hi,en,base,w,h,point,rot,ink='#fffae5')=>{
-  const id=[hi,en,base].join()
+  const id=[hi,en,base,ink].join()
   if(!images.has(id)){
-   const map=surface(384,165,g=>{
-    g.scale(.5,.5);g.fillStyle=base;g.fillRect(0,0,768,330);g.strokeStyle=ink;g.lineWidth=8;g.strokeRect(12,12,744,306);g.fillStyle=ink;g.textAlign='center';g.font='700 118px Shop';g.fillText(hi,384,159,704);g.font='700 78px Title';g.fillText(en,384,262,700)
-   })
+   const map=roadSign(hi,en,base,ink)
    images.set(id,new T.MeshBasicMaterial({map,side:T.FrontSide}))
    if(night)images.get(id).defines={REFLECTIVE_SIGN:1}
   }

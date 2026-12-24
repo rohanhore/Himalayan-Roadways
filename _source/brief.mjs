@@ -36,7 +36,7 @@ const guides={
   title:'Watch the Drive',action:'Take a seat',
   story:['It’s your day off. Someone else has the keys to the bus, and you’ve finally got that window seat.','The light changes along the route, from afternoon in Shimla to the first stars above Kalpa.'],
   objective:['Enjoy the ride. Choose where to join the bus below.','For the best river views, start at *River lookout*. For the full journey, start in *Shimla*.'],
-  guide:['Press [C] to change cameras. Two presses from Scenic Chase give you the wide Valley View.','Press [J] for Pahaadi FM. Choose a station or load your own songs with My Music.'],
+  guide:['Press [C] to change cameras. Two presses from Scenic Chase give you the wide Valley View.','Press [J] for Pahaadi FM. Keep the music on with RJ announcements off, or load songs in My Music.'],
   rules:['The driver steers, brakes and continues through every checkpoint. You can pause with [Esc].','Click *Take control* or press [Enter] to drive from here. Use the arrows to drive and [H] to sound the horn.']
  },
  wars:{
@@ -58,7 +58,7 @@ guides.errands={
  'By the time you leave town, the phone is ringing again. A vegetable seller needs a lift for his produce. There’s a school run in Jeori. And someone’s wedding flowers still haven’t left Luhri.'],
  objective:['Reach *Shimla* with an average of *3.70 stars* across five errands. Bring the vegetables to Karcham and the children to school in Rampur.',
  'Leave the apples in Sunni. Collect the bakery order there and take it to Shimla with the marigolds. Pickups and drop-offs happen automatically.'],
- guide:[controls,horn,'Check *On board* for each destination, condition and time left. A + means you’re late. Brake early and cross raised patches at *30 km/h or less*.',rocks],
+ guide:[controls,horn,'*On board* shows condition and time left. A + on the clock means you’re late. *Delivered* shows your stars. Follow the speed alert. Keep to *45 km/h* on gravel, ruts and speed breakers, *50* on patched tarmac.',rocks],
  rules:['Hard braking, fast bends, rough roads and impacts cost stars. The school values comfort, the florist wants intact garlands and the vegetable seller cares most about time.',
  'Late deliveries still count. Meals and repairs use time. Optional jobs take *8 seconds* to load. Each one rated 4 stars or better adds *0.10* to your average, up to 5 stars.']
 }

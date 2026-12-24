@@ -23,6 +23,12 @@ These concepts are parked for separate modes. Keep Scenic Drive available in cle
 
 - [ ] Explore a separate return journey challenge after the mountain hairpins. Keep this idea for a future version.
 
+## Completed in V7.3
+
+- [x] Relax condition loss in Morning Errands, show speed limits in advance and keep delivered ratings visible.
+- [x] Select the language for announcements and signs before each drive. Let the player turn off announcements independently.
+- [x] Keep one FM station and local music. Refresh the instrumentals and add a flute theme to the home page.
+
 ## Completed in V7.2
 
 - [x] Split the home page by direction and use a shared valley loading message.
@@ -67,7 +73,6 @@ These concepts are parked for separate modes. Keep Scenic Drive available in cle
 
 ## Later
 
-- [ ] Choose the home recording and the three station playlists.
 - [ ] Add a Sultaj Star advertisement when requested.
 - [ ] Check the difficulty with human drivers and observe how often they choose each type of pickup.
 - [ ] Test the folder chooser with large music libraries on phones and desktops.

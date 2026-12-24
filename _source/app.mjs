@@ -14,7 +14,7 @@ import {traffic} from './traffic.mjs'
 import * as T from 'three'
 import {world} from './world.mjs'
 import {receipt,errandHud} from './errand-ui.mjs'
-import {roadWarning} from './errands.mjs'
+import {showCaution} from './cautions.mjs'
 import {Run,clamp,lerp,route,at,curvature,ease,loose,slideLimit} from './drive.mjs'
 import {vehicle} from './vehicle.mjs'
 import {cockpit} from './cabin.mjs'
@@ -258,15 +258,12 @@ function advisory(){
  if(keys.space)return 'Handbrake'
  const risk=r.fleet.find(c=>c.dir<0&&c.s>s-4&&c.s<s+Math.max(47,r.v*3.6))
  if(risk&&r.d>-.53)return 'Oncoming traffic  ·  Keep left'
- if(r.errands){const text=roadWarning(r);if(text)return text}
  const gap=gaps.find(([a,b])=>a-s<94&&s<b)
  if(gap)return 'Missing barrier on the '+(gap[2]<0?'left':'right')
  const weak=frail.find(([a,b])=>a-s<69&&s<b)
  if(weak)return 'Weak rail on the '+(weak[2]<0?'left':'right')+'  ·  Slow down'
  if(bends.some(c=>c-s>57&&c-s<130))return 'Hairpin ahead  ·  Slow down'
  if(tunnel(x,43)&&!tunnel(x))return 'Tunnel  ·  Automatic lights'
- if(roadKind(x+dir*42)===2&&roadKind(x)!==2)return run.cup?'Gravel ahead  ·  Brake to 45 km/h':'Gravel ahead  ·  Brake early'
- if(roadKind(x+dir*42)===5&&roadKind(x)!==5)return 'Ruts ahead  ·  Slow down'
  if(r.rail)return 'Steer away from the roadside'
  if(r.started&&r.fleet.some(c=>c.dir===1&&c.s-s>11&&c.s-s<60&&!c.yieldFor&&r.d<-.45))return 'H  ·  Sound the horn to ask for room'
  return ''
@@ -284,7 +281,10 @@ function hud(){
  }
  if(echoOut&&context.state==='running')echoOut.gain.setTargetAtTime(tunnel(u)?.85:0,context.currentTime,.16)
  engine.volume=clamp(engineGain*(tunnel(u)?1.15:1)*(radio.speaking()?.42:1))
- $('velocity').textContent=loose(run.hazard)&&abs(v)*3.6>slideLimit?Math.ceil(abs(v)*3.6):Math.round(abs(v)*3.6);$('gear').textContent=gear();
+ const alert=showCaution($,run)
+ const speed=abs(v)*3.6
+ const above=alert?.over||loose(run.hazard)&&speed>(run.cup?35:slideLimit)
+ $('velocity').textContent=above?Math.ceil(speed):Math.round(speed);$('gear').textContent=gear();
  $('take').hidden=!auto;document.body.classList.toggle('auto',auto)
  $('tip').hidden=auto||run.started
  $('tip').textContent=run.cup?(run.cup.rounds.length?'↑ Depart   ·   P Roadside pickup':'↑ Chase Star   ·   B Look back'):run.timed?'↑ Start clock   ·   Clean pass +2 s   ·   Impact −3 s':'↑ Accelerate   ·   ↓ Brake   ·   Space Handbrake'

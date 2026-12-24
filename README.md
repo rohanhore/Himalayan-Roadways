@@ -1,6 +1,8 @@
-# Himalayan Roadways V7.2
+# Himalayan Roadways V7.3
 
 Open `index.html` in a browser with WebGL 2. Select a mode to see the story, objective, driving guide and rules. Each direction covers a fictional 21 km in seven legs.
+
+Before you start any mode, choose **English** or **Hindi** under **Radio & road signs**. Your choice sets the language of the hourly show and the larger top line of roadside signs. The second language appears below. Uncheck **RJ announcements** for music alone. You can change both settings with **J** during a drive.
 
 ## Morning Errands
 
@@ -16,7 +18,9 @@ Choose **Kalpa → Shimla** and then **Morning Errands**. You leave at 4:30 AM w
 
 The daylight clock follows the route. Each job has its own countdown in driving minutes and seconds. The clock starts when you drive away. Time spent reading menus is free. Meals, repairs and optional loading use the seconds shown. A plus sign means you’re late. You can still finish.
 
-Watch **On board** for condition or comfort. Brake early, ease into corners and take the striped raised patches at **30 km/h or less**. Gravel, ruts, sudden braking, fast turns and impacts lower the percentages. A repair restores the bus. It cannot fix the cargo. Press **R** or pause and choose **Retry this leg** to return to the last stop with your original cargo, time and ratings.
+Watch **On board** for condition or comfort. The **Delivered** panel on the right shows the running rating and each completed job. Small screens show the latest job and overall rating. Pause for the full list.
+
+The road alert counts down the distance to rough surfaces and speed breakers. Coral means slow down. Blue means hold your speed at or below the limit until you clear the hazard. Keep to **45 km/h** on speed breakers, gravel and rutted earth, and **50 km/h** on patched tarmac. Brake early and ease into corners. Gravel, ruts, sudden braking, fast turns and impacts lower the percentages. A repair restores the bus. It cannot fix the cargo. Press **R** or pause and choose **Retry this leg** to return to the last stop with your original cargo, time and ratings.
 
 Each job earns a fractional rating out of five. Aim for **3.70** across the five regular jobs. Karcham offers honey jars for Jeori. Rampur offers pears for Luhri. Each extra job takes 8 seconds to load. A rating of at least 4.00 on an extra adds 0.10 to your average, capped at five stars. Tick the box before choosing Continue or a service.
 
@@ -47,7 +51,7 @@ After Rampur this service takes the valley road through Luhri and Sunni. To expl
 
 The clock follows distance, so you can take a break. Press **Esc** and choose **Drive from here** to jump to another point in the same direction. **R** retries your current leg. **Sawaari Wars** and **Beat the Clock** use the outward road towards Kalpa.
 
-Both terrain sets travel in the HTML file. The morning route is prepared the first time you choose it. To update a site, replace `index.html`, keep your existing songs and recordings and add the new `music/rj/return/` folder. The [recording brief](music/rj/Pahaadi-FM-Itineraries.txt) contains both itineraries, the hourly cues and Hindi and English scripts.
+Both terrain sets travel in the HTML file. The morning route is prepared the first time you choose it. To update a site, replace `index.html`, keep your existing `music/rj/` recordings and add any missing language folders. The [recording brief](music/rj/Pahaadi-FM-Itineraries.txt) contains both itineraries, the hourly cues and Hindi and English scripts.
 
 ## Pahaadi FM
 
@@ -55,9 +59,9 @@ Press **J** or use the radio icon. Select **Pahaadi FM** for the built-in tracks
 
 The player reads the title and artist tags embedded in each track. The artist may be a band, composer or performer, depending on how the file was tagged. For untagged songs, use `Artist - Title.mp3` or `01 Artist - Title.mp3`. A plain filename supplies just the title. MP3 is the simplest option. Other audio formats depend on the browser.
 
-The radio starts after the first click or keypress. The home page plays at a lower volume. Choose Hindi, English or Off. RJ Meera hosts the afternoon from 3 to 8 PM. RJ Tara starts at 5 AM and signs off at noon. Broadcasts run on the hour only. The first half hour in Kalpa has no presenter, and the 8:15 PM arrival has no extra clip. The music level fades to 12% under each voice, then returns. Tunnels briefly weaken reception. Retrying a leg lets you hear the same hours again. Choose **Off** beside the presenter’s name for music alone. **Radio off** silences both. **M** mutes all game audio.
+The home page plays *Valley Ki Dhun* quietly after the first tap, click or keypress. Both languages share the same instrumental playlist. RJ Meera hosts the afternoon from 3 to 8 PM. RJ Tara starts at 5 AM and signs off at noon. Broadcasts run on the hour only. The first half hour in Kalpa has no presenter, and the 8:15 PM arrival has no extra clip. The music level fades to 12% under each voice, then returns. Tunnels briefly weaken reception. Retrying a leg lets you hear the same hours again. Uncheck **RJ announcements** to skip the voice and its volume change. **Radio off** silences both. **M** mutes all game audio.
 
-Pahaadi FM opens the morning run with *Bhor Ki Seeti* and the afternoon with *Dhoop Ke Sikke*. The eight built-in instrumentals work offline. For a quick sound check, open **J → Check announcements**, select a route and a time and choose **Listen**. You can also use **Load MP3s** to audition one language’s files from your device for this session. See [the music guide](music/README.md) for the three seven-song station folders and the optional home theme. No outside music service or account is required.
+Pahaadi FM opens the morning run with *Kinnaur First Light* and the afternoon with *Narkanda Skies*. The eight built-in instrumentals work offline. For a quick sound check, enable **RJ announcements**, open **J → Check announcements**, select a route and a time and choose **Listen**. You can also use **Load MP3s** to audition one language’s files from your device for this session. See [the music guide](music/README.md) for the playlist and home theme. No outside music service or account is required.
 
 ### Add your recordings
 
@@ -179,6 +183,6 @@ Try Blossom road, Apple orchards, Cliff tunnel and Rock gallery in the departure
 
 ## GitHub Pages
 
-Keep `index.html` and `music/` together at the root of the folder served by Pages. For a local preview with hosted songs, run `python3 _source/preview.py` from the extracted directory. Adding songs to the station folders requires no rebuild. The playable HTML already includes the driving scenes, effects and eight original tracks.
+Keep `index.html` and `music/` together at the root of the folder served by Pages. To preview the game with your hourly recordings, run `python3 _source/preview.py` from the extracted directory. The playable HTML includes the scenery, effects, eight original radio tracks and the home theme.
 
 See the [source guide](_source/README.md), [credits](CREDITS.txt), [licences](LICENSES.txt) and [backlog](TODO.md).

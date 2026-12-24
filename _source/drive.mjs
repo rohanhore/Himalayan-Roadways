@@ -192,7 +192,7 @@ export class Run{
     if(this.cup&&this.shockMark!==h.s&&abs(this.v)>35/3.6){
      this.shockMark=h.s;loseTrust(this,3)
     }
-    if(this.errands)damage(this,Math.max(0,abs(this.v)*3.6-25)*.21,'Loose rocks')
+    // A safe landslide crossing still shakes the bus, without a hidden cargo penalty.
     this.axle=axle;this.shock=.39
     this.shake=max(this.shake,.23+abs(this.v)*.032)
     this.v*=.94

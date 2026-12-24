@@ -1,4 +1,5 @@
 // Race furniture is built on demand and shared between retries.
+import {stopSign} from './boards.mjs'
 import * as T from 'three'
 import {rng,at,route,clamp} from './drive.mjs'
 import {Batch,surface,decal} from './mesh.mjs'
@@ -24,13 +25,7 @@ function stand(stop,short){
  paint.add(root,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2}))
  const a=begin-(stop===1||stop===4?8:2)
  for(let y=0;y<8;y++)street.box(...at(a,-5.22,.21+y*.41),.14,.41,.14,y%2?ink:yellow)
- const map=surface(512,320,(g,w,h)=>{
-  g.fillStyle='#ffcd42';g.fillRect(0,0,w,h);g.fillStyle='#102f30';g.fillRect(10,10,w-20,h-20)
-  g.fillStyle='#ffcd42';g.fillRect(20,20,w-40,92)
-  g.textAlign='center';g.fillStyle='#102f30';g.font='bold 76px Title';g.fillText('BUS STOP',256,92)
-  g.fillStyle='#fff3db';g.font='bold 89px Shop';g.fillText(hindi[stop],256,213,460)
-  g.font='bold 70px Title';g.fillText(towns[stop].toUpperCase(),256,289,461)
- })
+ const map=stopSign(hindi[stop],towns[stop].toUpperCase())
  decal(root,map,2.49,1.56,...at(a,-5.22,3.5),-route(a).a)
  const random=rng(420+stop),pick=a=>a[Math.floor(random()*a.length)]
  const people=[crowd,rest].map(b=>passengers(b,random,pick))
