@@ -52,12 +52,12 @@
  <div id="hint" role="status"></div>
  <button id="take">Take the wheel <kbd>Enter</kbd></button>
  <div id="tip">↑ to start &nbsp; · &nbsp; Steer through bends &nbsp; · &nbsp; Keep left</div>
- <div id="touch"><div><button data-input="left">←</button><button data-input="right">→</button><button data-input="horn">H</button></div><div><button data-input="space" aria-label="Handbrake">⏸</button><button data-input="down">↓</button><button data-input="up">↑</button></div></div>
+ <div id="touch"><div><button data-input="left">←</button><button data-input="right">→</button><button data-input="horn" aria-label="Sound the horn" title="Horn (H)">H</button></div><div><button data-input="space" aria-label="Handbrake">⏸</button><button data-input="down">↓</button><button data-input="up">↑</button></div></div>
 </div>
 <section id="overlay" hidden>
  <div class="sheet">
  <div class="eyebrow"><i></i><span id="chapter">Shimla / Kalpa</span></div>
- <h2 id="title">Paused</h2><p id="desc"></p><div id="ticket" hidden></div>
+ <h2 id="title">Paused</h2><p id="desc"></p><button id="skipFarewell" hidden>Stop RJ Meera</button><div id="ticket" hidden></div>
  <div id="stats"><div><b id="tripTime"></b>Journey</div><div><b id="tripHealth"></b>Health</div><div><b id="tripPass"></b>Passes</div><div><b id="tripHits"></b>Impacts</div></div>
  <div id="settings">
  <div class="opt"><label for="camera">Camera</label><select id="camera"><option>Scenic chase</option><option>Driver’s seat</option><option>Valley view</option><option>Road view</option></select></div>
@@ -68,7 +68,7 @@
  <div class="opt"><span>Pahaadi FM</span><button id="pauseMusic">Stations &amp; volume</button></div>
  <div id="scenes"><div class="opt"><label for="stage">Jump to</label><select id="stage"></select></div>
  <div id="jump"><button id="move">Drive from here</button><button id="watch">Watch from here</button></div></div>
- <p class="instructions">Arrows or WASD to drive. Hold ↓ to reverse. Space brakes hard. H asks traffic to move left. C changes view. Hold B to look back. R retries the leg. F toggles forest mist. J opens Pahaadi FM. K pauses music, [ and ] change songs. Watch for rusty rails and falling rocks.</p>
+ <p class="instructions">Arrows or WASD to drive. Hold ↓ to reverse. Space brakes hard. Press H to sound the horn and ask traffic ahead to make room. C changes view. Hold B to look back. R retries the leg. F toggles forest mist. J opens Pahaadi FM. K pauses music, [ and ] change songs. Watch for rusty rails and falling rocks.</p>
  </div>
  <div id="service" hidden>
   <div id="serveInfo"></div>
@@ -111,22 +111,31 @@
  <input id="pickFiles" hidden type="file" multiple accept="audio/*,.mp3,.flac,.m4a,.ogg,.opus,.wav,.aac">
  <p id="fmHelp" role="status"></p>
  <div id="songs" hidden></div>
- <div class="mix"><label for="musicLevel">Volume</label><input type="range" min="0" max="100" value="28" id="musicLevel"><label><input type="checkbox" checked id="rj"> RJ Meera</label><label><input type="checkbox" id="shuffle"> Shuffle</label></div>
+ <div class="mix"><label for="musicLevel">Volume</label><input type="range" min="0" max="100" value="28" id="musicLevel"><label><input type="checkbox" id="shuffle"> Shuffle</label></div>
+ <div class="voiceLine"><label for="rjLanguage">RJ Meera</label><select id="rjLanguage"><option value="hindi">Hindi</option><option value="english">English</option><option value="off">Off</option></select></div>
+ <details id="voiceCheck">
+  <summary>Check announcements</summary>
+  <p id="clipInfo" role="status"></p>
+  <div class="testStrip"><select id="clipTime" aria-label="Announcement">
+  <option value="1500">3 PM</option><option value="1600">4 PM</option><option value="1700">5 PM</option><option value="1800">6 PM</option><option value="1900">7 PM</option><option value="2000">8 PM</option><option value="arrival">Arrival</option></select>
+  <button id="clipTest">Listen</button><button id="chooseClips">Load MP3s</button></div>
+  <input type="file" id="localClips" hidden multiple accept=".mp3,audio/mpeg">
+  <small>Load files for the selected language for this session. Use 1500.mp3 to 2000.mp3 and arrival.mp3.</small>
+ </details>
  <div class="tunerFoot"><button id="fmOff">Radio off</button><button id="tunePlay" class="primary">Done</button></div>
 </dialog>
-<dialog id="brief" aria-labelledby="briefTitle">
- <button class="cross" id="briefClose" aria-label="Close introduction">×</button>
- <div class="eyebrow"><i></i> Shimla &nbsp; / &nbsp; Kalpa</div>
- <h2 id="briefTitle"></h2>
- <div id="aboutMode"></div>
- <div id="choose"><label for="start">Depart from</label><select id="start"></select></div>
- <button id="beginMode" class="primary" autofocus></button>
+<dialog class="guide" id="brief" aria-labelledby="briefTitle">
+ <div class="guideTop"><div><div class="eyebrow"><i></i> Himalayan Roadways &nbsp; / &nbsp; NH 05</div>
+ <h2 id="briefTitle"></h2></div><button class="cross" id="briefClose" aria-label="Close introduction">×</button></div>
+ <div id="aboutMode" class="panels"></div>
+ <div class="depart"><div id="choose"><label for="start">Depart from</label><select id="start"></select></div>
+ <div id="routeDetail"></div><button id="beginMode" class="primary" autofocus></button></div>
 </dialog>
-<dialog id="dispatch" aria-labelledby="warTitle">
- <div class="raceArt" aria-hidden="true">
+<dialog class="guide" id="dispatch" aria-labelledby="warTitle">
+ <div class="raceArt" id="raceArt" aria-hidden="true">
   <svg viewBox="0 0 620 150" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
    <defs>
-    <linearGradient id="dawn" x2="0" y2="1"><stop stop-color="#d77646"/><stop offset="1" stop-color="#ffe8a1"/></linearGradient>
+    <linearGradient id="dawn" x2="0" y2="1"><stop stop-color="#af6392"/><stop offset="1" stop-color="#ffbaa7"/></linearGradient>
     <g id="fir"><path d="m0 0-7 16 4-2-8 13 5-2-9 14 13-3v8h4v-8l13 3-9-14 5 2-8-13 4 2Z"/></g>
     <g id="warCoach">
      <path fill="#0d2931" d="M6 23V8H91V6H10v17zm11-4V8h3v11zm64 0V8h3v11zm-58-9V3h27v7zm31 0V0h21v10z"/>
@@ -134,20 +143,20 @@
      <path fill="currentColor" d="M0 54h152v31H0zm0-33h141l-4-4H3z"/>
      <path fill="#143b45" d="M5 25h13v23H5zm16 0h13v23H21zm16 0h13v23H37zm16 0h13v23H53zm16 0h13v23H69zm16 0h13v23H85zm17 0h15v53h-15zm19 0h19l6 23h-25z"/>
      <path fill="#40616b" d="m121 25 23 23h-23zM6 26l11 13v6H6zm32 0 11 13v6H38zm32 0 11 13v6H70z"/>
-     <path fill="#ffcd55" d="M0 59h57L98 48v4L57 63H0zm122-2h29v3h-29z"/>
+     <path fill="#ff927e" d="M0 59h57L98 48v4L57 63H0zm122-2h29v3h-29z"/>
      <path fill="#fff4da" d="M0 69h57l41-14v4L57 73H0zm142-2h10v7h-10z"/>
      <path fill="#132e34" d="M0 79h155v6H0z"/>
      <circle cx="26" cy="83" r="11" fill="#102733"/><circle cx="126" cy="83" r="11" fill="#102733"/>
      <circle cx="26" cy="83" r="5" fill="#e6d2ae"/><circle cx="126" cy="83" r="5" fill="#e6d2ae"/>
     </g>
    </defs>
-   <path fill="url(#dawn)" d="M0 0H620V150H0Z"/><circle cx="310" cy="61" r="47" fill="#ffe097"/>
-   <path fill="#ac6553" d="m0 18 90 40 41-12 47 14 43-24 37 28 37-10 43 21 98-55 92 42 43-34 49 37v85H0Z"/>
+   <path fill="url(#dawn)" d="M0 0H620V150H0Z"/><circle cx="310" cy="61" r="47" fill="#ffece1"/>
+   <path fill="#975c89" d="m0 18 90 40 41-12 47 14 43-24 37 28 37-10 43 21 98-55 92 42 43-34 49 37v85H0Z"/>
    <path fill="#ffe2a8" d="m390 46 46-26 51 23-29-8-1 6-21-13-6 14-4-9zM192 53l29-17 25 19-26-12-3 7-4-4z"/>
-   <path fill="#32605b" d="m0 30 135 55 75-19 52 19 36-1 96-25 40 10 32-5 91-37 63 3v120H0Z"/>
-   <g fill="#153d40"><use href="#fir" transform="translate(248 57) scale(1.6)"/><use href="#fir" transform="translate(266 73)"/><use href="#fir" transform="translate(369 44) scale(1.6)"/><use href="#fir" transform="translate(342 62)"/><use href="#fir" transform="translate(39 11) scale(2.8)"/><use href="#fir" transform="translate(568 12) scale(2.3)"/><use href="#fir" transform="translate(599 0) scale(3)"/></g>
-   <path fill="#173a3c" d="M0 89q108-19 210 8t183-10q140-34 227 0v63H0Z"/>
-   <path fill="#102629" d="M0 126q310-30 620 0v24H0Z"/>
+   <path fill="#404b79" d="m0 30 135 55 75-19 52 19 36-1 96-25 40 10 32-5 91-37 63 3v120H0Z"/>
+   <g fill="#252f58"><use href="#fir" transform="translate(248 57) scale(1.6)"/><use href="#fir" transform="translate(266 73)"/><use href="#fir" transform="translate(369 44) scale(1.6)"/><use href="#fir" transform="translate(342 62)"/><use href="#fir" transform="translate(39 11) scale(2.8)"/><use href="#fir" transform="translate(568 12) scale(2.3)"/><use href="#fir" transform="translate(599 0) scale(3)"/></g>
+   <path fill="#232c4c" d="M0 89q108-19 210 8t183-10q140-34 227 0v63H0Z"/>
+   <path fill="#141c36" d="M0 126q310-30 620 0v24H0Z"/>
    <use href="#warCoach" transform="translate(74 22) scale(1.11)" color="#01877c"/>
    <g transform="translate(551 22) scale(-1.11 1.11)">
     <path fill="#bfcdd3" d="M43 15Q46 8 51 8h64q6 0 10 7Z"/>
@@ -166,36 +175,34 @@
     <g fill="#d5e5ec"><circle cx="29" cy="83" r="6"/><circle cx="134" cy="83" r="6"/></g>
     <g fill="#375469"><circle cx="29" cy="83" r="3"/><circle cx="134" cy="83" r="3"/></g>
    </g>
-   <path d="M72 135h476" stroke="#ffd986" stroke-width="2" stroke-dasharray="19 16" opacity=".55"/>
+   <path d="M72 135h476" stroke="#ff988c" stroke-width="2" stroke-dasharray="19 16" opacity=".55"/>
   </svg>
  </div>
- <button id="closeDispatch" aria-label="Close race setup"><svg viewBox="0 0 24 24"><path d="m6 6 12 12m0-12-12 12"/></svg></button>
- <div class="raceBody">
-  <div class="eyebrow"><i></i>HIMALAYAN ROADWAYS &nbsp; VS &nbsp; SULTAJ STAR</div>
-  <h2 id="warTitle">Sawaari Wars <span>Express</span></h2>
-  <h3>Story</h3><p>For three generations your family ran this road. Then Sultaj Star brought new coaches and the local mafia’s backing. Now even your regulars wave you past. Star has already left. Can you win them back?</p>
-  <h3>Objective</h3><p>Finish with more <b>reputation</b>. Each rider adds 5 points. Cash breaks a tie. You start with ₹2,000 and 30 points.</p>
+
+ <div class="guideTop"><div><div class="eyebrow"><i></i>Himalayan Roadways &nbsp; vs &nbsp; Sultaj Star</div>
+ <h2 id="warTitle">Sawaari Wars <span>Express</span></h2></div>
+ <button class="cross" id="closeDispatch" aria-label="Close race setup">×</button></div>
+ <div class="panels" id="warPanels"></div>
+ <div class="routeBox">
   <div id="formats" role="group" aria-label="Route">
-   <button data-format="trial" aria-pressed="false"><span>1</span><b>Kufri practice<small>One pass, one pickup</small></b><em>400 m</em></button>
+   <button data-format="trial" aria-pressed="false"><span>1</span><b>Kufri practice<small>One stand · No traps</small></b><em>400 m</em></button>
    <button data-format="sprint" aria-pressed="true"><span>2</span><b>Three-stop sprint<small>Kufri · Rampur · Kalpa</small></b><em>1.57 km</em></button>
    <button data-format="full" aria-pressed="false"><span>3</span><b>Full route<small>Shimla to Kalpa · Seven stops</small></b><em>21 km</em></button>
   </div>
-  <div id="warBrief"><b id="headStart"></b><span id="rivalPlan"></span></div>
-  <h3>Driving guide</h3><p>Use ↑ to accelerate, ← → to steer and ↓ to brake. Slow to <b>12 km/h or less</b> in the yellow left lane. Press <b>P</b> or tap a roadside offer for an automatic stop. Keep an eye on groups without luggage. A planted passenger can cost you 30 seconds.</p>
-  <h3>Rules</h3><p id="warRules">Earn ₹100 at stands or ₹150 per roadside rider. Star wins close arrivals within 1.5 s. A collision costs 10 HP and 5 reputation. Above 45 km/h on gravel or 35 km/h on loose rocks, a jolt costs 3 points. Pay only at the workshop. Your lead carries over, less time spent at the dhaba.</p>
-  <button id="goWars" class="primary" autofocus>Start race <svg viewBox="0 0 22 22"><path d="M3 11h16m-7-7 7 7-7 7"/></svg></button>
+  <div class="depart"><div id="warBrief" aria-live="polite"><b id="headStart"></b><span id="rivalPlan"></span></div>
+  <button id="goWars" class="primary" autofocus>Start race <svg viewBox="0 0 22 22"><path d="M3 11h16m-7-7 7 7-7 7"/></svg></button></div>
  </div>
 </dialog>
-<dialog id="info"><h2>About this drive</h2><p>Himalayan Roadways · V6.6. Made using GPT 6.3 Astra. Drive a 21 km interpretation of the Shimla–Kalpa road. The daylight changes with distance. Keep left and steer into the bends. Rusty barriers can break in a hard impact. Watch for rockfalls and missing barriers.</p>
+<dialog id="info"><h2>About this drive</h2><p>Himalayan Roadways · V6.7. Made using GPT 6.3 Astra. Drive a 21 km interpretation of the Shimla–Kalpa road. The daylight changes with distance. Keep left and steer into the bends. Rusty barriers can break in a hard impact. Watch for rockfalls and missing barriers.</p>
 <p><b>Sawaari Wars</b> starts with one head start. Your arrival gap and time spent eating or repairing determine the next departure. Reputation wins, then cash. Earn 5 reputation per passenger and ₹100 at stands or ₹150 roadside. A hit costs 10 HP and 5 reputation, a scrape costs 5 HP and 2 reputation. Repairs cost ₹300 plus ₹20 per missing HP.</p>
-<p>Brake to 12 km/h or less in the yellow left lane. Arrive over 1.5 seconds ahead to get a better share. Star’s reputation still attracts most of the queue until you catch up. At 12 and 25 seconds late you lose more riders. Miss the stop and Star takes everyone. Hold B to look back.</p>
+<p>Brake to 12 km/h or less in the yellow left lane. Arrive more than a second ahead to get a better share. Star’s reputation still attracts most of the queue until you catch up. After 16 and 30 seconds you lose more riders. Miss the stop and Star takes everyone. Hold B to look back.</p>
 <p>Press P or tap an offer to brake and board. Brake manually to cancel. Groups with luggage are usually safer. Some riders cause a dispute later, costing 30 seconds while Star keeps driving. Stay below 45 km/h on gravel and 35 on loose rocks to avoid a 3-point penalty. Check traffic and pass a striped roadblock on the right.</p>
 <p><b>Landslides</b> jolt both axles. Slow to 45 km/h or less before the rubble or the bus will roll, even on the clear side.</p>
-<p><b>Beat the Clock</b> starts with your first pedal input. Beat the deadline for the next checkpoint. Carry up to 5 seconds forward. Pass on the right for 2 extra seconds. A crash costs 3 seconds and 10 HP, or 5 HP at the roadside. At each dhaba, repair for 10 seconds or eat and repair for 18 seconds. Below 25% driver energy, steering gets slightly slower. At zero health, the bus breaks down.</p>
+<p><b>Beat the Clock</b> starts with your first pedal input. Beat the deadline for the next checkpoint. Carry up to 10 seconds forward. Pass on the right without contact for 2 extra seconds. A crash costs 3 seconds and 10 HP, or 5 HP at the roadside. At each dhaba, repair for 10 seconds or eat and repair for 18 seconds. Below 25% driver energy, steering gets slightly slower. At zero health, the bus breaks down.</p>
 <p><b>Scenic drive</b> keeps traffic and damage with no deadline. <b>Watch the drive</b> handles the road for you. Press Enter to take over.</p>
-<p>Drive with the arrows or WASD. Tap to steer, hold ↓ to reverse and press Space for the handbrake. H asks a driver ahead to make room. C changes camera. Esc pauses. R retries the leg. M toggles sound. J opens Pahaadi FM. K plays or pauses, [ and ] change tracks, and − or + changes the volume. My Cassette reads files on your device.</p>
+<p>Drive with the arrows or WASD. Tap to steer, hold ↓ to reverse and press Space for the handbrake. Press H to sound the horn and ask traffic ahead to make room. C changes camera. Esc pauses. R retries the leg. M toggles sound. J opens Pahaadi FM. K plays or pauses, [ and ] change tracks, and − or + changes the volume. My Cassette reads files on your device.</p>
 <p>A light steering assist helps through bends. Ease off before hairpins and tap the opposite key to straighten out.</p>
-<p>RJ Meera is an original AI-generated Hindi voice. Kufri Swing and Sutlej Afterglow are original AI-generated instrumentals. Engine and short horn edited from India Bus Ride by Alcappuccino on Freesound (CC0). Built with Three.js. Typefaces include Fraunces, Eczar, Barlow Condensed and DM Sans.</p><button class="primary" id="close">Back</button></dialog>
+<p>In Pahaadi FM, choose Hindi, English or Off for RJ Meera. Hourly recordings play from 3 PM to 8 PM, with a farewell at Kalpa. Missing recordings are skipped. Kufri Swing and Sutlej Afterglow are original AI-generated instrumentals. Engine and short horn edited from India Bus Ride by Alcappuccino on Freesound (CC0). Built with Three.js. Typefaces include Fraunces, Eczar, Barlow Condensed and DM Sans.</p><button class="primary" id="close">Back</button></dialog>
 </main>
 <div id="loader"><strong>Himalayan Roadways</strong><span id="loadStatus">Preparing the road to Kalpa…</span></div>
 <!--CREDITS-->

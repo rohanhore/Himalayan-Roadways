@@ -75,7 +75,9 @@ for(let k of ['car','taxi','bus','lorry']){
   const cup=entry(format),run=new Run(cup.legs[0][0],false,false,null,42,cup)
   const group=run.pickups[0];assert(group)
   const riders=scene.children[0],tag=riders.children.find(x=>x.isSprite)
-  run.s=group.s-180;show(run);assert(riders.visible&&!tag.visible)
+  run.s=group.s-211;show(run);assert(!riders.visible)
+  run.s=group.s-200;show(run);assert(riders.visible&&!tag.visible)
+  run.s=group.s-191;show(run);assert(riders.visible&&tag.visible)
   run.s=group.s-145;show(run);assert(riders.visible&&tag.visible)
   assert(Number.isFinite(tag.scale.x)&&tag.scale.x>=3.3)
   const bags=riders.children[10]

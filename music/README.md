@@ -21,4 +21,4 @@ The hosted folders work on GitHub Pages or with the included local HTTP preview.
 
 ## Voice and effects
 
-The game embeds 20 original Hindi [Meera clips](rj/README.md) and the tuning sound in `effects/tune.mp3`. Rebuild after replacing embedded audio. The ads folder is reserved for later. There is no ad playback in V6.6.
+Place your [hourly Meera recordings](rj/README.md) in `rj/hindi/` and `rj/english/`. They load on demand, with no rebuild. The tuning sound in `effects/tune.mp3` is embedded at build time. The ads folder is reserved for later.

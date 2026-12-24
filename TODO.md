@@ -1,5 +1,13 @@
 # Himalayan Roadways follow-up
 
+## Completed in V6.7
+
+- [x] Give each mode four illustrated guide sections with keyboard instructions and the H horn command.
+- [x] Use navy and coral for the menus, radio, status and service panels.
+- [x] Give the timed delivery 21 minutes across seven legs and up to 10 seconds of carry.
+- [x] Reduce Star’s opening reputation advantage in the full race, give earlier pickup prompts, make late boarding more forgiving and reduce repeat lane blocking.
+- [x] Load user-supplied Hindi and English hourly broadcasts and a Kalpa farewell, with an Off switch and a recording check in the tuner.
+
 ## Completed in V6.6
 
 - [x] Give each mode its own introduction and driving guide. Open Beat the Clock in Road View and let a backdrop click dismiss pause.

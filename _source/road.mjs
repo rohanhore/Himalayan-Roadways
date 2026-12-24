@@ -64,8 +64,8 @@ export const gaps=[1323,4428,5856,7509,9081,11715,14529,17190,20262].map(s=>[s,s
 export function brokenRail(s){return gaps.find(([a,b])=>s>=a&&s<b)}
 
 // Seconds from one bus stand to the next, including the final climb.
-export const legSeconds=[155,160,210,165,165,165,120]
-export const carryMax=5
+export const legSeconds=[170,180,230,180,185,180,135]
+export const carryMax=10
 // The turnout positions refer to the physical plazas, a few metres from each stop.
 export const inns=[
  null,

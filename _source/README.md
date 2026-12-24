@@ -1,4 +1,4 @@
-# Himalayan Roadways V6.6 source
+# Himalayan Roadways V6.7 source
 
 The playable game is in the repository root. Edit the files in this directory to change the game.
 
@@ -12,7 +12,7 @@ npm run build
 npm test
 ```
 
-The first command downloads the build dependencies. Run `python3 verify.py` to validate the release assets. The build writes `../index.html`. This file contains all scripts, fonts, scenery and recordings. Open it locally in a recent browser with WebGL 2 and gzip decompression support. The numbered station tracks and home MP3 use a web origin. My Cassette also works offline. Run `python3 preview.py` here to test the release via localhost.
+The first command downloads the build dependencies. Run `python3 verify.py` to validate the release assets. The build writes `../index.html`. This file contains all scripts, fonts, scenery, sound effects and the two built-in instrumentals. Open it locally in a recent browser with WebGL 2 and gzip decompression support. The numbered station tracks and home MP3 use a web origin. My Cassette also works offline. Run `python3 preview.py` here to test the release via localhost.
 
 ## Check race balance
 
@@ -28,7 +28,7 @@ Run `node test-wars.mjs --balance` for 18 scripted races covering three formats,
 - `road.mjs` and `drive.mjs` contain the route clock, checkpoints, bidirectional traffic simulation, collisions, 18% curve assistance and tour speed profile. In `drive.mjs`, `slideLimit` controls rollover speed and `slideContact` applies a separate jolt to each axle.
 - `express.mjs` builds the rival’s panoramic windows, bodywork, roof fans, route displays and lights.
 - `vehicle.mjs`, `traffic.mjs` and `cabin.mjs` define the vehicles, oncoming traffic, dashboard and tyre contact.
-- `stereo.mjs` controls Pahaadi FM, volume, announcements and local playback. `stations.mjs` reads tags, interprets filenames and locates route cues. See [the music guide](../music/README.md). Rebuild to update embedded Meera clips or the tuning sound.
+- `stereo.mjs` controls Pahaadi FM, volume, announcements and local playback. `stations.mjs` reads tags, interprets filenames and locates route cues. See [the music guide](../music/README.md). Hourly RJ clips load from the selected language directory as needed. Rebuild only when changing source code or embedded assets such as the tuning sound.
 - `log.mjs` builds per-leg summaries and the in-browser first arrival record. `adaptive.mjs` adjusts automatic resolution.
 - `test-stereo.mjs` checks ID3 parsing, Unicode, local folder loading, audio controls, RJ cues and missing tracks with a simulated media player. `test-hills.mjs` checks tree placement, checkpoint timing, steering and resolution controls. Live playback and GPU testing remain separate checks.
 - `tunnels.mjs` builds the curved tunnel lining, the exterior rock cut and the open gallery. `season.mjs` draws blossoms, moving petals and orchard fruit.

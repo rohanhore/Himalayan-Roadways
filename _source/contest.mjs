@@ -9,7 +9,7 @@ export const formats={
  full:{label:'Full route',lead:40,launch:6,legs:km.slice(0,7).map((s,i)=>[s,i+1])},
  trial:{label:'Kufri practice',lead:20,launch:14,legs:[[2600,1]]}
 }
-export const fare=100,partCost=20,visitFee=300,preference=1.5
+export const fare=100,partCost=20,visitFee=300,preference=1
 export const damage=hp=>Math.max(0,100-hp)*partCost
 export const quote=hp=>hp<100?visitFee+damage(hp):0
 export const cash=n=>(n<0?'−':'')+'₹'+Math.abs(n).toLocaleString('en-IN')
@@ -32,7 +32,7 @@ export function share(r,clear,late=0){
  const c=r.cup,[you,star]=accounts(r)
  // Reputation changes what a clear lead is worth. A close call always favours Star.
  const fraction=clear?(c.format==='trial'?.60:you.rep>=star.rep?.56:.46):c.format==='full'?.35:.41
- return Math.round(queues[r.rival.stop]*(late>25?.16:late>12?.25:fraction))
+ return Math.round(queues[r.rival.stop]*(late>30?.22:late>16?.30:fraction))
 }
 export function service(r,fix){
  const c=r.cup
@@ -47,7 +47,7 @@ export function service(r,fix){
 export const copyCup=c=>c?{...c,rounds:c.rounds.slice()}:null
 export function entry(format){
  const legs=formats[format].legs
- return {format,legs,initial:30,other:format==='full'?70:format==='sprint'?45:35,road:0,loss:0,starLoss:0,groups:0,delays:0,you:0,star:0,bill:0,starBill:0,visits:0,starVisits:0,starHP:100,rounds:[]}
+ return {format,legs,initial:30,other:format==='full'?60:format==='sprint'?45:35,road:0,loss:0,starLoss:0,groups:0,delays:0,you:0,star:0,bill:0,starBill:0,visits:0,starVisits:0,starHP:100,rounds:[]}
 }
 export function dispatch(run,delay=0,rivalDelay=0){
  const w=run.cup,round=w.rounds.length
@@ -276,7 +276,7 @@ export function moveStar(r,dt){
  if(safe&&!x.cooldown&&lead>max(14,10+1.36*closing)&&lead<22&&
     x.d< -1.7&&x.v>9&&closing>.45&&showingRight&&clear>168){
   x.defend=2.9
-  x.cooldown=8
+  x.cooldown=11
  }
  if(x.defend>0){
   if(x.defend<2.56)lane=.91
@@ -390,7 +390,7 @@ function groups(r,start,stop){
     r.slides.some(h=>abs(s-h.s)<218)||list.some(g=>abs(g.s-s)<405))continue
    if([s-64,s-25,s,s+11].some(u=>abs(curvature(u))>.014))continue
    const suspect=r.cup.format!=='trial'&&(short?stop===3:random()<.34)
-   const trap=r.cup.format!=='trial'&&random()<(suspect?.72:.09)
+   const trap=r.cup.format!=='trial'&&random()<(suspect?.68:.05)
    list.push({s,n:(short?(suspect?8:6):(suspect?5:3))+Math.floor(random()*3),suspect,trap,done:false})
    break
   }
@@ -399,7 +399,7 @@ function groups(r,start,stop){
 }
 export function offer(r){
  if(!r.cup||r.result||r.pending||r.waiting||r.troubleAt||r.fall||r.boarding)return null
- return r.pickups.find(g=>!g.done&&g.s-r.s<=162&&g.s-r.s>=max(12,r.v*r.v/14+7))
+ return r.pickups.find(g=>!g.done&&g.s-r.s<=192&&g.s-r.s>=max(12,r.v*r.v/14+7))
 }
 export function accept(r){
  const g=offer(r)

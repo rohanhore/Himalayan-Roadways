@@ -6,17 +6,20 @@ assert.deepEqual(fileInfo('01 Anu - Home.mp3'),{artist:'Anu',title:'Home'})
 assert.deepEqual(fileInfo('01. Singer – Name.m4a'),{artist:'Singer',title:'Name'})
 assert.deepEqual(fileInfo('My_Song.flac'),{title:'My Song',artist:''})
 assert.equal(stations.length,5)
-assert.equal(cueAt(3549,3551,true,1),'forest')
-assert.equal(cueAt(3549,3551,false,1),null)
-assert.equal(cueAt(19170,19173,true,2),undefined)
-assert.equal(cueAt(13659,13661,true,2),'dusk')
-assert.equal(cueAt(13659,13661,true,3),'evening')
+assert.equal(cueAt(null,0),'1500')
+assert.equal(cueAt(null,13000),'1800')
+assert.equal(cueAt(null,19000),undefined)
+assert.equal(cueAt(4001,3999),undefined)
+for(const [d,id] of [[4000,16],[8666.67,17],[13000,18],[17000,19],[20333.34,20]]){
+ assert.equal(cueAt(d-.1,d+.1),id+'00')
+ assert.equal(cueAt(d+.1,d+5),undefined)
+}
 function tagFrame(key,value){
  const raw=Buffer.from(value)
  return Buffer.concat([Buffer.from(key),Buffer.from([0,0,0,raw.length+1,0,0,3]),raw])
 }
 const frames=Buffer.concat([tagFrame('TIT2','पहाड़ी सफ़र'),tagFrame('TPE1','Test Singer')])
-const audio=fs.readFileSync('../music/rj/hello.mp3')
+const audio=fs.readFileSync('../music/effects/tune.mp3')
 const mp3=audio.subarray(audio.toString('ascii',0,3)==='ID3'?10+audio.subarray(6,10).reduce((n,x)=>n*128+x,0):0)
 const tagged=new File([Buffer.from('ID3'),new Uint8Array([4,0,0,0,0,0,frames.length]),frames,mp3],'02.mp3',{type:'audio/mpeg'})
 const plain=new File([mp3],'10 Meera - Take Two.mp3',{type:'audio/mpeg'})
@@ -39,16 +42,16 @@ class Audio{
  constructor(src){this.src=src;this.paused=true;clips.push(this)}
  load(){this.error=null}
  pause(){this.paused=true}
- async play(){this.paused=false}
+ async play(){this.paused=false;this.onplaying?.()}
  removeAttribute(k){delete this[k]}
 }
 Object.assign(globalThis,{location:{protocol:'file:'},Audio,
  window:{addEventListener(k,fn){listeners[k]=fn}},document:{createElement:()=>new Element(),addEventListener(){}},
- ASSETS:{rj:{hello:'hello',wars:'wars',apples:'apples',gate:'gate',slide:'slide',trouble:'trouble'},kufri:'first',sutlej:'second',tune:'tune'}})
+ ASSETS:{kufri:'first',sutlej:'second',tune:'tune'}})
 $('stations').replaceChildren(...Array.from({length:4},()=>new Element()))
 const state={mode:'menu',muted:false,listen(){this.muted=false},pauseIfDriving(){this.mode='pause'},resume(){this.mode='play'}}
 const player=stereo($,()=>state)
-const [music,voice]=clips
+const [music]=clips
 assert(music.paused)
 listeners.pointerdown()
 assert.equal($('track').textContent,'Sutlej Afterglow')
@@ -58,12 +61,59 @@ const r={s:0,stage:0,started:true,splits:[],elapsed:1,cup:{}}
 player.page(r);player.sync()
 assert(music.volume>quiet)
 const level=music.volume
-player.tick(r,false)
-assert(voice.src.endsWith('wars'));assert(music.volume<level)
-player.say('gate',1);assert(voice.src.endsWith('gate'))
-player.say('trouble',2);assert(voice.src.endsWith('trouble'))
-voice.onended();assert.equal(music.volume,level)
+player.tick(r)
+const voice=()=>clips.at(-1)
+const plays=(file,lang='hindi')=>assert.equal(voice().src,'music/rj/'+lang+'/'+file+'.mp3')
+const end=()=>voice().onended()
+plays('1500');assert(music.volume<level)
+state.mode='pause';player.page(r);player.sync();assert(voice().paused)
+state.mode='play';player.page(r);player.sync();assert(!voice().paused)
+end();assert.equal(music.volume,level)
+const count=clips.length
+r.s=2500;player.tick(r);assert.equal(clips.length,count)
+r.s=4001;player.tick(r);plays('1600');end()
+r.s=3900;player.tick(r);r.s=4010;player.tick(r);assert.equal(clips.length,count+1)
+r.s=3000;player.rewind(r);player.page(r);r.s=4010;player.tick(r);assert.equal(clips.length,count+1)
+$('rjLanguage').value='english';$('rjLanguage').onchange({target:$('rjLanguage')});assert.equal($('rjLanguage').value,'english')
+r.s=8667;player.tick(r);plays('1700','english')
+voice().onerror();assert.equal(music.volume,level)
+r.s=13000;r.pending=true;r.stage=4;r.started=false
+player.tick(r);state.mode='checkpoint';player.page(r)
+state.mode='play';r.pending=false;player.page(r);player.tick(r);assert.equal(clips.length,count+2)
+r.started=true;r.s+=.001;player.tick(r);plays('1800','english');end()
+r.s=17001;player.tick(r);plays('1900','english');end()
+r.s=20334;player.tick(r);plays('2000','english')
+state.mode='done';r.result='arrived';r.s=21000;player.page(r);player.sync();assert(!voice().paused)
+end();plays('arrival','english');assert(!$('skipFarewell').hidden)
+end();assert($('skipFarewell').hidden)
+function start(s,stage=0){
+ const next={s,stage,started:true,splits:[],elapsed:0}
+ state.mode='play';player.page(next);player.tick(next);return next
+}
+function finish(r,s,result){
+ r.s=s;r.result=result;state.mode='done';player.page(r);player.sync()
+}
+const base=clips.length
+finish(start(2600),3000,'arrived')
+finish(start(20500,6),20999,'broken')
+const race=start(2550)
+for(const [stage,s] of [[2,9380],[6,20500]]){
+ Object.assign(race,{stage,s});player.page(race);player.tick(race)
+}
+assert.equal(clips.length,base)
+finish(race,21000,'arrived');plays('arrival','english');end()
+const tour=start(12999,3)
+tour.stage=4;tour.s=13000.01;player.tick(tour);plays('1800','english');end()
+player.toggle();tour.s=17000;player.tick(tour);player.toggle();player.tick(tour)
+assert.equal(clips.length,base+2)
+$('rjLanguage').value='off';$('rjLanguage').onchange({target:$('rjLanguage')})
+start(0);assert.equal(clips.length,base+2)
+$('rjLanguage').onchange({target:{value:'hindi'}})
 player.open();assert.equal(state.mode,'pause')
+$('clipTime').value='1500';$('clipTest').click();plays('1500');end()
+$('localClips').onchange({target:{files:[new File([mp3],'1500.mp3'),plain]}})
+$('clipTest').click();assert(voice().src.startsWith('blob:'))
+$('clipTest').click();assert(voice().paused)
 $('stations').children[0].click()
 for(let i=1;i<=7;i++){
  assert(music.src.endsWith('0'+i+'.mp3'))
@@ -79,9 +129,8 @@ assert(music.src.startsWith('blob:'))
 player.advance()
 assert.equal($('track').textContent,'Take Two');assert.equal($('singer').textContent,'Meera')
 $('tunePlay').click();assert.equal(state.mode,'play')
-$('rj').onchange({target:{checked:false}})
-player.say('slide',1);assert(voice.paused)
+$('rjLanguage').value='off';$('rjLanguage').onchange({target:$('rjLanguage')});assert(voice().paused)
 player.toggle();assert(music.paused)
 player.toggle();assert(!music.paused)
 state.muted=true;player.sync();assert(music.paused)
-console.log('Folder, ID3, Unicode, untagged audio, playback, controls, missing tracks and RJ events passed')
+console.log('Folder, ID3, Unicode, untagged audio, playback, controls, missing tracks and hourly radio in both languages passed')

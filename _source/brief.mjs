@@ -1,28 +1,118 @@
+import {km,section,towns,legSeconds,carryMax,END} from './road.mjs'
+import {allowance} from './drive.mjs'
+import {formats,entry,preference} from './contest.mjs'
+
+const horn='Press [H] to sound the horn and ask traffic ahead to make room. Pass on the right when it’s clear.'
+const controls='Keep left. Hold [↑] to accelerate, press [↓] to brake and tap [←] [→] to steer.'
+const rocks='Slow to *45 km/h or less* before a landslide. Go faster and the bus tips over.'
+const guides={
+ drive:{
+  title:'Scenic Drive',action:'Start driving',
+  story:['Your conductor hands you a flask of chai as the afternoon bus pulls out of Shimla.','The road winds past apple orchards, drops to the Sutlej and climbs again. By the time you reach Kalpa, the stars will be out.'],
+  objective:['Bring the bus to *Kalpa* in one piece. There’s no deadline.','Start in Shimla for the whole trip, or pick a stretch of road below. Try Reckong Peo for a night drive.'],
+  guide:[controls,horn,'You start in Scenic Chase. Press [C] twice for a wide, cinematic Valley View.'],
+  rules:[rocks,'HP shows bus health. At zero you break down. Repair at a checkpoint café before that happens.','A meal restores driver energy. Press [R] to retry a stretch.']
+ },
+ race:{
+  title:'Beat the Clock',action:'Deliver the apples',
+  story:['The orchard truck broke down. You’ve got the last crates of apples on your bus and a missed call from the market.','The trader in Kalpa is waiting by the shutters. This is your last chance to get the fruit there today.'],
+  objective:['Reach *each checkpoint* before its countdown hits zero. The first timer starts when you accelerate or brake.','Each stop gives you a new timer. Carry up to *'+carryMax+' seconds* forward. The smaller clock shows local time.'],
+  guide:['You start in Road View. '+controls,horn,rocks],
+  rules:['A clean overtake adds *2 seconds*. A hit costs *3 seconds* and 5 or 10 health points (HP).','At a checkpoint, repairs take 10 seconds from the next leg and restore all HP. Zero HP ends the run.','Press [R] to retry the current leg.']
+ },
+ ride:{
+  title:'Watch the Drive',action:'Take a seat',
+  story:['It’s your day off. Someone else has the keys to the bus, and you’ve finally got that window seat.','The light changes along the route, from afternoon in Shimla to the first stars above Kalpa.'],
+  objective:['Enjoy the ride. Choose where to join the bus below.','For the best river views, start at *River lookout*. For the full journey, start in *Shimla*.'],
+  guide:['Press [C] to change cameras. Two presses from Scenic Chase give you the wide Valley View.','Press [J] for Pahaadi FM. Choose a station or load your own songs with My Cassette.'],
+  rules:['The driver steers, brakes and continues through every checkpoint. You can pause with [Esc].','Press [Enter] to take over in Scenic Drive. Then use the arrow keys and press [H] to sound the horn and ask for room.']
+ },
+ wars:{
+  story:['Your family has run this bus for three generations. Today your regulars are lining up for Sultaj Star’s shiny new coach.','Star’s local backers play dirty. Watch for roadblocks and passengers paid to start a fight.'],
+  objective:['Finish with *more reputation* than Star. Each rider adds *5 points*. Cash breaks a tie.','Arrive within '+preference+' second of Star and most riders choose the newer bus. Pick up people between stops to catch up.'],
+  guide:[controls,'Press [H] to sound the horn and ask traffic to make room.','At a stand, slow to *12 km/h or less* in the yellow lane on the left. Boarding is automatic.'],
+  rules:['Press [P] or tap an offer to pick up roadside riders. Bags are a good sign. A planted rider can cost *30 seconds*.','Each rider pays ₹100 at a stand or ₹150 roadside. A crash costs 10 bus health points (HP) and 5 reputation. Pay only for repairs.','Keep to 45 km/h on gravel and 35 on landslides or lose 3 points. Above 45 on a landslide, you tip over.']
+ }
+}
+const headings=['Story','Objective','Guide','Rules']
+const icons=[
+ 'M12 6Q6 2 2 5v14q4-3 10 1 6-4 10-1V5q-5-3-10 1v14',
+ 'M5 22V3m0 1c6-5 8 4 15 0v10c-7 4-9-5-15 0',
+ 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM2 11q10-4 20 0M12 22v-9m-2-2a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
+ 'M4 5l2 2 3-4m3 2h9M4 12l2 2 3-4m3 2h9M4 19l2 2 3-4m3 2h9'
+]
+// A different stretch of the road on each mode’s story card.
+function postcard(mode){
+ const node=document.createElement('div')
+ node.className='raceArt'
+ node.setAttribute('aria-hidden','true')
+ const dusk=mode==='ride',apples=mode==='race'
+ const tree=(x,y,s)=>'<path transform="translate('+x+' '+y+') scale('+s+')" fill="#182345" d="M0 0l-14 25 8-4-14 21 10-3-15 24 21-6v15h8V57l21 6-15-24 10 3-14-21 8 4Z"/>'
+ const light=dusk?'#fff4db':'#fff3cd'
+ const scene=dusk?'<circle cx="409" cy="27" r="26" fill="#66689d"/>':
+   '<path fill="#ffefee" d="M250 45l63-37 42 30-45-18-16 17-1-9Z"/>'
+ const stars=Array.from({length:31},(_,i)=>'<circle fill="white" cx="'+(i*107%619)+'" cy="'+(i*43%60)+'" r="'+(i%4===0?1.8:1)+'"/>').join('')
+ const orchard=Array.from({length:4},(_,i)=>{
+  const x=58+i*58,y=65+(i%2)*16
+  return '<g transform="translate('+x+' '+y+')"><path d="M0 0V60" stroke="#442e40" stroke-width="7"/><circle r="31" fill="#363960"/><circle cx="-14" cy="-9" r="27" fill="#49507a"/><path d="M-20-9h1M-7 10h1M9-13h1M16 8h1" stroke="#ff8674" stroke-width="9" stroke-linecap="round"/></g>'
+ }).join('')
+ const village=Array.from({length:16},(_,i)=>{
+  const x=8+i*40,y=84+Math.sin(i*.6)*16
+  return '<g transform="translate('+x+' '+y+')"><path fill="#27315b" d="M-17 0L0-13 17 0v23h-34Z"/><path stroke="#ffbd92" stroke-width="6" stroke-linecap="butt" d="M-10 8h5M2 8h5"/></g>'
+ }).join('')
+ node.innerHTML=`<svg viewBox="0 0 620 150" xmlns="http://www.w3.org/2000/svg">
+ <defs><linearGradient id="ridge" x2="0" y2="1"><stop stop-color="${dusk?'#2d3971':apples?'#d67882':'#7da4cd'}"/><stop offset="1" stop-color="${dusk?'#be8dba':apples?'#ffd4ac':'#ffdbc6'}"/></linearGradient></defs>
+ <path fill="url(#ridge)" d="M0 0h620v150H0Z"/>${dusk?stars:''}
+ <circle cx="397" cy="35" r="26" fill="${light}"/>${scene}
+ <path fill="${dusk?'#454879':'#866b91'}" d="M0 14l117 56 78-27 27 14 91-49 78 51 48-21 94 24 87-57v145H0Z"/>
+ <path fill="${dusk?'#a3a5d7':'#fff0e1'}" d="M255 39l58-31 46 30-39-15 3 9-16-12-31 23 4-11zM412 50l27-12 46 12-46-5-15 8 5-5z"/>
+ <path fill="#414d7c" d="M0 41l148 19 131 36 89-30 66 5 186-43v122H0Z"/>
+ ${dusk?village:''}<path fill="#212f54" d="M0 82q98-5 180 19t160-4q130 25 280-40v93H0Z"/>
+ <path fill="${apples?'#c79498':dusk?'#84789a':'#93c8ea'}" d="M269 95q209 4 70 22t-26 33H153q-4-25 139-35t-23-20"/>
+ ${apples?orchard:tree(123,59,.91)+tree(161,82,.7)+tree(43,13,2)+tree(90,45,1.45)}
+ ${tree(534,44,1.25)+tree(595,6,2.12)+tree(494,68,.88)}
+ <path fill="#141c36" d="M0 104Q160 106 223 150H0ZM620 101Q390 123 376 150H620Z"/>
+ </svg>`
+ return node
+}
+function panels(parent,mode){
+ parent.replaceChildren()
+ const guide=guides[mode]
+ for(const [i,rows] of [guide.story,guide.objective,guide.guide,guide.rules].entries()){
+  const panel=document.createElement('section')
+  panel.innerHTML='<h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons[i]+'"/></svg>'+headings[i]+'</h3>'
+  for(const row of rows){
+   const p=document.createElement('p')
+   p.innerHTML=row.replace(/\[([^\]]+)\]/g,'<kbd>$1</kbd>').replace(/\*([^*]+)\*/g,'<strong>$1</strong>')
+   panel.append(p)
+  }
+  if(i===0)panel.prepend(mode==='wars'?document.getElementById('raceArt'):postcard(mode))
+  parent.append(panel)
+ }
+}
+function countdown(n){return Math.floor(n/60)+':'+String(Math.ceil(n)%60).padStart(2,'0')}
+export function raceDetails($,format){
+ const {lead,legs}=formats[format],w=entry(format)
+ $('headStart').textContent='Reputation  ·  You '+w.initial+'  /  Star '+w.other
+ $('rivalPlan').textContent='Star starts '+lead+' m ahead. '+(legs.length===1?'Press P to try a safe pickup.':'Your lead carries over. Meals and repairs eat into it.')
+}
 export function briefings($,begin){
  const d=$('brief')
- const modes={
-  race:['Beat the Clock','The last stall at Kalpa market is holding its shutters open for your crates of apples. The truck that was meant to take them never showed up.',
-   'Deliver the apples before closing. From Shimla you have 19 minutes across seven checkpoint deadlines. A later start gives you the remaining legs.',
-   'Start in Road View. Use ↑ to accelerate, ↓ to brake and ← → to steer. Tap C to change the view. Brake early on loose rock.',
-   'A clean pass earns 2 seconds. Each impact costs 3 seconds and 5 or 10 HP. Carry up to 5 seconds between legs. Repairs take 10 seconds.','Deliver the apples'],
-  drive:['Scenic Drive','A free afternoon in Shimla, a thermos of chai and the road to Kalpa. Follow the orchards down to the Sutlej, then climb into the evening light.',
-   'Reach Kalpa at your own pace. Stop for a local meal at the dhabas along the way.',
-   'Start in Scenic Chase. Press C twice for a cinematic Valley View. Steer with ← → and control speed with ↑ ↓. Use H to ask for room.',
-   'No deadline. Traffic, damage and driver fatigue still count. Brake to 45 km/h or less before landslides.','Start driving'],
-  ride:['Watch the Drive','Your shift is over. Take a window seat on the afternoon bus and let the driver handle the hairpins all the way to Kalpa.',
-   'Enjoy the ride, listen to Meera and watch the valley change from afternoon to night.',
-   'Press C to change seats or J to tune Pahaadi FM. Valley View opens up the landscape.',
-   'The driver steers, brakes and passes checkpoints automatically. Press Enter or a driving key to take over in Scenic Drive.','Take a seat']
- }
+ panels($('warPanels'),'wars')
  let active
- for(const [key,[title,...rows]] of Object.entries(modes))$(key).onclick=()=>{
-  active=key;$('briefTitle').textContent=title
-  $('aboutMode').replaceChildren()
-  for(const [i,name] of ['Story','Objective','Driving guide','Rules'].entries()){
-   const head=document.createElement('h3'),copy=document.createElement('p')
-   head.textContent=name;copy.textContent=rows[i];$('aboutMode').append(head,copy)
-  }
-  $('beginMode').textContent=rows[4]+'  →';d.showModal();d.scrollTop=0
+ function describe(){
+  const s=Number($('start').value),i=section(s),left=km[i+1]-s
+  $('routeDetail').textContent=active==='race'?'Next stop · '+towns[i+1]+' in '+countdown(allowance(s))+(s?'':'  /  '+legSeconds.reduce((a,b)=>a+b,0)/60+' min across 7 legs'):
+   ((END-s)/1000).toFixed(2)+' km to Kalpa  ·  '+towns[i+1]+' in '+(left<1000?left+' m':(left/1000).toFixed(2)+' km')
+ }
+ $('start').onchange=describe
+ for(const key of ['race','drive','ride'])$(key).onclick=()=>{
+  active=key
+  const guide=guides[key]
+  $('briefTitle').textContent=guide.title
+  panels($('aboutMode'),key)
+  describe()
+  $('beginMode').textContent=guide.action+'  →';d.showModal();d.scrollTop=0
   $('beginMode').focus({preventScroll:true})
  }
  $('briefClose').onclick=()=>d.close()

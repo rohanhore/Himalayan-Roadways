@@ -1,3 +1,4 @@
+import {timeAt} from "./road.mjs"
 import {parseBlob} from 'music-metadata'
 
 export const stations=[
@@ -22,8 +23,14 @@ export async function tags(file,base){
   return {title:common.title?.trim()||base.title,artist:common.artist?.trim()||common.artists?.join(', ')||base.artist}
  }catch{return base}
 }
-// Trigger on crossings so jumping into an evening leg never plays a backlog.
-export function cueAt(start,end,mist,band){
- const marks=[[2470,'kufri'],[3550,mist?'forest':null],[5820,'orchard'],[9440,'rampur'],[10110,'river'],[13660,band===2?'dusk':'evening'],[19170,'night'],[20625,'kalpa']]
- return marks.find(([m])=>start<m&&end>=m)?.[1]
+
+// Only fire an hour the bus actually travels through. A jump to a later
+// departure (including a sprint segment) starts a new observation interval.
+
+export const slots=['1500','1600','1700','1800','1900','2000','arrival']
+export function cueAt(previous,current){
+ const now=timeAt(current),hour=Math.floor(now/60)
+ if(hour<15||hour>20)return
+ const boundary=hour*60
+ if(previous==null?now===boundary:timeAt(previous)<boundary)return hour+'00'
 }

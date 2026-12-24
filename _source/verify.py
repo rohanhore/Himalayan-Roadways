@@ -15,16 +15,15 @@ assert 'Beat the Clock' in html and 'Beat the time' not in html
 assert 'Meal &amp; repair' in html and 'id="service"' in html
 assert 'QA impact' not in html and 'Render cut' not in html
 assert 'Pahaadi FM' in html and 'iframe_api' not in html and 'Kufri Swing' in html and 'Sutlej Afterglow' in html
-rj=json.loads(re.search(r'"rj":(\{[^}]+\})',html)[1])
-assert len(rj)==20 and 'My Cassette' in html and 'webkitdirectory' in html
-for key,data in rj.items():
- assert base64.b64decode(data)==Path('../music/rj/'+key+'.mp3').read_bytes()
+assert 'My Cassette' in html and 'webkitdirectory' in html
+assert 'music/rj/' in html and 'id="rjLanguage"' in html and '"rj":{' not in html
+assert 'sound the horn' in html and 'id="warPanels"' in html
 assert base64.b64decode(re.search('"tune":"(.*?)"',html)[1])==Path('../music/effects/tune.mp3').read_bytes()
 ids=re.findall(r' id="([^"]+)"',html.split('<script>')[0])
 assert len(ids)==len(set(ids))
 assert not any('QA '+label in html for label in ['pickup','tickets','close','bill','gate','roll'])
-assert 'V6.6' in html and 'Sawaari Wars' in html and 'Sultaj Star' in html
+assert 'V6.7' in html and 'Sawaari Wars' in html and 'Sultaj Star' in html
 assert 'Keyboard assist' not in html and 'id="steering"' not in html and 'Reputation' in html and 'Bus overturned' in html
 assert 'data-pace' not in html and 'id="pace"' not in html
-assert 'Carry up to 5 seconds' in html and 'id="headStart"' in html
+assert 'Carry up to 10 seconds' in html and 'id="headStart"' in html
 print('Release asset validation passed',len(html))

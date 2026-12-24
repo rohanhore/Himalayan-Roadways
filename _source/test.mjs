@@ -185,8 +185,8 @@ for(const kind of ['gravel','block','works','barricade']){
 console.log('Steering, brakes, penalties, yielding, passes, cliff gaps, repairs, dhaba and retries passed')
 // Feed only ordinary steering, horn, throttle, brake and service choices
 // to a keyboard driver at 10 Hz. No changes to position, health or clock.
-assert.equal(legSeconds.reduce((sum,t)=>sum+t,0),19*60)
-assert.equal(carryMax,5)
+assert.equal(legSeconds.reduce((sum,t)=>sum+t,0),21*60)
+assert.equal(carryMax,10)
 const test=(auto,timed,topSpeed=25,expected='arrived')=>{
  const r=new Run(0,auto,timed,null,42);let near=300
  let input={},passing=false
@@ -229,6 +229,7 @@ const test=(auto,timed,topSpeed=25,expected='arrived')=>{
  console.log(auto?'Watch':'Timed',r.result,'distance',r.s,'hits',r.hits,'passes',r.passes,'elapsed',Math.round(r.elapsed))
 }
 test(true,false)
-// The old reference pace now misses a deadline. A faster run still finishes.
-test(false,true,20.5,'late')
+// A steady pace can now finish. A very slow drive still misses the deadline.
+test(false,true,15,'late')
+test(false,true,20.5)
 test(false,true)

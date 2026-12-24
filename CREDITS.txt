@@ -1,4 +1,4 @@
-Himalayan Roadways V6.6
+Himalayan Roadways V6.7
 India Bus Ride by Alcappuccino (CC0)
 https://freesound.org/people/Alcappuccino/sounds/263623/
 https://creativecommons.org/publicdomain/zero/1.0/
@@ -9,6 +9,6 @@ Typefaces include Barlow Condensed, DM Sans, Eczar and Fraunces.
 The landscape, route distances and roadside landmarks are artistic interpretations.
 
 Kufri Swing and Sutlej Afterglow are original AI-generated instrumental tracks for this game, levelled and faded for playback. The source folder includes the two final MP3s.
-RJ Meera is an original AI-generated Hindi radio host. The game includes 20 spoken clips and a generated radio tuning effect. No rival ad or third-party song is included.
+RJ Meera is a fictional host. Hourly voice recordings are supplied separately. The game includes a generated tuning effect. No rival ad or third-party song is included.
 The local player uses music-metadata and the dependencies listed in LICENSES.txt.
 Made using GPT 6.3 Astra.

@@ -1,4 +1,4 @@
-# Himalayan Roadways V6.6
+# Himalayan Roadways V6.7
 
 Open `index.html` in a desktop browser with WebGL 2. Choose a mode to read its story, objective, driving guide and rules. The road runs for 21 km across seven legs, from an afternoon in Shimla to nightfall in Kalpa.
 
@@ -8,9 +8,20 @@ Press **J** or use the radio icon. **My Cassette → Choose folder** loads a loc
 
 The player reads the title and artist tags embedded in each track. The artist may be a band, composer or performer, depending on how the file was tagged. For untagged songs, use `Artist - Title.mp3` or `01 Artist - Title.mp3`. A plain filename supplies just the title. MP3 is the simplest option. Other audio formats depend on the browser.
 
-The radio starts after the first click or keypress. The home page plays at a lower volume. Meera has 20 short Hindi announcements for route landmarks, conditions and driving events. The music dips during an announcement or a horn blast. Tunnels briefly weaken reception. Turn **RJ Meera** off to hear just the music. **Radio off** silences both. **M** mutes all game audio.
+The radio starts after the first click or keypress. The home page plays at a lower volume. Choose Hindi, English or Off for RJ Meera. Add the optional voice files to the folders below to hear hourly broadcasts on the journey. The music dips during an announcement or a horn blast. Tunnels briefly weaken reception. Set **RJ Meera** to Off to hear just the music. **Radio off** silences both. **M** mutes all game audio.
 
-The built-in instrumentals and RJ voice work offline. See [the music guide](music/README.md) for the three seven-song station folders and the optional home theme. No outside music service or account is required.
+The two built-in instrumentals work offline. For a quick sound check, open **J → Check announcements**, select a time and choose **Listen**. You can also use **Load MP3s** to audition one language’s files from your device for this session. See [the music guide](music/README.md) for the three seven-song station folders and the optional home theme. No outside music service or account is required.
+
+### Add your recordings
+
+Copy each set into its matching folder beside `index.html`. Keep the filenames lowercase and exact. No rebuild is required.
+
+| Folder | Files |
+| --- | --- |
+| `music/rj/hindi/` | `1500.mp3`, `1600.mp3`, `1700.mp3`, `1800.mp3`, `1900.mp3`, `2000.mp3`, `arrival.mp3` |
+| `music/rj/english/` | Same seven names |
+
+[The radio schedule](music/rj/README.md) explains short routes, stops and retries. The game skips missing announcements. This package leaves both sets of recordings for you to supply.
 
 ## Sawaari Wars
 
@@ -20,13 +31,13 @@ For three generations, your family has run this service. The new Sultaj Star Exp
 | --- | --- | --- | --- | --- |
 | 1 | Kufri practice | 400 m | 20 m | 30 / 35 |
 | 2 | Three-stop sprint through Kufri, Rampur and Kalpa | 1.57 km | 24 m | 30 / 45 |
-| 3 | Full route from Shimla to Kalpa | 21 km | 40 m | 30 / 70 |
+| 3 | Full route from Shimla to Kalpa | 21 km | 40 m | 30 / 60 |
 
 Practice and the sprint use rolling starts. On the full route, your bus starts from rest. Star usually cruises at 50–70 km/h. It slows at bends, in traffic and at stops. Watch its indicators and leave room to pull back in. When Star falls behind, its crew can block the left side. Check for oncoming traffic before passing the striped barrier on the right.
 
-**Board at the stands.** Slow to 12 km/h or less in the last 42 metres of yellow left lane. A lead above 1.5 seconds improves your share. When arrivals are close, most riders choose the new coach. Until you rebuild your reputation, Star can still take the larger share when you arrive first. Arriving more than 12 or 25 seconds late reduces your share again. Miss the stand and the entire queue boards Star.
+**Board at the stands.** Slow to 12 km/h or less in the last 42 metres of yellow left lane. A lead of more than one second improves your share. When arrivals are close, most riders choose the new coach. Until you rebuild your reputation, Star can still take the larger share when you arrive first. Arriving more than 16 or 30 seconds late reduces your share again. Miss the stand and the entire queue boards Star.
 
-**Choose your roadside pickups.** When someone waves, press **P** or tap the offer. Your bus pulls over, brakes and opens the doors. Brake manually to cancel the approach. Star can overtake while you stop. Riders with bags are usually a safer bet. A planted rider can start a disturbance before the next stand, costing 30 seconds. The game runs those seconds at 5× speed. Practice has no planted passengers.
+**Choose your roadside pickups.** Offers appear up to 192 m ahead. When someone waves, press **P** or tap the offer. Your bus pulls over, brakes and opens the doors. Brake manually to cancel the approach. Star can overtake while you stop. Riders with bags are usually a safer bet. A planted rider can start a disturbance before the next stand, costing 30 seconds. The game runs those seconds at 5× speed. Practice has no planted passengers.
 
 **Protect your reputation.** More reputation wins. Cash breaks a tie. Both operators start with ₹2,000. The scoreboard credits each boarded passenger immediately. The final account includes those credits once.
 
@@ -47,11 +58,11 @@ Practice and the sprint use rolling starts. On the full route, your bus starts f
 - **Scenic Drive** opens in Scenic Chase. Press **C** twice for a cinematic Valley View. Traffic, damage and repairs stay active with no deadline.
 - **Watch the Drive** lets the driver handle the route. Press Enter or a driving key to take over.
 
-The default departure is Shimla. Pick a later departure for a shorter game. For a quick night run, start at Reckong Peo. The small local time beside the road surface follows distance. The gold stopwatch counts down your racing time.
+The default departure is Shimla. Pick a later departure for a shorter game. For a quick night run, start at Reckong Peo. The small local time beside the road surface follows distance. The coral stopwatch counts down your racing time.
 
 ## Driving
 
-Keep left. Ask the vehicle ahead to move over with H, check the opposite lane and steer right to pass. A signal indicates that the driver is giving you room. Oncoming traffic still has priority. Brake early on gravel. Striped posts mark a gap in the barrier. Rusty rails can give way depending on your speed and impact angle. A fall ends the attempt.
+Keep left. Press H to sound the horn and ask the vehicle ahead to make room, check the opposite lane and steer right to pass. A signal indicates that the driver is giving you room. Oncoming traffic still has priority. Brake early on gravel. Striped posts mark a gap in the barrier. Rusty rails can give way depending on your speed and impact angle. A fall ends the attempt.
 
 Rockfalls vary with each new departure. In every manual mode, slow to **45 km/h or less** before hitting loose rock. Crossing faster rolls the bus onto its side and ends the attempt. At lower speeds, the front and rear axles kick separately. A major slide also blocks the left lane. Let approaching vehicles clear the road and pass on the right. If you stop against a boulder, reverse to give yourself space. A direct hit costs the same as a vehicle collision.
 
@@ -103,22 +114,22 @@ To compare rendering speed, choose **Mist on the ridge** and drive for several s
 
 ## Beat the Clock schedule
 
-The seven legs allow 19 minutes in total before bonuses and penalties. Each deadline applies to the next stop. Spare time above 5 seconds expires at the checkpoint. A departure mid-leg uses a reduced starting allowance. Watch the drive continues through the stops automatically.
+The seven legs allow 21 minutes in total before bonuses and penalties. Each deadline applies to the next stop. Spare time above 10 seconds expires at the checkpoint. A departure mid-leg uses a reduced starting allowance. Watch the drive continues through the stops automatically.
 
 | Leg | Time | Dhaba on arrival |
 | --- | --- | --- |
-| Shimla to Kufri | 2:35 | Snowview Dhaba |
-| Kufri to Narkanda | 2:40 | Apple Valley Café |
-| Narkanda to Rampur | 3:30 | Satluj Bhojanalaya |
-| Rampur to Jeori | 2:45 | Pahadi Dhaba |
-| Jeori to Karcham | 2:45 | Sangam Dhaba |
-| Karcham to Reckong Peo | 2:45 | Kinnaur Kitchen |
-| Reckong Peo to Kalpa | 2:00 | Final stop |
+| Shimla to Kufri | 2:50 | Snowview Dhaba |
+| Kufri to Narkanda | 3:00 | Apple Valley Café |
+| Narkanda to Rampur | 3:50 | Satluj Bhojanalaya |
+| Rampur to Jeori | 3:00 | Pahadi Dhaba |
+| Jeori to Karcham | 3:05 | Sangam Dhaba |
+| Karcham to Reckong Peo | 3:00 | Kinnaur Kitchen |
+| Reckong Peo to Kalpa | 2:15 | Final stop |
 
 Try Blossom road, Apple orchards, Cliff tunnel and Rock gallery in the departure selector for a short scenic preview. Choose Kufri approach to try the first dhaba after 120 metres.
 
 ## GitHub Pages
 
-Keep `index.html` and `music/` together at the root of the folder served by Pages. For a local preview with hosted songs, run `python3 _source/preview.py` from the extracted directory. Adding songs to the station folders requires no rebuild. The playable HTML already includes the driving scenes, RJ announcements, effects and two original tracks.
+Keep `index.html` and `music/` together at the root of the folder served by Pages. For a local preview with hosted songs, run `python3 _source/preview.py` from the extracted directory. Adding songs to the station folders requires no rebuild. The playable HTML already includes the driving scenes, effects and two original tracks.
 
 See the [source guide](_source/README.md), [credits](CREDITS.txt), [licences](LICENSES.txt) and [backlog](TODO.md).

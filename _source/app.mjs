@@ -1,4 +1,4 @@
-import {entry,share,cash,extraFare,offer,accept} from './contest.mjs'
+import {entry,share,cash,extraFare,accept} from './contest.mjs'
 import {briefings} from './brief.mjs'
 import {raceMenu,raceHud,raceSheet} from './wars-ui.mjs'
 import {Resolution} from './adaptive.mjs'
@@ -258,7 +258,7 @@ function advisory(){
  if(roadKind(s+42)===2&&roadKind(s)!==2)return run.cup?'Gravel ahead  ·  Brake to 45 km/h':'Gravel ahead  ·  Brake early'
  if(roadKind(s+42)===5&&roadKind(s)!==5)return 'Ruts ahead  ·  Slow down'
  if(r.rail)return 'Steer away from the roadside'
- if(r.started&&r.fleet.some(c=>c.dir===1&&c.s-s>11&&c.s-s<60&&!c.yieldFor&&r.d<-.45))return 'H  ·  Ask for room to pass'
+ if(r.started&&r.fleet.some(c=>c.dir===1&&c.s-s>11&&c.s-s<60&&!c.yieldFor&&r.d<-.45))return 'H  ·  Sound the horn to ask for room'
  return ''
 }
 function hud(){
@@ -280,7 +280,6 @@ function hud(){
  $('tip').textContent=run.cup?(run.cup.rounds.length?'↑ Depart   ·   P Roadside pickup':'↑ Chase Star   ·   B Look back'):run.timed?'↑ Start clock   ·   Clean pass +2 s   ·   Impact −3 s':'↑ Accelerate   ·   ↓ Brake   ·   Space Handbrake'
  $('schedule').hidden=auto||!!run.cup
  raceHud($,run)
- if(run.started&&!run.pickup&&offer(run))radio.say('stop')
  $('condition').hidden=auto
  $('deadline').hidden=!run.timed
  $('clock').textContent=clock(run.clock)
@@ -289,7 +288,7 @@ function hud(){
  const rem=Math.max(0,run.next-s)
  $('remaining').textContent=(rem>=1000?(rem/1000).toFixed(2)+' km':Math.ceil(rem)+' m')+' ahead'
  $('health').firstElementChild.style.width=run.hp+'%'
- $('health').firstElementChild.style.background=run.hp>55?'#91deb1':run.hp>25?'var(--gold)':'#ff8a63'
+ $('health').firstElementChild.style.background=run.hp>55?'#94d8fd':run.hp>25?'var(--accent)':'#ff8a63'
  $('hp').textContent=run.hp+' HP'
  $('impact').style.opacity=run.shake*.83
  $('energy').textContent=Math.ceil(run.energy)+'%'
@@ -343,7 +342,7 @@ function page(next){
    action='Continue  ↵'
   }
   if(done){
-   title=({arrived:'Welcome to Kalpa',late:'Time’s up',broken:'Bus breakdown',toppled:'Bus overturned',fell:'Over the edge'})[r.result]
+   title=({arrived:r.cup?.format==='trial'?'Kufri practice complete':'Welcome to Kalpa',late:'Time’s up',broken:'Bus breakdown',toppled:'Bus overturned',fell:'Over the edge'})[r.result]
    const remaining=clock(r.clock)+' to spare'
    desc=won?((END-startAt)/1000).toFixed(2)+' km from your departure · '+(r.timed?remaining:stampAt(END)):
     ({late:'You ran out of time before '+towns[r.stage+1]+'. A clean pass earns 2 seconds.',broken:'The bus has no health left. Repair at a checkpoint to restore 100 HP.',toppled:'You crossed the landslide at '+Math.ceil(abs(r.fall?.v||0)*3.6)+' km/h. Slow to 45 km/h or less before the loose rocks.',fell:r.fall?.rail?'The rusty rail gave way. Brake before weak sections and leave a little space at the edge.':'The bus went through a gap in the barrier. Watch for the striped posts.'})[r.result]
@@ -370,12 +369,11 @@ function startCup(format){
 }
 function home(){run=new Run();page('menu')}
 function retry(){
- run=run.retry();page(run.pending?'checkpoint':'play')
+ run=run.retry();radio.rewind(run);page(run.pending?'checkpoint':'play')
 }
 function order(choice){
  if(!run.resolve(choice))return
  page('play')
- if(['repair','both'].includes(choice))radio.say('repair',1)
  const spent=meals[choice]
  const summary=({skip:'Back on the road',repair:'Bus repaired',chai:'Chai break',meal:'Fully rested',both:'Bus repaired  ·  Fully rested'})[choice]
  status(summary+(spent?'  ·  '+spent+' s stop':''))
@@ -404,7 +402,7 @@ function step(dt){
  time+=dt
  for(let q=dt;q>0;q-=1/90){
   run.tick(keys,Math.min(1/90,q))
-  radio.tick(run,showForest())
+  radio.tick(run)
   for(let e of run.events){
    if(e.kind==='hit'){
     thump(e.hp)
@@ -412,9 +410,7 @@ function step(dt){
    }
    if(e.kind==='fall'||e.kind==='rollImpact')thump(10)
    if(e.kind==='jolt')thump(4)
-   if(e.kind==='slide'&&e.type!=='works')radio.say(e.type==='barricade'?'gate':'slide',1)
-   if(e.kind==='rough'){status('Rough ride  ·  −'+e.loss+' rep',2,true);radio.say('bump')}
-   if(e.kind==='trouble')radio.say('trouble',2)
+   if(e.kind==='rough'){status('Rough ride  ·  −'+e.loss+' rep',2,true)}
    if(e.kind==='clear')status('Dispute settled  ·  ↑ Accelerate',2.3)
    if(e.kind==='boarded')status(e.n+' aboard  ·  +'+cash(e.n*extraFare)+'  ·  +'+(e.n*5)+' rep',2.6)
    if(e.kind==='missedGroup')status('Missed the pickup',1.7,true)

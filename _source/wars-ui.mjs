@@ -1,5 +1,6 @@
+import {raceDetails} from "./brief.mjs"
 import {towns} from './road.mjs'
-import {queues,share,offer,standings,extraFare,entry,rivalLabel,bay,formats,accounts,cash,quote,visitFee,partCost} from './contest.mjs'
+import {queues,share,offer,standings,extraFare,rivalLabel,bay,formats,accounts,cash,quote,visitFee,partCost} from './contest.mjs'
 
 export function raceMenu($,start,radio){
  const dispatch=$('dispatch')
@@ -10,8 +11,7 @@ export function raceMenu($,start,radio){
  }
  const choose=value=>{
   format=value;update('formats','format',value)
-  $('headStart').textContent=formats[format].lead+' m at launch'
-  $('rivalPlan').textContent='Star starts with '+entry(format).other+' reputation'
+  raceDetails($,format)
  }
  for(const b of $('formats').querySelectorAll('button'))b.onclick=()=>choose(b.dataset.format)
  choose(format)

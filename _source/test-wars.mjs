@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 globalThis.ASSETS={track:fs.readFileSync('track.bin').toString('base64')}
 const {Run,curvature,clamp,size,loose}=await import('./drive.mjs')
-const {entry,queues,offer,accept,standings,boardingSpeed,inBay,rivalContact,formats,moveStar,rivalLabel,accounts,sabotage,preference,quote}=await import('./contest.mjs')
+const {entry,queues,share,offer,accept,standings,boardingSpeed,inBay,rivalContact,formats,moveStar,rivalLabel,accounts,sabotage,preference,quote}=await import('./contest.mjs')
 
 const race=(format='sprint')=>{
  const cup=entry(format)
@@ -89,7 +89,7 @@ function duel(distance){
  assert(attempt&&beside&&x.s>r.s+10&&x.d< -1.6)
  assert.equal(r.hp,100);assert.equal(r.hits,0)
 }
-for(const lag of [1.51,1.5,.01,0]){
+for(const lag of [1.51,1.5,1.01,1,.01,0]){
  const r=race('trial'),x=r.rival
  r.started=true;r.fleet=[];r.s=r.next-16;r.v=2
  Object.assign(x,{arrived:true,time:5,arrival:5+dt-lag,s:r.next-40,v:0})
@@ -210,6 +210,20 @@ for(const distance of [3,13]){
  assert(!r.waiting);assert(Math.abs(r.elapsed-start-30)<1e-6)
  assert(Math.abs(r.rival.time-clock-30)<1e-6);assert.equal(r.cup.delays,1)
  assert.equal(r.retry().cup.road,0)
+}
+{
+ const r=race('full')
+ assert.equal(r.cup.other,60)
+ assert.equal(preference,1)
+ assert.equal(share(r,false,16),5)
+ assert.equal(share(r,false,16.1),5)
+ assert.equal(share(r,false,30.1),3)
+ const g=r.pickups[0]
+ r.s=g.s-190
+ assert.equal(offer(r),g)
+ const s=race()
+ assert(share(s,false,14)>share(s,false,17))
+ assert(share(s,false,28)>share(s,false,31))
 }
 console.log('Stops, collisions, accounting, traps, retries and departure order passed')
 const cases=[]

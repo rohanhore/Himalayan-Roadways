@@ -107,7 +107,7 @@ function roadRiders(scene){
  const tag=new T.Sprite(new T.SpriteMaterial({map,transparent:true}))
  root.add(tag)
  return r=>{
-  const g=r?.pickups?.find(g=>!g.done&&g.s>r.s-6&&g.s-r.s<185)
+  const g=r?.pickups?.find(g=>!g.done&&g.s>r.s-6&&g.s-r.s<210)
   root.visible=!!g&&!r.pending&&!r.result&&!r.troubleAt
   if(!root.visible)return
   root.position.set(...at(g.s));root.rotation.y=-route(g.s).a

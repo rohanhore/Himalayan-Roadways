@@ -1,18 +1,24 @@
-import {stations,tracks,tags,cueAt} from './stations.mjs'
-import {tunnel} from './road.mjs'
+import {stations,tracks,tags,cueAt,slots} from './stations.mjs'
+import {tunnel,END} from './road.mjs'
 const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem('fm66.'+key))??fallback}catch{return fallback}}
 const remember=(k,v)=>{try{localStorage.setItem('fm66.'+k,JSON.stringify(v))}catch{}}
 const data=key=>'data:audio/mpeg;base64,'+ASSETS[key]
 const stamp=t=>Math.floor(t/60)+':'+String(Math.floor(t)%60).padStart(2,'0')
 export function stereo($,state){
- const box=$('musicBox'),music=new Audio(),voice=new Audio(),noise=new Audio(data('tune'))
+ const box=$('musicBox'),music=new Audio(),noise=new Audio(data('tune'))
  const stationsUI=[...$('stations').children],http=/^https?:$/.test(location.protocol)
  const house=[{title:'Kufri Swing',artist:'Himalayan Roadways',src:data('kufri')},{title:'Sutlej Afterglow',artist:'Himalayan Roadways',src:data('sutlej')}]
  const theme={title:'Home · Shimla',artist:'Himalayan Roadways',src:'music/home/theme.mp3',home:true}
  const homeTrack=location.protocol==='file:'?{...house[1],home:true}:theme
  let enabled=read('on',true),rj=read('rj',true),shuffle=read('random',false),level=read('level',28)
  let band=4,list=house,index=0,tape=[],current=null,opened=false,manual=false,paused=false
- let lastCue=-100,seen=new Set(),lastS=0,started=false,run=null,leg=-1,wasTunnel=false,duck=false,announce='',compact,duckTimer,serial=0
+ let seen=new Set(),lastS=null,departure=null,run=null,leg=-1,wasTunnel=false,duck=false,announce='',compact,duckTimer,serial=0
+ let voice=null,preview=false,language=read('language','hindi')==='english'?'english':'hindi'
+ const local={hindi:new Map(),english:new Map()}
+ let localURL='',pendingKey='',queuedArrival=false
+ const isFinal=()=>state().mode==='done'&&run?.result==='arrived'&&run.s>=END
+ const voiceAllowed=()=>enabled&&!state().muted&&!document.hidden&&(preview?box.open:!paused&&(state().mode==='play'||isFinal()))
+
  let request,blobURL='',failed=new Set(),folderVersion=0
  const name=()=>stations[band][0]+' · '+stations[band][1]
  const present=()=>box.open||!['pause','done'].includes(state().mode)
@@ -23,7 +29,8 @@ export function stereo($,state){
  function volume(){
   const g=level/100,base=state().mode==='menu'&&!box.open?.46:state().mode==='checkpoint'?.46:1
   music.volume=g*base*(duck?.24:1)*(announce?.19:1)*(wasTunnel?.24:1)
-  voice.volume=Math.min(.94,g*1.32);noise.volume=g*.38
+  if(voice)voice.volume=Math.min(.97,g*1.56)
+  noise.volume=g*.38
  }
  function update(){
   $('bandName').textContent=current?.home?'Home theme':name()
@@ -37,7 +44,11 @@ export function stereo($,state){
   $('chipToggle').setAttribute('aria-label',playing?'Pause music':'Play music')
   $('fmOff').textContent=enabled?'Radio off':'Radio on'
   $('openMusic').classList.toggle('chosen',enabled)
-  $('rj').checked=rj;$('shuffle').checked=shuffle;$('musicLevel').value=level
+  $('rjLanguage').value=rj?language:'off'
+  $('clipTest').disabled=$('clipTime').disabled=$('chooseClips').disabled=!rj
+  $('clipTest').textContent=preview?'Stop':'Listen'
+  $('skipFarewell').hidden=!(isFinal()&&announce)
+  $('shuffle').checked=shuffle;$('musicLevel').value=level
   $('display').style.setProperty('--mark',[14,38,69,89,49][band]+'%')
   stationsUI.forEach((b,i)=>b.setAttribute('aria-pressed',String(band===i)))
   $('originals').setAttribute('aria-pressed',String(band===4))
@@ -60,14 +71,11 @@ export function stereo($,state){
  function sync(){
   if(!opened)return
   volume()
-  if(!allowed()){
-   music.pause();noise.pause()
-   if(!canHear()||!enabled||state().mode!=='play')voice.pause()
-   else if(announce&&voice.paused)voice.play().catch(endVoice)
-  }else{
-   if(current&&music.src&&music.paused)music.play().catch(e=>{if(e.name==='NotAllowedError')$('fmHelp').textContent='Tap play to start audio.'})
-   if(state().mode!=='play')voice.pause()
-   else if(announce&&voice.paused)voice.play().catch(e=>{if(e.name!=='AbortError')endVoice()})
+  if(!allowed()){music.pause();noise.pause()}
+  else if(current&&music.src&&music.paused)music.play().catch(e=>{if(e.name==='NotAllowedError')$('fmHelp').textContent='Tap play to start audio.'})
+  if(voice){
+   if(!voiceAllowed())voice.pause()
+   else if(voice.paused&&!voice.ended&&!voice.error)playVoice(voice)
   }
   if(!canHear()||state().mode!=='play')$('radio').hidden=true
   update()
@@ -164,11 +172,11 @@ export function stereo($,state){
   if(box.open)return
   boot();const driving=state().mode==='play'
   if(driving)state().pauseIfDriving()
-  box.showModal();box.scrollTop=0;box.dataset.drive=driving?'1':'0'
+  clipInfo();box.showModal();box.scrollTop=0;box.dataset.drive=driving?'1':'0'
   $('tunePlay').textContent=driving?'Back to road':'Done'
   $('radio').hidden=true;rows();sync()
  }
- box.onclose=()=>{if(box.dataset.drive==='1'&&state().mode==='pause')state().resume();sync();show()}
+ box.onclose=()=>{if(preview)endVoice();if(box.dataset.drive==='1'&&state().mode==='pause')state().resume();sync();show()}
  $('fmChip').onclick=$('pauseMusic').onclick=$('openMusic').onclick=open
  $('musicBack').onclick=$('tunePlay').onclick=()=>box.close()
  $('fmOff').onclick=()=>{
@@ -212,48 +220,118 @@ export function stereo($,state){
  }
  for(const event of ['pointerdown','keydown'])window.addEventListener(event,boot,{capture:true,once:true})
  document.addEventListener('visibilitychange',sync)
- function endVoice(){voice.pause();announce='';volume();update()}
- voice.onended=voice.onerror=endVoice
- $('rj').onchange=e=>{rj=e.target.checked;remember('rj',rj);if(!rj)endVoice()}
- function say(key,priority=0){
-  if(!key||!run||!ASSETS.rj[key]||!rj||!enabled||!canHear()||seen.has(key)||state().mode!=='play')return
-  if(!priority&&(announce||run.elapsed-lastCue<(key==='stop'?4:14)))return
-  if(priority===1&&announce&&['slide','gate','trouble'].includes(announce))return
-  lastCue=run.elapsed;seen.add(key);announce=key
-  voice.src=dataVoice(key);volume();show()
-  voice.play().catch(e=>{if(e.name!=='AbortError')endVoice()})
+ function endVoice(){
+  const old=voice
+  voice=null;announce='';pendingKey='';preview=false;queuedArrival=false
+  if(old){old.onplaying=old.onerror=old.onended=null;old.pause();old.removeAttribute('src');old.load()}
+  if(localURL)URL.revokeObjectURL(localURL)
+  localURL=''
+  volume();update()
  }
- function dataVoice(k){return 'data:audio/mpeg;base64,'+ASSETS.rj[k]}
+ function clipInfo(message){
+  const count=local[language].size
+  $('clipInfo').textContent=message||(!rj?'Music only. Choose a language to hear Meera.':
+   (count?count+' of 7 local clips · ':'')+'Hourly from 3 to 8 PM, then at Kalpa. Missing clips are skipped.')
+ }
+ function finishVoice(clip,failed=false){
+  if(voice!==clip)return
+  const next=queuedArrival&&isFinal(),key=pendingKey
+  if(preview||failed)clipInfo(failed?'Couldn’t play '+language+'/'+key+'.mp3. Check the file or load it here.':undefined)
+  endVoice()
+  if(next)announceSlot('arrival')
+ }
+ function playVoice(clip){
+  clip.play().catch(e=>{if(e.name!=='AbortError')finishVoice(clip,true)})
+ }
+ function announceSlot(key,test=false){
+  if(!slots.includes(key)||!rj||!enabled||state().muted||document.hidden)return
+  if(!test&&(!voiceAllowed()||seen.has(key)))return
+  if(voice){
+   if(!test&&key==='arrival'){queuedArrival=true;return}
+   if(!test)return
+   endVoice()
+  }
+  if(!test)seen.add(key)
+  preview=test;pendingKey=key
+  const clip=voice=new Audio()
+  const file=local[language].get(key)
+  clip.onplaying=()=>{
+   if(clip!==voice)return
+   announce=key
+   if(preview)clipInfo('Playing '+key+'.mp3 · '+(file?'Local file':'Game folder'))
+   volume()
+   if(!preview&&state().mode==='play')show()
+   else update()
+  }
+  clip.onended=()=>finishVoice(clip)
+  clip.onerror=()=>finishVoice(clip,true)
+  // A plain media URL also works from a local, extracted game folder.
+  clip.src=file?(localURL=URL.createObjectURL(file)):'music/rj/'+language+'/'+key+'.mp3'
+  playVoice(clip)
+  update()
+ }
+ $('rjLanguage').onchange=e=>{
+  const v=e.target.value
+  endVoice()
+  rj=v!=='off'
+  if(rj){language=v==='english'?'english':'hindi';remember('language',language)}
+  remember('rj',rj);clipInfo();update()
+ }
+ $('chooseClips').onclick=()=>$('localClips').click()
+ $('localClips').onchange=e=>{
+  if(preview)endVoice()
+  let added=0
+  for(const file of e.target.files){
+   const key=file.name.toLowerCase().replace(/\.mp3$/,'')
+   if(file.size&&slots.includes(key)&&/\.mp3$/i.test(file.name)){local[language].set(key,file);added++}
+  }
+  e.target.value=''
+  clipInfo(added?undefined:'Select 1500.mp3 through 2000.mp3 or arrival.mp3.')
+ }
+ $('clipTest').onclick=()=>{
+  if(preview){endVoice();clipInfo();return}
+  if(!enabled||state().muted||!level){clipInfo('Turn on the radio and sound, then raise the volume.');return}
+  clipInfo('Checking the recording…')
+  announceSlot($('clipTime').value,true)
+ }
+ $('skipFarewell').onclick=endVoice
+ function rewind(r){
+  // A retry restores the saved bus state, but radio history stays with the trip.
+  endVoice();run=r;lastS=null;leg=-1;wasTunnel=false
+ }
  function page(r){
-  if(state().mode==='menu'){
+  const mode=state().mode
+  if(mode==='menu'){
    endVoice();wasTunnel=false;run=null
    if(opened&&enabled&&!manual&&!current?.home){++serial;request?.abort();current=homeTrack;changeSource(current.src)}
    return
   }
-  if(state().mode!=='play'){if(state().mode!=='pause')endVoice();return}
+  if(mode==='done'){
+   if(isFinal())announceSlot('arrival')
+   else endVoice()
+   return
+  }
+  if(mode!=='play'){if(mode!=='pause')endVoice();return}
   if(!opened)boot()
-  if(r!==run||leg!==r.stage){
-   const fresh=run!==r
-   run=r;leg=r.stage;seen.clear();lastS=r.s;started=false;lastCue=r.elapsed-30
-   if(fresh){endVoice();wasTunnel=false;if(enabled&&!manual&&!paused)choose(read('band',4),false)}
+  if(r!==run){
+   seen.clear();rewind(r)
+   if(enabled&&!manual&&!paused)choose(read('band',4),false)
+  }
+  if(leg!==r.stage){
+   leg=r.stage;lastS=r.s;departure=cueAt(null,r.s)
   }
  }
- function tick(r,mist){
+ function tick(r){
   if(!r.started||r.result||r.fall||r.pending)return
-  if(leg!==r.stage)page(r)
-  if(!started){
-   started=true
-   if(!r.splits.length)say(r.cup?'wars':r.timed?'apples':'hello')
-   else if(r.stage===6)say('night')
-   else if(r.stage%2===0)say('station')
-  }
+  // At Jeori a manual bus pauses exactly at 18:00. Wait until the first
+  // pedal input on departure. In Watch mode the clock crosses continuously.
+  const key=departure||cueAt(lastS,r.s)
+  departure=null
+  if(key)announceSlot(key)
+  lastS=r.s;leg=r.stage
   const inside=tunnel(r.s)
   if(wasTunnel!==inside){
    wasTunnel=inside;volume();if(inside)staticSound()
-  }
-  say(cueAt(lastS,r.s,mist,band));lastS=r.s
-  if(r.cup&&r.rival&&!r.rival.standby&&!r.rival.arrived&&r.s>r.rival.s+13&&!r.leadChange){
-   r.leadChange=true;say('pass')
   }
  }
  function key(k){
@@ -266,7 +344,7 @@ export function stereo($,state){
  box.addEventListener('keydown',e=>{if(key(e.code)){e.preventDefault();e.stopPropagation()}})
  $('fmHelp').textContent='Choose a music folder or add individual files. Audio stays on your device.'
  update()
- return {open,sync,advance,toggle,say,page,tick,key,display:()=>!enabled?'Radio off':announce?'RJ Meera · Pahaadi FM':(band===3?'Tape':stations[band][0])+' · '+display(),duck(){
+ return {open,sync,advance,toggle,rewind,page,tick,key,display:()=>!enabled?'Radio off':announce?'RJ Meera · Pahaadi FM':(band===3?'Tape':stations[band][0])+' · '+display(),duck(){
   duck=true;clearTimeout(duckTimer);volume();duckTimer=setTimeout(()=>{duck=false;volume()},650)
  }}
 }
