@@ -1,3 +1,4 @@
+import {touchDevice} from './touch.mjs'
 import {km,section,towns,legSeconds,carryMax,END} from './road.mjs'
 import {homeward,outbound} from './journey.mjs'
 import {allowance} from './drive.mjs'
@@ -16,12 +17,12 @@ const guides={
  },
  night:{
   title:'Scenic Drive',action:'Drive to Shimla',
-  story:['The last crates are on the roof. A kettle whistles across the road from Kalpa bus stand. It’s *11:40 PM*, and you’ve got the whole night to get home.',
-   'Follow the lights down to the Sutlej. By Kufri, the first sun will be coming through the deodars.'],
-  objective:['Reach *Shimla* in one piece. The clock follows your journey through the night, with no deadline.',
-   'Start in Kalpa for all seven legs. For a shorter ride into sunrise, try *Dawn lookout*.'],
+  story:['It’s *4:30 AM* in Kalpa. Most of the town is asleep, the kettle is on and the first bus to Shimla is yours.',
+   'Catch the sunrise by Karcham. After Rampur, follow the Sutlej through Luhri and Sunni, then climb the pine ridge into Shimla.'],
+  objective:['Bring everyone to *Shimla* for lunch. The clock reaches noon as you arrive, however long you take.',
+   'Start in Kalpa for all seven legs. For a shorter run, try *Sunrise crossing* or *Lake lookout*.'],
   guide:[controls,horn,'Press [C] twice for Valley View. Headlights come on automatically.'],
-  rules:[rocks,'Use the dhabas to eat or repair damage. At zero HP your bus breaks down.',
+  rules:[rocks,'At markets, slow down, let traffic clear and pass the lorry on the right. Eat and repair at dhabas.',
    'Press [R] to retry a leg or [Esc] to jump to another stretch.']
  },
  race:{
@@ -36,7 +37,7 @@ const guides={
   story:['It’s your day off. Someone else has the keys to the bus, and you’ve finally got that window seat.','The light changes along the route, from afternoon in Shimla to the first stars above Kalpa.'],
   objective:['Enjoy the ride. Choose where to join the bus below.','For the best river views, start at *River lookout*. For the full journey, start in *Shimla*.'],
   guide:['Press [C] to change cameras. Two presses from Scenic Chase give you the wide Valley View.','Press [J] for Pahaadi FM. Choose a station or load your own songs with My Cassette.'],
-  rules:['The driver steers, brakes and continues through every checkpoint. You can pause with [Esc].','Press [Enter] to take over in Scenic Drive. Then use the arrow keys and press [H] to sound the horn and ask for room.']
+  rules:['The driver steers, brakes and continues through every checkpoint. You can pause with [Esc].','Click *Take control* or press [Enter] to drive from here. Use the arrows to drive and [H] to sound the horn.']
  },
  wars:{
   story:['Your family has run this bus for three generations. Today your regulars are lining up for Sultaj Star’s shiny new coach.','Star’s local backers play dirty. Watch for roadblocks and passengers paid to start a fight.'],
@@ -44,6 +45,12 @@ const guides={
   guide:[controls,'Press [H] to sound the horn and ask traffic to make room.','At a stand, slow to *12 km/h or less* in the yellow lane on the left. Boarding is automatic.'],
   rules:['Press [P] or tap an offer to pick up roadside riders. Bags are a good sign. A planted rider can cost *30 seconds*.','Each rider pays ₹100 at a stand or ₹150 roadside. A crash costs 10 bus health points (HP) and 5 reputation. Pay only for repairs.','Keep to 45 km/h on gravel and 35 on landslides or lose 3 points. Above 45 on a landslide, you tip over.']
  }
+}
+guides.rideBack={...guides.ride,action:'Ride to Shimla',
+ story:['The first bus leaves *Kalpa at 4:30 AM*. You’ve got a window seat and a flask of tea for the descent.',
+ 'Watch the first light wash over Karcham, then follow the river through wildflowers and busy village markets.'],
+ objective:['Ride all the way to *Shimla* by noon or choose a stretch below.',
+ 'Try *Sunrise crossing* for the river at dawn or *Twin falls* for a view over the cascade.']
 }
 const headings=['Story','Objective','Guide','Rules']
 const icons=[
@@ -57,7 +64,7 @@ function postcard(mode){
  const node=document.createElement('div')
  node.className='raceArt'
  node.setAttribute('aria-hidden','true')
- const dusk=mode==='ride'||mode==='night',apples=mode==='race'
+ const dusk=mode==='ride'||mode==='night'||mode==='rideBack',apples=mode==='race'
  const tree=(x,y,s)=>'<path transform="translate('+x+' '+y+') scale('+s+')" fill="#182345" d="M0 0l-14 25 8-4-14 21 10-3-15 24 21-6v15h8V57l21 6-15-24 10 3-14-21 8 4Z"/>'
  const light=dusk?'#fff4db':'#fff3cd'
  const scene=dusk?'<circle cx="409" cy="27" r="26" fill="#66689d"/>':
@@ -94,7 +101,14 @@ function panels(parent,mode){
   panel.innerHTML='<h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons[i]+'"/></svg>'+headings[i]+'</h3>'
   for(const row of rows){
    const p=document.createElement('p')
-   p.innerHTML=row.replace(/\[([^\]]+)\]/g,'<kbd>$1</kbd>').replace(/\*([^*]+)\*/g,'<strong>$1</strong>')
+   const line=touchDevice()?row.replace(controls,'Keep left. Slide your left thumb sideways to steer. Hold *Drive* or *Brake* with your right thumb.')
+    .replace('Press [H] to sound the horn','Tap *Horn*').replace('Press [J]','Tap the radio').replace('Press [C] twice','Tap the camera twice')
+    .replace('Press [C] to change cameras. Two presses','Tap the camera to switch views. Two taps')
+    .replace('Press [R] to retry a leg or [Esc] to jump to another stretch.', 'Pause to retry a leg or jump to another stretch.')
+    .replace(/Press .R. to retry/,'Pause to retry').replace('with [Esc]', 'at the top right')
+    .replace(/Click .Take control.*/,'Tap *Take control* to drive from here. Drag left or right on the wheel and hold *Drive* to accelerate.')
+    .replace('Press [P] or tap','Tap'):row
+   p.innerHTML=line.replace(/\[([^\]]+)\]/g,'<kbd>$1</kbd>').replace(/\*([^*]+)\*/g,'<strong>$1</strong>')
    panel.append(p)
   }
   if(i===0)panel.prepend(mode==='wars'?document.getElementById('raceArt'):postcard(mode))
@@ -122,8 +136,8 @@ export function briefings($,begin,departures){
  $('start').onchange=describe
  function setDirection(back){
   night=back
-  const key=night?'night':active,guide=guides[key]
-  $('directions').hidden=active!=='drive'
+  const key=night?(active==='ride'?'rideBack':'night'):active,guide=guides[key]
+  $('directions').hidden=active==='race'
   $('outward').setAttribute('aria-pressed',String(!night))
   $('returnTrip').setAttribute('aria-pressed',String(night))
   departures('start',night);$('start').value=saved[+night]
@@ -135,7 +149,7 @@ export function briefings($,begin,departures){
  $('outward').onclick=()=>setDirection(false)
  $('returnTrip').onclick=()=>setDirection(true)
  for(const key of ['race','drive','ride'])$(key).onclick=()=>{
-  active=key;setDirection(key==='drive'&&night)
+  active=key;setDirection(key!=='race'&&night)
   d.showModal();d.scrollTop=0
   $('beginMode').focus({preventScroll:true})
  }

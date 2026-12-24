@@ -19,6 +19,19 @@ These concepts are parked for separate modes. Keep Scenic Drive available in cle
 - [ ] Show an early, safe example of how to recognise a duplicate. Repeat each essential clue in the diary and on the road. Make the player’s immediate objective clear even with the radio off.
 - [ ] Prototype a single leg before committing to a full story.
 
+## Completed in V7.1
+
+- [x] Allow both directions in Watch the Drive, with a button to take over on the move.
+- [x] Replace the touch arrows with a steering wheel and pedals.
+- [x] Add three stretches of hillside tea, wildflower meadows and more deliveries.
+- [x] Separate landslides from markets and take each cascade underneath the road.
+
+## Completed in V6.9
+
+- [x] Replace the overnight route with a 4:30 AM to noon service via Luhri and Sunni.
+- [x] Build a separate road, new crossings, morning markets and farms. Add the moon, streetlight glow, fog, watermill and paragliders.
+- [x] Add route-specific announcements, language folders, a recording guide and a preview selector. The player supplies the recordings.
+
 ## Completed in V6.8
 
 - [x] Add a Scenic Drive from Kalpa at 11:40 PM to Shimla at 6:15 AM with alternate terrain and seven legs.

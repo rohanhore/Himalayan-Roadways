@@ -1,10 +1,12 @@
 import {at,route,ease} from './drive.mjs'
-import {caves} from './road.mjs'
+import * as regular from './road.mjs'
+import {valleyRoad} from './morning-road.mjs'
 import {Batch} from './mesh.mjs'
 const {PI,cos,sin,abs}=Math
 // Loft each bore and its mountainside over the same curved, graded centreline.
 // Consecutive scenery tiles sample the same endpoint on their shared section.
 export function tunnels({night,lo,hi,root,material,blocks,unit,bulbs,lamps,sign}){
+ const {caves}=night?valleyRoad:regular
  const stone=new Batch(),lining=new Batch()
  const N=24
  for(const [begin,end] of caves){
@@ -24,7 +26,11 @@ export function tunnels({night,lo,hi,root,material,blocks,unit,bulbs,lamps,sign}
    const left=t<.36?Math.pow(t/.36,.51):1
    let d=-53+Math.pow(t,.81)*76.8+1.35*noise(s*.29,j)
    let h=(summit*left*(1-ease(.36,1.022,t))+11*sin(t*PI)+noise(s*.19,j*.64)*4.5)-4.8
-   if(j===0||j===N)h=-13
+   // Extend the foot into the valley floor and knit both shoulders to the cut.
+   if(j===0||j===N)h=-74
+   if(j===N-1){h=-18;d+=4.1}
+   if(j===N)d+=13.7
+   if(j===1)h=-15
    if(gallery&&j>=18&&s>=begin+12&&s<=end-12){
     d=5.3+(j-18)*.17
     h=10.4-(j-18)*.63+noise(s,j)*.23
@@ -32,7 +38,7 @@ export function tunnels({night,lo,hi,root,material,blocks,unit,bulbs,lamps,sign}
    return [d,h]
   }
   function face(s,j,k){
-   const t=k/6,[x,y]=shape(s,j,.91),[u,v]=rim(s,j)
+   const t=k/6,[x,y]=shape(s,j,.94),[u,v]=rim(s,j)
    const normal=s===begin?-1:1
    const w=sin(t*PI),f=noise(s+k*.51,j)*w
    const shift=normal*(t*4.1+(w*1.55+f*1.1)+t*8*(1-ease(0,7,j)))
@@ -70,8 +76,16 @@ export function tunnels({night,lo,hi,root,material,blocks,unit,bulbs,lamps,sign}
    }
    if((s-begin)%9===2)arch(s,s+.48,-.13,0x807d75,open?19:N)
    if(open){
+    // A solid lintel seals the underside of the open gallery. Its daylight
+    // openings below the lintel have a continuous high sill and stone piers.
+    for(let j=19;j<=N;j++){
+     const wall=(u,i)=>i===19?interior(u,19):crest(u,Math.min(N,i-1))
+     stone.quad(wall(s,j),wall(t,j),wall(t,j+1),wall(s,j+1),0x8d8079,s/5,j/5,t/5,(j+1)/5)
+    }
+    unit(s+.5,5.62,6.52,2.06,1.38,1.09,night?0xc9ba94:0x777368)
+    unit(s+.5,5.28,.43,.84,1.23,1.2,0x8f8372)
     unit(s,5.39,6.12,1.84,1.57,1.08,0x7d7666)
-    if((s-begin)%8===0){
+    if((s-begin)%(night?10:8)===0){
      unit(s,5.29,3,.93,6.4,1.1,0x98917f)
      unit(s,5.29,4.99,1.23,.78,1.48,0x9e947f)
     }
@@ -107,12 +121,45 @@ export function tunnels({night,lo,hi,root,material,blocks,unit,bulbs,lamps,sign}
     const u=s+normal*.28
     lining.quad(interior(u,j,-.09),interior(u,j+1,-.09),interior(s,j+1,.94),interior(s,j,.94),0xe6d9c0,j*.18,0,(j+1)*.18,.15)
    }
-   arch(s-.33,s+.33,-.14,0xaea898)
+   // Tie the lining to the keystone all the way around, including the base.
+   for(let j=0;j<N;j++){
+    const u=s+normal*.28
+    lining.quad(interior(s,j),interior(s,j+1),interior(u,j+1,-.09),interior(u,j,-.09),0xb7ac99)
+   }
+   for(let side of [-1,1]){
+    const j=side===1?N:0
+    for(let k=0;k<6;k++){
+     const a=face(s,j,k),b=face(s,j,k+1),low=p=>[p[0],p[1]-76,p[2]]
+     stone.quad(a,b,low(b),low(a),0x817468)
+    }
+   }
+   // Dressed portal edges give way to uneven outcrops. Keep the
+   // projected edge of each stone back from the opening.
+   for(let j=4;j<N-1;j++){
+    for(let k of [3,4,5,6]){
+     const [rd,rh]=rim(s,j),[sd,sh]=shape(s,j,.94)
+     const h=sh+(rh-sh)*k/6,d=sd+(rd-sd)*k/6
+     const r=1.2+1.55*abs(noise(s+k*.5,j))+.22*k
+     if(h<1.1||abs(d)<6.7+1.45*r&&h<11+1.6*r)continue
+     const pt=face(s,j,k)
+     stone.rock(...pt,r*1.38,r*1.51,1.06+.27*r,noise(s+k,j*4)<0?0x988975:0xc7b7a7,j*.71+k*.44,k*.45)
+    }
+   }
+   arch(s-.33,s+.33,-.14,night?0xbfb298:0xaea898)
+   if(night){
+    for(let k of [-1,1]){
+     unit(s,k*6.66,2.91,2.96,6.73,2.08,0x827665)
+     unit(s,k*6.66,6.43,3.16,.433,2.24,0xe8d9ad)
+     for(let j=0;j<=6;j++)unit(s+normal*1.04,6.81*k,.75+j*.76,2.54,.057,.11,0x494543)
+    }
+    unit(s,0,9.95,12.8,.74,1.95,0x6e6659)
+    unit(s,0,10.45,13.31,.31,2.33,0x344f51)
+   }
    for(let k of [-1,1]){
     unit(s,5.53*k,2.3,1.08,4.72,1.37,0xc6bcaa)
     for(let j=0;j<7;j++)unit(s+normal*.711,5.54*k,.39+j*.47,.83,.47,.08,j%2?0x252421:0xefad35)
    }
-   if(s===(night?end:begin))sign(s+normal*.6,0,8.89,3.65,gallery?'शैल मार्ग':'सुरंग',gallery?'ROCK GALLERY':'TUNNEL   •   30','#175143')
+   if(s===(night?end:begin))sign(s+normal*(night?1.33:.6),0,8.89,3.65,gallery?'शैल मार्ग':'सुरंग',gallery?'ROCK GALLERY':'TUNNEL   •   30','#175143')
   }
  }
  for(const b of [stone,lining]){

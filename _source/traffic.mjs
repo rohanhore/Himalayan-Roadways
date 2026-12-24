@@ -8,13 +8,19 @@ export function traffic(scene){
   scene.add(car.group)
   return car
  })
+ const schools=new Map([9,13].map(id=>{
+  const bus=vehicle('bus',id,false,false,true)
+  scene.add(bus.group)
+  return [id,bus]
+ }))
  const stationary=[[51,8.32,'bus'],[10028,8.18,'taxi'],[20925,-8.12,'bus']].map(([s,d,kind])=>{
   let m=vehicle(kind,3);scene.add(m.group);m.move(s,d,d>0?Math.PI:0)
-  return {m,s}
+  return {m,s,d}
  })
  const showStop=stands(scene)
  let coach,tag
  function move(r,home){
+  for(const bus of schools.values())bus.group.visible=false
   showStop(home?null:r)
   if(coach)coach.group.visible=tag.visible=false
   const x=r.rival
@@ -33,13 +39,17 @@ export function traffic(scene){
   for(let i=r.fleet.length;i<fleet.length;i++)fleet[i].group.visible=false
   for(const c of r.fleet){
    if(!fleet[c.id]){const m=vehicle(c.kind,c.id);scene.add(m.group);fleet[c.id]=m}
-   const o=fleet[c.id],u=physical(c.s)
+   const o=c.school?schools.get(c.id):fleet[c.id],u=physical(c.s)
+   if(c.school)fleet[c.id].group.visible=false
    if(home||u< -55||u>21085||Math.abs(u-s)>1030){o.group.visible=false;continue}
    let q=route(u)
    o.group.visible=Math.hypot(p.x-q.x,p.z-q.z)<445
    if(o.group.visible)o.move(u,c.d*dir,c.dir*dir>0?0:Math.PI,c.brake,c.yieldFor>0&&Math.floor(3.2*r.elapsed)%2===0,0,0,dir<0)
   }
-  for(let o of stationary)o.m.group.visible=Math.abs(s-o.s)<460
+  for(let o of stationary){
+   o.m.group.visible=Math.abs(s-o.s)<460
+   if(o.m.group.visible)o.m.move(o.s,o.d,o.d>0?Math.PI:0,false,false,0,0,dir<0)
+  }
  }
  return {move}
 }

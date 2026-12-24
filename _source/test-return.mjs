@@ -5,13 +5,21 @@ globalThis.ASSETS=JSON.parse(src.split('const ASSETS=')[1].split(';\n')[0])
 const {Run,at,route,unpack,selectTerrain,clamp}=await import('./drive.mjs')
 const {END}=await import('./road.mjs')
 const {homeward,returnTime,returnStarts}=await import('./journey.mjs')
+const {cueAt,morningSlots}=await import('./stations.mjs')
+const events=[]
+for(let m=0;m<=END;m++){
+ const cue=cueAt(m?m-1:null,m,true)
+ if(cue)events.push([cue,m])
+}
+assert.deepEqual(events.map(([k])=>k),morningSlots.slice(0,-1))
+assert.deepEqual(events.map(([,m])=>m),[1267,4150,6908,9629,12150,14820,17880])
 await unpack()
 const midday=route(11376)
 const assets=await unpack(true)
 for(const data of Object.values(assets))assert(data.length>0&&data.every(Number.isFinite))
 assert.notDeepEqual(route(11376),midday)
-assert.deepEqual(homeward.km,[0,2000,5000,8000,11000,15000,18000,21000])
-assert.deepEqual(homeward.km.map(homeward.stamp),['23:40','00:25','01:20','02:15','03:15','04:35','05:25','06:15'])
+assert.deepEqual(homeward.km,[0,1900,4900,7800,11000,13300,17100,21000])
+assert.deepEqual(homeward.km.map(homeward.stamp),['04:30','05:15','06:15','07:20','08:30','09:30','10:45','12:00'])
 for(let s=1;s<=END;s++)assert(returnTime(s)>returnTime(s-1))
 for(const [start,name] of returnStarts){
  const r=new Run(start,false,false,null,42,null,true)
@@ -19,7 +27,16 @@ for(const [start,name] of returnStarts){
  const retry=r.retry()
  assert(retry.path.night&&retry.s===start&&retry.stage===r.stage,name)
 }
-console.log('Overnight route, schedule, starts and retry passed')
+for(const lane of [-2.03,2.04]){
+ const m=new Run(5540,false,false,null,42,null,true)
+ m.slideTick(.01)
+ assert.equal(m.hazard?.kind,'market')
+ assert(m.fleet.some(c=>c.school))
+ m.s=5672.2;m.d=lane;m.slideContact()
+ assert.equal(m.hp,lane<0?90:100)
+ assert.equal(m.events.some(e=>e.market),lane<0)
+}
+console.log('Morning route, market pass, school traffic, schedule, starts and retry passed')
 // Ordinary controls sampled at 10 Hz on the complete route. No teleports.
 const test=(auto,timed,topSpeed=25,expected='arrived')=>{
  const r=new Run(0,auto,timed,null,42,null,true);let near=300
@@ -61,8 +78,9 @@ const test=(auto,timed,topSpeed=25,expected='arrived')=>{
  assert.equal(r.s,END)
  if(auto){assert.equal(r.hp,100);assert(near>10);r.take();assert(!r.auto)}
  else {assert.equal(r.splits.length,7);assert.equal(r.u,0)}
- console.log('Overnight',r.result,'distance',r.s,'hits',r.hits,'passes',r.passes,'elapsed',Math.round(r.elapsed))
+ console.log('Morning',r.result,'distance',r.s,'hits',r.hits,'passes',r.passes,'elapsed',Math.round(r.elapsed))
 }
+test(true,false)
 test(false,false,18)
 selectTerrain(false)
 assert.deepEqual(route(11376),midday)

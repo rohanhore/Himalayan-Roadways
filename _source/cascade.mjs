@@ -38,7 +38,7 @@ export function cascade(root,stone,{sheets,spray}){
  const R=rng(1202),stream=new Batch(),mist=new Batch(),q=route(15111).a
  const [x,y,z]=at(15111),co=Math.cos(q),si=Math.sin(q)
  const pt=(d,w,h)=>[x+d*co+w*si,y+h,z+d*si-w*co]
- const ledges=[[-20,4.6,14.05],[-15.2,3.35,10.48],[-12.82,1.81,6.38],[-9.46,-.73,4.72],[-7.74,-.92,1.77],[-6.2,-2.87,.42]]
+ const ledges=[[-20,4.6,14.05],[-15.2,3.35,10.48],[-12.82,1.81,6.38],[-9.46,-.73,4.72],[-9.12,-.92,2.17],[-8.02,-1.21,-3.04]]
  const boulder=(d,w,h,a,b,c,k=1)=>stone.rock(...pt(d,w,h),a,b,c,new T.Color(0xbab7a0).multiplyScalar(k),R()*Math.PI,R()*.39)
  for(let j=0;j<ledges.length;j++){
   let [d,w,h]=ledges[j]
@@ -77,11 +77,6 @@ export function cascade(root,stone,{sheets,spray}){
     let w=W+R()*3.12-1.56,d=D+(w-W)*.39-.32+R()*.66,h=H+.08+R()*.28,r=.043+R()**4*.61
     mist.quad(pt(d-r,w,h-r),pt(d+r,w+r,h-r),pt(d+r,w+r,h+r),pt(d-r,w,h+r),new T.Color(R(),R(),R()))
   }
- }
- for(let j=0;j<28;j++)boulder(-5.63-R()*.62,-6+R()*7,.036,.18+R()*.36,.1+R()*.4,.23+R()*.58,.58)
- for(let j=0;j<12;j++){
-  const a=-5.5+j*.49
-  stream.quad(pt(-6.87,a,.34),pt(-5.29,a,.26),pt(-5.33,a+.52,.28),pt(-6.95,a+.52,.34),0x668989,0,j*.2,1,(j+1)*.2)
  }
  stream.add(root,sheets).renderOrder=2
  mist.add(root,spray).renderOrder=3

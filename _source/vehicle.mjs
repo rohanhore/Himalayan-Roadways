@@ -56,11 +56,11 @@ function face(color,truck=false){
 function banner(word,base='#282728',color='#ffdc8e'){
  return art(600,90,({rect,txt})=>{rect(0,0,600,90,base);txt(300,71,74,word,color,568,'700 ')})
 }
-export function vehicle(type,id=0,hero=false,star=false){
+export function vehicle(type,id=0,hero=false,star=false,school=false){
  const group=new T.Group(),b=new Batch(),[w,l]=size[type],half=w/2,end=l/2,bus=type==='bus',truck=type==='lorry',big=truck||bus;
  let destination,shimla,kalpa
  const wheels=[],shell=new T.Group();group.add(shell);
- const body=hero?0x086564:bus?liveries[id%5]:truck?0xaf3f23:type==='taxi'?0xfff0ce:[0xc53f2c,0x23839a,0x9fa8b0,0xf6e4cf,0x485061][id%5];
+ const body=school?0xffb317:hero?0x086564:bus?liveries[id%5]:truck?0xaf3f23:type==='taxi'?0xfff0ce:[0xc53f2c,0x23839a,0x9fa8b0,0xf6e4cf,0x485061][id%5];
  const paint='#'+body.toString(16).padStart(6,'0');
  const box=(...a)=>b.box(...a);
  function soft(y,z,w,h,l,color,r=.09){
@@ -95,11 +95,12 @@ export function vehicle(type,id=0,hero=false,star=false){
    }
    for(let y of [2.04,2.18,2.32])box(x+d*.065,y,.85,.043,.032,7.24,chrome);
    for(let j=-3;j<=3;j++){box(x+d*.032,1.38,j,.024,.41,.017,0x124c49);box(x+d*.056,1.51,j+.48,.036,.041,.17,chrome)}
+   if(school)for(const y of [1,1.74])box(x+d*.041,y,0,.052,.086,8.68,0x1c2734)
    let insignia=art(1024,142,({rect,txt,shape})=>{
     rect(0,0,1024,142,paint);for(let k=0;k<4;k++)for(let a of [-1,1]){
      let s=512+a*(303+58*k);shape(k%2?'#fde068':'#f9633a',[s-26,29],[s+16,29],[s+38,111],[s,111])
     }
-    txt(512,110,95,'HIMALAYAN ROADWAYS', '#fff6dc',530)
+    txt(512,110,95,school?'HILL VALLEY SCHOOL':'HIMALAYAN ROADWAYS',school?'#182032':'#fff6dc',530)
    });
    decal(shell,insignia,4.5,.51,x+d*.062,1.39,0,d*Math.PI/2);
    for(let k=0;k<2;k++)box(d*1.07,3.48+k*.14,0,.057,.057,7.2,chrome);
@@ -108,14 +109,14 @@ export function vehicle(type,id=0,hero=false,star=false){
    for(let z of [-3.54,3.54])box(0,3.61,z,2.16,.047,.05,chrome);
    box(d*1.06,2.38,end+.008,.077,1.086,.048,black)
   }
-  for(let [x,y,z,width,h,len,c] of [[-.35,3.65,-.48,1.15,.56,1.82,0x293d4a],[.47,3.63,1.51,.73,.51,1.68,0xb75727],[-.49,3.61,1.48,1.07,.48,1.41,0x71664d],[.62,3.58,-1.36,.63,.39,1.84,0x726d3c]]){
+  if(!school)for(let [x,y,z,width,h,len,c] of [[-.35,3.65,-.48,1.15,.56,1.82,0x293d4a],[.47,3.63,1.51,.73,.51,1.68,0xb75727],[-.49,3.61,1.48,1.07,.48,1.41,0x71664d],[.62,3.58,-1.36,.63,.39,1.84,0x726d3c]]){
    b.shape(new RoundedBoxGeometry(width,h,len,1,.1),x,y,z,1,1,1,c);
    for(let k of [-1,1])box(x,y,z+k*len*.28,width+.013,h+.014,.052,0x352a24)
   }
   box(0,2.39,end+.018,2.19,1.03,.035,black);
   decal(shell,glassPane(560,224,4),2.074,.932,0,2.39,end+.04);
   for(let y of [2.01,2.14,2.27])box(0,y,end+.062,2.16,.032,.03,0xb7a794);
-  kalpa=banner(hero?'K A L P A   •   07':'LOCAL   EXPRESS')
+  kalpa=banner(school?'SCHOOL    BUS':hero?'K A L P A   •   07':'LOCAL   EXPRESS')
   if(hero)shimla=banner('S H I M L A  •  08','#161d39','#ffe6a1')
   destination=decal(shell,kalpa,2.015,.275,0,3.043,end+.019)
   if(hero)destination.material.defines={LIGHT_SOURCE:1}
@@ -124,7 +125,7 @@ export function vehicle(type,id=0,hero=false,star=false){
   for(let j=0;j<10;j++)box(-1.03,1+j*.268,end+.113,.328,.037,.045,chrome);
   box(0,2.35,-end-.018,2.26,1.14,.037,black);
   decal(shell,glassPane(560,224,2),2.175,1.033,0,2.35,-end-.042,Math.PI);
-  decal(shell,banner(hero?'HIMALAYAN  ROADWAYS':'PAHADI   LOCAL'),2.06,.26,0,3.062,-end-.02,Math.PI);
+  decal(shell,banner(school?'SCHOOL    BUS':hero?'HIMALAYAN  ROADWAYS':'PAHADI   LOCAL'),2.06,.26,0,3.062,-end-.02,Math.PI);
   for(let i=0;i<23;i++)box(i*.09-.99,2.7+.18*Math.cos(i*Math.PI/5.5),-end-.06,.075,.087,.052,i%3?gold:0xe8451c);
   box(0,2.35,-end-.069,.055,1.06,.065,cream);
   box(0,1.164,-end-.04,1.37,.64,.045,black);
@@ -219,7 +220,7 @@ export function vehicle(type,id=0,hero=false,star=false){
     if(m.position.z<0)m.rotation.y=-st*1.23-bend*(big?4:2)
   }
   shell.rotation.set(pitch,0,roll,'YXZ');shell.position.y=.013*Math.sin(s*.83)+.008*Math.sin(1.48*s)
-  brakeMat.color.set(brake?0xff5038:s>(night?3600:15000)?0xed3422:0xa81213)
+  brakeMat.color.set(brake?0xff5038:s>(night?16400:15000)?0xed3422:0xa81213)
   if(star)indicators.forEach((m,i)=>m.color.set(signal===2*i-1?0xffc446:0x522228))
   else flash.color.set(signal?0xffe36d:0xbd5513)
  }}

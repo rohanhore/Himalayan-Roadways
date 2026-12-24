@@ -13,7 +13,7 @@ for key in ['apple','sky','pine','rock']:
  assert base64.b64decode(re.search(chr(34)+key+chr(34)+':"(.*?)"',html)[1])==Path('assets/'+key+'.webp').read_bytes()
 for name,path in [('engine','effects/motor.mp3'),('horn','horns/short.mp3'),('kufri','music/Kufri-Swing.mp3'),('sutlej','music/Sutlej-Afterglow.mp3')]:
  assert base64.b64decode(re.search('"'+name+'":"(.*?)"',html)[1])==Path('assets/audio/'+path).read_bytes()
-assert 'Shimla to Kalpa' in html and 'Take the wheel' in html and 'Watch the drive' in html
+assert 'Shimla to Kalpa' in html and 'Take control' in html and 'Watch the drive' in html
 assert 'Beat the Clock' in html and 'Beat the time' not in html
 assert 'Meal &amp; repair' in html and 'id="service"' in html
 assert 'QA impact' not in html and 'Render cut' not in html
@@ -25,7 +25,8 @@ assert base64.b64decode(re.search('"tune":"(.*?)"',html)[1])==Path('../music/eff
 ids=re.findall(r' id="([^"]+)"',html.split('<script>')[0])
 assert len(ids)==len(set(ids))
 assert not any('QA '+label in html for label in ['pickup','tickets','close','bill','gate','roll'])
-assert 'V6.8' in html and 'Sawaari Wars' in html and 'Sultaj Star' in html
+assert 'id="clipTrip"' in html and '4:30 AM to noon' in html
+assert 'V7.1' in html and 'Sawaari Wars' in html and 'Sultaj Star' in html
 assert 'Keyboard assist' not in html and 'id="steering"' not in html and 'Reputation' in html and 'Bus overturned' in html
 assert 'data-pace' not in html and 'id="pace"' not in html
 assert 'Carry up to 10 seconds' in html and 'id="headStart"' in html

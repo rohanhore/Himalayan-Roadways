@@ -1,13 +1,16 @@
 import * as T from 'three'
+import {morningStops,luhri} from './morning-places.mjs'
 import {Batch,decal} from './mesh.mjs'
 import {at,route,ease,lerp} from './drive.mjs'
 import nightInfo from './overnight/route.json' with {type:'json'}
-import {inns,town,bridge,tunnel,plazas,temples,bridges,caves,pairs,openSide,bends,km,hindi,towns,damU} from './road.mjs'
+import * as regular from './road.mjs'
+import {valleyRoad} from './morning-road.mjs'
 const {PI,cos,sin,abs}=Math
 const wood=0x58371f,ochre=0xe99421,iron=0x374142,cream=0xffedd0
 const shops=[
  ['चाय','HOT CHAI'],['पहाड़ी ढाबा','PAHADI DHABA'],['सेब','FRESH APPLES'],['दवा','CHEMIST'],['परिवहन','BUS BOOKING'],['ऊन','HILL WOOLLENS'],['फल','FRUIT MART'],['मिठाई','SWEET HOUSE'],['टायर','TYRE REPAIR'],['भोजनालय','BHOJANALAYA'],['किराना','GENERAL STORE'],['चाय घर','TEA HOUSE'],['होटल','HOTEL SNOW VIEW'],['सेब मंडी','APPLE MARKET'],['बस अड्डा','BUS STAND'],['पेट्रोल','FUEL POINT'],['किन्नौर','KINNAUR HANDLOOM']]
 export function places({night,lo,hi,turf,blocks,glass,bulbs,stone,flags,unit,sign,poster,pick,rnd,lamps,falls}){
+ const {inns,town,bridge,tunnel,plazas,temples,bridges,caves,pairs,openSide,bends,km,hindi,towns,damU}=night?valleyRoad:regular
  const contains=s=>s>=lo&&s<hi
  const add=(s,d,y,a,b,c,col,ry=0,rx=0,rz=0,batch=blocks)=>batch.box(...at(s,d,y),a,b,c,col,ry-route(s).a,rx,rz)
  const beam=(s,d,h,t,e,g,w,c,b=blocks)=>b.beam(at(s,d,h),at(t,e,g),w,w,c)
@@ -30,8 +33,8 @@ export function places({night,lo,hi,turf,blocks,glass,bulbs,stone,flags,unit,sig
    for(let h=1.6;h<high;h+=2.75){
     for(let i of [-1,0,1]){
      put(2.15*i,h,k*3.78,1.17,1.48,.094,beam)
-     put(2.15*i,h,k*3.85,.98,1.23,.064,dark,0,rnd()>.47?glass:blocks)
-     put(3.48*k,h,i*2.23,.13,1.41,1.35,dark,0,rnd()>.41?glass:blocks)
+     put(2.15*i,h,k*3.85,.98,1.23,.064,dark,0,rnd()>(night?.943:.47)?glass:blocks)
+     put(3.48*k,h,i*2.23,.13,1.41,1.35,dark,0,rnd()>(night?.943:.41)?glass:blocks)
      put(2.15*i,h,k*3.91,.097,1.33,.064,wall)
      put(3.56*k,h,i*2.23,.06,1.38,.09,wall)
      put(3.69*k,h+.74,i*2.23,.69,.095,1.61,roof)
@@ -61,8 +64,8 @@ export function places({night,lo,hi,turf,blocks,glass,bulbs,stone,flags,unit,sig
   const l=shops[id],bg=pick(['#982e1a','#185755','#1b4581','#922332','#5c3427'])
   poster(...l,bg,3.43,1.49,local(-side*1.64,2.51,night?-3.944:3.944),yaw+(night?PI:0))
   poster(...l,bg,3.71,1.59,local(-side*4.78,3.69,-.13),yaw-side*PI/2)
-  put(-side*4.2,2.71,.56,.1,.09,1.69,0xffdc87,0,bulbs)
-  if(rnd()<.85)people(s+rnd()*3-1.5,side*(4.95+rnd()*.42))
+  if(!night||s<17150||id===0||id===4)put(-side*4.2,2.71,.56,.1,.09,1.69,0xffdc87,0,bulbs)
+  if(rnd()<(night&&s>17500?.08:.85))people(s+rnd()*3-1.5,side*(4.95+rnd()*.42))
  }
  function temple(s,e){
   const d=e*9.94,h=s>20000?3:2
@@ -111,8 +114,9 @@ export function places({night,lo,hi,turf,blocks,glass,bulbs,stone,flags,unit,sig
   unit(s,d,h/2,.12,h,.12,iron)
   beam(s,d,h-.19,s,d-k*1.23,h+.19,.103,iron)
   add(s,d-k*1.26,h+.09,.68,.11,.34,0xffe8ad,0,0,0,bulbs)
-  lamps.push({s,pt:at(s,d-k*1.26,h-3.43),power:1.22})
+  lamps.push({s,top:at(s,d-k*1.26,h+.03),pt:at(s,d-k*1.26,h-3.43),power:night?1.65:1.22})
  }
+ if(night)for(const u of [20802,20724,20547,20347,20124,20097,20014,19918,19842,19775,19708,19618,19530,19307,19238,18935,18500,18390,18036,17960,17711])if(contains(u))lamp(u,5.05,true)
  // A long verandah facing the road, tiled roof, painted skirting and a school crossing.
  if(contains(876)){
   const yaw=-route(876).a,[x,y,z]=at(876,10.6,.15),red=0x934126,sky=0x317080
@@ -167,7 +171,7 @@ export function places({night,lo,hi,turf,blocks,glass,bulbs,stone,flags,unit,sig
   }
  }
  // Small hill shrine with a bronze bell and marigold garlands at the gate.
- if(contains(1480)){
+ if(!night&&contains(1480)){
   temple(1480,-1)
   for(let k of [-1,1])add(1471,-8.65+k*2,2.02,.27,4.56,.28,0xb34517)
   add(1471,-8.65,4.21,4.99,.44,.57,0xf19e27)
@@ -177,7 +181,7 @@ export function places({night,lo,hi,turf,blocks,glass,bulbs,stone,flags,unit,sig
   for(let i=0;i<=42;i++)blocks.rock(...at(1470.62,-10.8+i*.102,4.12-.41*abs(sin(i*PI/21))),.104,.14,.107,i%3?0xf78f1a:0xffd735)
   for(let s of [1478,1495])pennants(s,7.26)
  }
- if(contains(2575)){
+ if(!night&&contains(2575)){
   const yaw=-route(2575).a,[x,y,z]=at(2575,-27,-2.86)
   const pt=(u,w,v=0)=>[x+cos(yaw)*u-sin(yaw)*w,y+v,z-sin(yaw)*u-cos(yaw)*w]
   const ring=(t,f,v)=>pt(20*f*cos(t),33*f*sin(t),v)
@@ -230,18 +234,19 @@ export function places({night,lo,hi,turf,blocks,glass,bulbs,stone,flags,unit,sig
    for(let n=-Math.floor((r-6)/13);n<=Math.floor((r-6)/13);n++){
     let s=c+n*13
     if(c===1480||c===876&&(k>0||n<1)||c===2575&&n===0)continue
+    if(night&&[2575,5020,6350,8950,11110,17285,18350,14740,12280,15320,15660,15804,11930,8055,2060,6790].includes(c))continue
     if(!contains(s)||shrine&&abs(n)<2)continue
     if(night&&(c===9480&&abs(n)<3||c===5420||c===17623&&abs(n)<2||c===368&&abs(n)<2))continue
-    if(c===75&&k===1&&s<83||c===20960&&k<0&&s>20920||c===9978&&k>0&&n>=0&&n<=4||inns.some(x=>x&&x[0]===c)&&k<0&&n===0)continue
-    let main=c===75||c===368||c===9978||c===18930
-    let id=c===6530||c===7690?pick([2,13,0]):c===20960?pick([11,12,16]):c===12986?pick([1,9,0,11]):c===10960?pick([8,8,1,15]):main?pick([0,1,3,4,5,6,7,8,10,11,12]):pick([0,1,2,6,9,10,11,12])
+    if(c===75&&k===1&&s<83||(c===20960||c===20936)&&k<0&&s>20920||c===9978&&k>0&&n>=0&&n<=4||inns.some(x=>x&&x[0]===c)&&k<0&&n===0)continue
+    let main=c===75||c===368||c===9978||c===(night?19120:18930)
+    let id=c===6530||c===7690?pick([2,13,0]):(c===20960||c===20936)?pick([11,12,16]):c===(night?13166:12986)?pick([1,9,0,11]):c===10960?pick([8,8,1,15]):main?pick([0,1,3,4,5,6,7,8,10,11,12]):pick([0,1,2,6,9,10,11,12])
     if(main&&n===1)id=14
     if(c===75&&s<25)id=n%2?0:4
     if(rnd()>.19||n===1)house(s,k,id,main?pick([2,3,3,4]):pick([1,2,2,3]))
-    else for(let j=0;j<3;j++)people(s+j*1.19,k*(5.26+rnd()*.94))
+    else if(!night||s<17200)for(let j=0;j<3;j++)people(s+j*1.19,k*(5.26+rnd()*.94))
    }
   }
-  if(c===1480||c===876)continue
+  if(c===1480||c===876||night&&[5020,6350,11110,2575,8950,17285,18350,14740,12280,15320,15660,15804,11930,8055,2060,6790].includes(c))continue
   let d=(side||1)*5.43
   for(let s=c-r;s<c+r;s+=28){
    if(!contains(s))continue
@@ -288,7 +293,7 @@ export function places({night,lo,hi,turf,blocks,glass,bulbs,stone,flags,unit,sig
   poster(local,name.toUpperCase(),bg,6.34,2.34,at(m,-8.64,4.55),PI/2-route(m).a,'#ffeba8')
   sign(m-5.56,-10.7,2.21,3.14,local,food.toUpperCase(),bg)
   for(let j of [-1,1])add(m+j*3.31,-8.63,4.46,.13,2.54,.14,wood)
-  if(dhaba===6010||dhaba===3010){
+  if([6010,3010,3910,7676].includes(dhaba)){
    for(let j of [3.74,4.75]){
     add(m+j,-8.79,.49,.7,.53,.89,0xb87837)
     for(let n=0;n<12;n++)blocks.rock(...at(m+j+(n%4-1.5)*.194,-8.8+((n/4|0)-1)*.187,.84),.112,.103,.123,n%4?0xb32618:0x9fb436)
@@ -301,19 +306,39 @@ export function places({night,lo,hi,turf,blocks,glass,bulbs,stone,flags,unit,sig
   people(m+1.1,-8.69,at(m+1.1,-8.69,.22),0xc36219)
   lamps.push({s:m,pt:at(m,-8.95,2.63),power:1.4})
  }
- for(let s of [59,326,1851,2954,3939,3986,5980,7260,8154,9888,12958,14297,14336,14348,16730,18870,19802,20625,20661,20976])if(contains(s))pennants(s)
+ for(let s of night?[60,360,2010,2581,3520,3540,3905,5020,6370,7670,8920,9888,13170,14303,14339,16125,17268,19158,20628,20658,20980]:[59,326,1851,2954,3939,3986,5980,7260,8154,9888,12958,14297,14336,14348,16730,18870,19802,20625,20661,20976])if(contains(s))pennants(s)
  for(let s of [12,10007,20974])if(contains(s)){
   let e=s===20974?-1:1
   unit(s,8.8*e,4.13,6.03,.24,19.65,0x246566)
   for(let k of [-1,1])for(let j of [-8,-3,2,8])unit(s+j,8.95*e+k*2.49,2.01,.21,4.25,.21,0x525b55)
   unit(s,11.21*e,2.14,.29,4.17,19.65,0xc28b3e)
   unit(s,10.22*e,.54,1.21,1.07,16.4,0x69513d)
-  for(let j=0;j<12;j++)people(s+rnd()*15-7.4,e*(5.23+rnd()*3.61))
+  for(let j=0;j<(night&&s>19000?3:12);j++)people(s+rnd()*15-7.4,e*(5.23+rnd()*3.61))
   sign(s+(night?9.89:-9.89),8.91*e,3.44,4.39,'बस अड्डा',s===12?'SHIMLA':s===10007?'RAMPUR':'KALPA','#9f351c')
  }
  for(let [c,w,dir] of bridges)if(contains(c)){
   let n=w>100?12:8,color=w>100?0x9e4936:0x426769
   add(c,0,-.72,10.12,1.38,w+1,0x847c70,0,.005)
+  if(night&&c===16540){
+   // A white bowstring span. Twin ribs, cross-ties and hangers above a low rail.
+   for(let e of [-1,1]){
+    const rib=j=>[c+j*w/32,4.92*e,1.04+21.9*(1-(j/16)**2)]
+    for(let i=-16;i<=16;i++){
+     const [x,d,y]=rib(i)
+     if(i<16){
+      beam(...rib(i),...rib(i+1),.659,0xffe5bc)
+      beam(x,d,.66,x+w/32,d,.66,.18,0x263d47)
+      beam(x,d,1.26,x+w/32,d,1.26,.126,0x396477)
+     }
+     beam(x,d,.04,x,d,y,.12,0x385763)
+     if(Math.abs(i)<12&&i%4===0&&e===1)beam(x,d,y,x,-d,y,.416,0xe8d1ab)
+     if(i%2===0)unit(x,e*4.68,.34,.44,.72,2.12,0xe0d9bf)
+     if(Math.abs(i)===16)unit(x,d,.22,1.04,1.89,2.4,0x686960)
+    }
+   }
+   continue
+  }
+  if(night&&c===7150){luhri(c,w,unit,beam);continue}
   for(let j=0;j<=n;j++){
    let s=c-w/2+j*w/n
    for(let e of [-1,1]){
@@ -340,19 +365,20 @@ export function places({night,lo,hi,turf,blocks,glass,bulbs,stone,flags,unit,sig
   sign(s+(night?.083:-.083),d,2.68,3.26,h,en,col)
  }
  if(night){
+  morningStops({contains,unit,blocks,flags,falls,beam,sign,people,post})
   for(const [s,d,h,en,col] of [
    [20927,5.33,'शिमला','SHIMLA   ↑'],[20752,5.32,'मंदिर','KALPA TEMPLE','#a1392b'],
    [19364,5.3,'ढाबा','HOT THUKPA','#8b3143'],[18070,5.4,'रोपवे','VALLEY ROPEWAY'],
-   [16602,5.3,'करछम','KARCHAM BRIDGE'],[15692,5.3,'शैल मार्ग','ROCK GALLERY'],
-   [15232,5.28,'झरना','WATERFALL'],[14414,5.3,'तरांडा माता','TARANDA MATA','#8d371f'],
-   [14047,5.35,'सुरंग','TUNNEL   ↑'],[10681,5.31,'सतलुज','SUTLEJ BRIDGE'],
-   [9610,5.4,'सेब मंडी','NIGHT MARKET','#8b3143'],[7987,5.35,'हॉर्न दें','BLOW HORN','#8d371f'],
-   [5544,-5.25,'सूर्योदय','DAWN LOOKOUT','#834031'],[4060,5.35,'मंदिर','FOREST TEMPLE'],
-   [422,5.4,'चाय','MORNING CHAI','#953236'],[39,5.17,'शिमला','SHIMLA  •  STOP']
+   [16693,5.3,'करछम','KARCHAM BRIDGE'],[15812,5.3,'नदी तट','KAYAK LANDING'],
+   [14305,5.28,'झरना','TWIN FALLS'],[14414,5.3,'तरांडा माता','TARANDA MATA','#8d371f'],
+   [13822,5.35,'शैल मार्ग','ROCK GALLERY'],[7330,5.31,'सतलुज','LUHRI BRIDGE'],
+   [9610,5.4,'सेब मंडी','APPLE MARKET','#8b3143'],[8674,5.35,'सुरंग','TUNNEL   ↑','#8d371f'],
+   [5544,-5.25,'झील दर्शन','LAKE LOOKOUT','#834031'],[3610,5.35,'मंदिर','CEDAR TEMPLE'],
+   [422,5.4,'चाय','LUNCH & TEA','#953236'],[39,5.17,'शिमला','SHIMLA  •  STOP']
   ])if(contains(s))post(s,d,h,en,col)
   for(let c of bends)if(contains(c+108))post(c+108,5.33*openSide(c+108),'तीखा मोड़','HAIRPIN   •   60 M','#8d371f')
-  // A fruit exchange, a night tea stand and a breakfast counter.
-  const stalls=[[17623,1,'गरम चाय','NIGHT CHAI',0x634592],[9480,1,'सेब मंडी','APPLE MARKET',0xae3941],[368,1,'चाय घर','FIRST CHAI',0x255f68]]
+  // A fruit exchange, early tea and a lunch counter.
+  const stalls=[[17623,1,'गरम चाय','FIRST CHAI',0x634592],[9480,1,'सेब मंडी','APPLE MARKET',0xae3941],[368,1,'चाय घर','LUNCH & TEA',0x255f68]]
   for(const [c,e,label,english,roof] of stalls)if(contains(c)){
    const market=c===9480,n=market?2:1
    for(let j=-n;j<=n;j++){
@@ -394,7 +420,7 @@ export function places({night,lo,hi,turf,blocks,glass,bulbs,stone,flags,unit,sig
     people(m+1.69,-12.4,at(m+1.69,-12.4,.33))
    }
    pennants(5428,10.1)
-   sign(5433,-10,2.33,4.02,'सूर्योदय','DAWN LOOKOUT','#5f3460')
+   sign(5433,-10,2.33,4.02,'झील दर्शन','LAKE LOOKOUT','#5f3460')
    for(let d of [-11.54,-8.46])unit(5433,d,1.38,.16,2.52,.16,wood)
   }
  }else{
@@ -410,7 +436,7 @@ export function places({night,lo,hi,turf,blocks,glass,bulbs,stone,flags,unit,sig
  }
  // Spillway, inspection catwalk and service gates above the fast water.
  if(contains(16301)){
-  const a=night?-110.73:-271.80,b=night?71.92:46.44,z=-(night?nightInfo.damU:damU)+4
+  const a=night?nightInfo.damX:-271.80,b=night?nightInfo.damY:46.44,z=-(night?nightInfo.damU:damU)+4
   blocks.box(a,b-8.71,z,106,23.62,9.85,0x766f63)
   blocks.box(a,b+3.75,z,106,1.47,8.13,0xada89b)
   for(let e of [-1,1]){
@@ -428,7 +454,7 @@ export function places({night,lo,hi,turf,blocks,glass,bulbs,stone,flags,unit,sig
   }
  }
  // Transmission towers above the reservoir
- const towers=[15912,16123,16342,16692,16937,17186]
+ const towers=night?[15832,16000,16342,16730,16937,17186]:[15912,16123,16342,16692,16937,17186]
  for(const c of towers)if(contains(c)){
   let d=-openSide(c)*7.9
   for(let e of [-1,1])for(let k of [-1,1]){
@@ -451,7 +477,7 @@ export function places({night,lo,hi,turf,blocks,glass,bulbs,stone,flags,unit,sig
    }
   }
  }
- for(let i=14634;i<14955;i+=12)if(contains(i)){
+ if(!night)for(let i=14634;i<14955;i+=12)if(contains(i)){
   unit(i,-4.12,.11,.54,.18,.55,iron)
   for(let j=0;j<5;j++)unit(i,-4.12,.24+j*.136,.436-.067*j,.15,.44-.068*j,j%2?cream:0xf48119)
  }

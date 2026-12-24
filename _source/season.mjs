@@ -1,7 +1,8 @@
 import * as T from 'three'
 import {surface, Batch} from './mesh.mjs'
 import {rng,at,route,clamp,ease} from './drive.mjs'
-import {town,weakAt,tunnel,bridge,brokenRail} from './road.mjs'
+import * as regular from './road.mjs'
+import {valleyRoad} from './morning-road.mjs'
 const {PI,sin,cos,abs}=Math
 // Small sprays of petals and leaves. Several crossed sprays form a bough.
 export function flowerMaterial(clock){
@@ -32,7 +33,8 @@ export function flowerMaterial(clock){
 }
 // Pick existing terrain vertices in scattered, one-sided pockets. The seed and
 // plan stay fixed as roadside tiles are recycled. Keep the valley mostly open.
-export function planBlossoms(edge,pines){
+export function planBlossoms(edge,pines,night=false){
+ const {town,weakAt,tunnel,bridge,brokenRail}=night?valleyRoad:regular
  const pockets=[
   [542,1,3,7.2],[577,-1,4,6.6],[615,1,6,8.4],[650,1,1,9.4],
   [1146,1,4,8.6],[1199,-1,2,6.7],[1574,-1,3,6.5],[1632,1,5,9.5],
@@ -40,7 +42,8 @@ export function planBlossoms(edge,pines){
   [4809,-1,3,6.6],[5502,1,4,9.2],[5581,-1,3,6.7],[5614,1,3,8.7]
  ]
  // Replace a few roadside saplings in each region, with varied gaps.
- const sketch=rng(86543)
+ if(night)pockets.splice(0,pockets.length,[555,1,7,7],[667,-1,5,8],[1890,1,4,7.5],[2660,-1,7,7.7],[3600,1,5,9],[4510,1,4,7.5],[5100,1,4,8],[5600,-1,5,7.8])
+ const sketch=rng(night?59161:86543)
  for(let u=5850;u<20900;u+=185+sketch()*234){
   for(const side of [sketch()<.6?1:-1,0]){
    if(!side&&sketch()>.35)continue

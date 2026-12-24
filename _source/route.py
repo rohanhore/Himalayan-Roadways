@@ -19,6 +19,19 @@ def plaza(s,d=0):
  return out
 import os
 overnight = os.environ.get('HR_OVERNIGHT')=='1'
+if overnight:
+ # Sutlej morning service. Independent settlements, gallery, bores and bridge decks.
+ pairs=[(1280,1640,1),(2930,3290,-1),(19600,20060,1)]
+ bridges=[(7150,108,-1),(16540,144,1)]
+ caves=[(8390,8580),(13580,13700)]
+ plazas=[(75,119,0),(368,89,1),(876,56,0),(1110,24,-1),(2060,43,1),(2575,47,1),(3530,31,-1),
+         (3910,97,0),(4360,52,-1),(5020,38,1),(5420,31,-1),(6350,55,-1),(6790,29,1),
+         (7676,94,0),(8055,29,1),(8950,53,1),(9480,64,1),(9978,122,0),(10300,62,-1),
+         (11110,59,1),(11930,39,1),(12280,120,0),(12670,25,-1),(13166,97,0),(13904,32,-1),(14320,43,-1),
+         (14740,209,0),(15320,71,1),(15660,67,1),(15804,36,-1),(16085,86,0),(16820,32,1),(17285,29,-1),(17623,49,1),
+         (18765,27,-1),(18350,233,1),(19120,92,0),(19400,29,1),(20420,47,1),(20542,47,1),(20641,47,-1),(20744,39,1),(20936,143,0)]
+ temples=[[3530,-1],[14320,-1],[20641,-1]]
+cross1,cross2=[v[0] for v in bridges]
 def drawing():
  s=S
  a=.46*sin(s/97)+.273*sin(s/45+.3)+.124*sin(s/22+2)+.266*sin(s/202+3.88)
@@ -26,27 +39,32 @@ def drawing():
  g=np.interp(s,[-120,510,1600,2400,3050,3780,4700,5260,5900,6100,6770,8680,9660,9900,10500,11900,13000,13900,14650,15200,16400,17000,17850,18600,18880,19100,19500,20400,20900],[.015,.035,.067,.074,.025,.079,-.029,.067,.03,-.032,-.096,-.084,-.052,-.007,.018,.03,-.016,.066,-.052,.081,-.023,.031,.071,.038,.02,.075,.093,.067,.015])
  g+=.019*sin(s/48)+.015*cos(s/29)+.012*sin(.009*s)
  if overnight:
-  # Keep the same settlements, approach the hairpins on fresh curves.
-  # Long swings high on the Kinnaur hillside, then two new riverbank
-  # sweeps and a higher ridge crossing above the orchards.
-  a=.42*sin(s/86+2.8)+.296*sin(s/51+1.7)+.155*sin(s/24-.7)+.257*cos(s/207+.75)
-  a+=.18*sin(s/32)*win(s,3100,5750,150)+.16*sin(s/29+1)*win(s,11000,15900,190)
-  g+=.022*sin(s/157)+.015*cos(s/93)-.014*cos(s/29)
-  g+=.014*win(s,3100,5050,160)-.015*win(s,6000,6800,60)
-  g=np.clip(g,-.107,.109)
+  a=.32*sin(s/118+1.1)+.27*sin(s/67+.89)+.16*sin(s/29-.7)+.252*cos(s/235+.75)
+  a+=.145*sin(s/32)*win(s,13100,15510,190)+.155*sin(s/23+.41)*win(s,0,3620,200)
+  a+=.16*cos(s/33)*win(s,16900,19400,220)+.24*sin(s/201)*win(s,4450,10300,220)
+  # From Shimla descend sharply through forest. A gentler, winding river terrace follows.
+  g=np.interp(s,[0,450,1100,1960,2410,3100,3600,3910,4600,5300,6000,6400,7040,7600,8180,8920,9500,10200,11000,11600,12200,13100,13600,14300,14800,15600,16150,16500,17300,18000,18800,19100,19600,20350,20900],
+    [-.025,-.067,-.079,-.064,-.04,-.092,-.071,-.005,.038,-.014,.041,-.042,.014,.02,.066,-.027,.016,.01,.031,-.029,.048,.004,.031,.044,-.034,.033,-.026,.005,.077,.079,.066,.005,.092,.085,.043])
+  g+=.015*sin(s/37)+.019*cos(s/86)+.012*cos(s/143)
+  g=np.clip(g,-.108,.108)
+  # Open sweep above the tea gardens in place of the second switchback.
+  a+=win(s,17620,18760,165)*(.41*sin(s/112+.8)+.235*cos(s/49))
+  a+=win(s,12220,15700,199)*(.187*sin(s/138)+.127*cos(s/64))
+  g-=.004*win(s,13970,15700,305)
  for c,r,side in plazas:
   a*=1-.83*win(s,c-r,c+r,52)
+  if overnight and c in [14740,12280,18350]:continue
   g*=1-.865*win(s,c-r,c+r,45)
  for l,r,sg in pairs:
   ramp=blur(np.clip((s-l)/113+.5,0,1)-np.clip((s-r)/113+.5,0,1),19)
   mid=win(s,l+100,r-100,64)
   cur=sg*(ramp*pi-.11*mid+.105*sin(s/35)*mid+.14*sin((s-l)/37)*(1-ramp))
   if overnight:cur+=sg*(.135*sin((s-l)/51)-.08)*mid
-  f=win(s,l-282,r+215,121);a=a*(1-f)+cur*f
-  g=g*(1-f)+sg*(.081+.013*cos(s/44)-.026*(np.exp(-((s-l)/55)**2)+np.exp(-((s-r)/54)**2)))*f
+  f=win(s,l-224,r+192,78) if overnight else win(s,l-282,r+215,121);a=a*(1-f)+cur*f
+  g=g*(1-f)+((-1 if l<4000 else 1) if overnight else sg)*(.081+.013*cos(s/44)-.026*(np.exp(-((s-l)/55)**2)+np.exp(-((s-r)/54)**2)))*f
  for c,w,sign in bridges:
   f=win(s,c-w/2-38,c+w/2+38,151)
-  a=a*(1-f)+sign*1.03*f
+  a=a*(1-f)+sign*(1.12 if overnight else 1.03)*f
   g=g*(1-f)+.005*f
  for l,r in caves:
   f=win(s,l-23,r+23,90);a=a*(1-f)+f*.091;g=g*(1-f)+.014*f
@@ -60,7 +78,7 @@ table=np.c_[A,H,dir,grade]
 def at(s,d):
  i=np.rint((s+120)*2).astype(int);return A[i]+N[i]*np.broadcast_to(np.asarray(d),np.shape(s))[:,None]
 def valley(s):
- return -np.where((s>10530)&(s<16470),-1,1)*np.where(cos(np.interp(s,S,dir))<0,-1,1)
+ return -np.where((s>cross1)&(s<cross2),-1,1)*np.where(cos(np.interp(s,S,dir))<0,-1,1)
 tree=cKDTree(A)
 # The entire valley is defined in world space, including crossings.
 U=np.arange(-1740,int(-A[-1,1])+1770)
@@ -72,19 +90,50 @@ R=np.interp(U,-A[ix,1],A[ix,0])
 # Envelopes include returning legs at the passes
 low=R.copy();high=R.copy()
 np.minimum.at(low,np.rint(-A[:,1]-U[0]).astype(int),A[:,0]);np.maximum.at(high,np.rint(-A[:,1]-U[0]).astype(int),A[:,0])
-valleyx=np.where((P>10530)&(P<16470),blur(maximum_filter1d(high,177),68),blur(minimum_filter1d(low,177),68))
-side=np.where((P>10530)&(P<16470),1,-1)
+valleyx=np.where((P>cross1)&(P<cross2),blur(maximum_filter1d(high,177),68),blur(minimum_filter1d(low,177),68))
+side=np.where((P>cross1)&(P<cross2),1,-1)
 dist=np.interp(P,[0,5300,6100,7900,9400,10000,10800,11500,13300,13900,15100,16100,16600,17200,19100,21000],[680,620,520,214,121,116,139,165,118,108,106,183,199,143,286,570])
+if overnight:
+ dist=np.interp(P,[0,2070,3550,3900,4550,5320,6100,6950,7330,8050,8890,10200,11200,12200,13100,15100,16100,16600,17200,19000,21000],[560,375,193,133,113,95,102,166,162,111,93,97,102,82,134,113,173,215,174,370,516])
 x0=valleyx+side*(dist+18*sin(U/59)+23*sin(U/131)+5*sin(U/25))
+if overnight:
+ # Keep a continuous view of the stream, with broad pools for the boats.
+ shore=win(P,10000,17580,250)*ease(316,440,abs(P-cross2))
+ bank=side*(73+10*sin(U/99)+4*cos(U/53))
+ x0=x0*(1-shore)+(blur(R,25)+bank)*shore
 for c,w,sign in bridges:
  i=2*(c+120);u=-A[i,1];q=U-u;t=win(q,-35,35,171)
  x0=(1-t)*x0+(A[i,0]-sign*q*.46+2.1*sin(q/22))*t
-level0=H[int((10530+120)*2)]-23
-streamH=level0+(U+A[(10530+120)*2,1])*.0125+1.02*sin(U/275)
+if overnight:
+ # A single gentle sweep under Karcham instead of a kink at the reservoir.
+ u2=-A[2*(cross2+120),1]
+ f=win(U,u2-135,u2+143,157)
+ x0+=f*(blur(x0,29)-x0)
+ x0+=win(U,u2-33,u2+33,64)*(A[2*(cross2+120),0]-np.interp(u2,U,x0))
+level0=H[int((cross1+120)*2)]-23
+streamH=level0+(U+A[(cross1+120)*2,1])*.0125+1.02*sin(U/275)
+if overnight:
+ # Water flows towards Sunni and widens into two sheltered reaches.
+ u1=-A[(cross1+120)*2,1];u2=-A[(cross2+120)*2,1]
+ gradeRiver=(H[2*(cross2+120)]-H[2*(cross1+120)]-15)/(u2-u1)
+ streamH=level0+(U-u1)*gradeRiver+1.1*sin(U/275)
 damU=-A[(16296+120)*2,1]
 streamH+=ease(damU-12,damU+3,U)*13
 lake=win(U,damU+56,damU+306,133)
 streamW=16.2+3.9*sin(U/41)+4.1*cos(U/112)+2.9*sin(U/15)+1.45*sin(U/5)+lake*23
+if overnight:
+ pool=win(P,4190,5310,520)
+ streamW+=pool*24+win(P,10900,11500,250)*8
+ streamW+=(win(P,14890,15870,220)*12+win(P,16850,17540,90)*14+win(P,12000,13500,265)*6)
+ streamW=np.minimum(streamW,abs(x0-R)-32,where=shore>.99,out=streamW)
+ # Small rises in the bank, lower the carriageway by the sheltered reaches.
+ riverDrop=win(S,10840,15690,780)*.85
+ H-=riverDrop*np.maximum(0,H-level0-(np.interp(-A[:,1],U,streamH)-level0)-15)
+ H=blur(H,28)
+ grade=np.gradient(H,.5)
+ assert max(abs(grade))<.135,max(abs(grade))
+ table=np.c_[A,H,dir,grade]
+ lake=np.maximum(lake,.89*pool+.75*win(P,15010,15770,130))
 river=interp(x0);width=interp(streamW);level=interp(streamH)
 if __name__=='__main__':
  print('radius',1/max(abs(np.gradient(dir,.5))),'height range',H.min(),H.max(),'u',U[0],U[-1])
@@ -96,4 +145,4 @@ if __name__=='__main__':
   ids=tree.query_ball_point(A[i],49);assert max(abs(S[ids]-S[i]))<81,(S[i],S[ids][0])
  print('no intersections')
  np.asarray(table,dtype='<f4').tofile('track.bin')
- json.dump(dict(plazas=plazas,bridges=bridges,pairs=pairs,caves=caves,temples=temples,damU=damU),open('route.json','w'))
+ json.dump(dict(plazas=plazas,bridges=bridges,pairs=pairs,caves=caves,temples=temples,damU=damU,damX=float(river(damU)),damY=float(level(damU))),open('route.json','w'))

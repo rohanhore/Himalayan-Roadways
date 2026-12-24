@@ -6,13 +6,13 @@ export const km=[0,3000,6000,10000,13000,16000,19000,21000]
 export const END=21000
 export const section=s=>Math.max(0,Math.min(6,km.findLastIndex(x=>x<=s)))
 export const timeAt=s=>{let i=section(s);return 900+45*(i+(s-km[i])/(km[i+1]-km[i]))}
-export const stampAt=s=>{let n=Math.round(timeAt(s));return Math.floor(n/60)+':'+String(n%60).padStart(2,0)}
+export const stampAt=s=>{let n=Math.floor(timeAt(s)+1e-7);return Math.floor(n/60)+':'+String(n%60).padStart(2,0)}
 export const clamp=(a,l=0,h=1)=>Math.max(l,Math.min(h,a)),lerp=(a,b,t)=>a+(b-a)*t
 export const ease=(a,b,t)=>{let f=clamp((t-a)/(b-a));return f*f*(3-2*f)}
 export const band=(s,a,b,w=20)=>ease(a-w,a,s)*ease(b+w,b,s)
 export const town=(s,d=0)=>{let f=0;for(let [m,r,k] of plazas)if(k*d>=0&&Math.abs(s-m)<r+19)f=Math.max(f,ease(r+19,r+2,Math.abs(s-m)));return f}
 export const tunnel=(s,t=0)=>caves.some(([a,b])=>s>=a-t&&s<=b+t)
-export const bridge=(s,t=0)=>bridges.some(([a,w])=>Math.abs(s-a)<=w/2+t)
+export const bridge=(s,t=0)=>Math.abs(s-15111)<=13+t||bridges.some(([a,w])=>Math.abs(s-a)<=w/2+t)
 export function openSide(s){
  let side=s>10530&&s<16470?1:-1;
  for(let [a,b] of pairs)if(s>=a&&s<=b)side*=-1
@@ -49,7 +49,7 @@ export const roadNames=surfaceInfo.map(t=>t[0])
 export const bends=pairs.flatMap(p=>p.slice(0,2))
 export function sight(s){
  if(tunnel(s))return 'Rock tunnel'
- if(bridge(s))return s>13000?'Karcham bridge':'Sutlej crossing'
+ if(bridge(s))return Math.abs(s-15111)<14?'Cascade bridge':s>13000?'Karcham bridge':'Sutlej crossing'
  for(let [c] of temples)if(Math.abs(c-s)<60)return c===3972?'Forest temple':c===14320?'Taranda Mata':'Kalpa temple'
  if(s>=782&&s<925)return 'Hill school'
  if(s>=1418&&s<1516)return 'Roadside shrine'

@@ -34,7 +34,7 @@ export function canopyMap(night=false){
  const image=new Uint8Array(W*H).fill(255)
  const trees=data('trees'),roll=rng(2571)
  const mid={}
- for(let s=2860;s<=5870;s++){
+ for(let s=night?650:2860;s<=(night?4300:5870);s++){
   const p=route(s)
   mid[Math.round(p.z)]=p.x
  }
@@ -44,7 +44,7 @@ export function canopyMap(night=false){
   if(road===undefined||x>road+2||x<road-81)continue
   for(let l=0;l<=15;l++){
    const f=l/15,dy=y+h*(.08+.85*f)-170
-   const u=(x+dy*(night?1.25:.84/.37)+128)*scale, v=(-z+dy*(night?3.4:-.50/.37)-2100)*scale
+   const u=night?(x+(dy+282)*.49+200)*scale:(x+dy*.84/.37+128)*scale, v=night?(-z+(dy+282)*.17-400)*scale:(-z+dy*(-.50/.37)-2100)*scale
    const r=(.86+.3*roll())*(.255*h*(1-f)+.52)*scale+1.25
    for(let b=Math.max(0,Math.floor(v-r));b<=Math.min(H-1,v+r);b++){
     for(let a=Math.max(0,Math.floor(u-r));a<=Math.min(W-1,u+r);a++){
@@ -58,7 +58,21 @@ export function canopyMap(night=false){
  tex.magFilter=T.LinearFilter;tex.minFilter=T.LinearMipmapLinearFilter;tex.generateMipmaps=true;tex.needsUpdate=true
  return tex
 }
-export function forestWeather(uniform,s,time){
+export function forestWeather(uniform,s,time,morning=false){
+ if(morning){
+  if(!enabled){uniform.value.set(0,0,0);return}
+  // Wind carries banks of cloud across the high descent. River mist gathers
+  // in the cuts, then burns off, with a last patch under the pines near Shimla.
+  const q=s+7*Math.sin(.17*time+s/37)+3*Math.cos(.32*time)
+  const fog=Math.max(.13*band(q,19370,19630,130),.35*band(q,18230,18830,161),
+   .57*band(q,17930,18120,186),.25*band(q,17165,17433,173),.18*band(q,16330,16700,215),
+   .37*band(q,15900,16020,155),.27*band(q,14788,14916,210),.35*band(q,14020,14203,150),
+   .65*band(q,13180,13440,195),.42*band(q,12410,12680,202),.19*band(q,11640,11800,260),
+   .17*band(q,2840,3050,163),.12*band(q,1590,1712,122))
+  const pines=band(s,1280,3730,210)
+  uniform.value.set(fog*(.92+.08*Math.sin(s*.039+time*.26)),pines*.35,Math.max(.44*fog,pines*.64))
+  return
+ }
  const density=Math.max(.6*band(s,3320,3500,155),.98*band(s,3630,3770,155),.52*band(s,3820,3922,160),.81*band(s,4028,4193,151),.94*band(s,4320,4566,210),.46*band(s,4668,4840,158),.62*band(s,5112,5274,147))
  const canopy=band(s,3410,5330,250)
  const pulse=.56+.29*Math.cos(time*.281+s*.011)+.15*Math.sin(time*.38-s*.023)
@@ -70,7 +84,7 @@ export const forestShader=`
 uniform sampler2D crown;
 uniform vec3 forest;
 float sunOpening(vec3 p){
- vec2 k=p.xz+(p.y-170.)*(homebound>.5?vec2(1.25,-3.4):vec2(.84,.50)/.37);
+ vec2 k=homebound>.5?p.xz+(p.y+112.)*vec2(.49,-.17)+vec2(72.,-1700.):p.xz+(p.y-170.)*vec2(.84,.50)/.37;
  k+=vec2(.54,.37)*sin(k.y*.341+hazeTime*.58)+vec2(.31,.46)*sin(k.x*.63-hazeTime*.87);
  vec2 st=vec2((k.x+128.)/512.,(-k.y-2100.)/2560.);
  return textureLod(crown,st,1.15).r;
@@ -86,7 +100,7 @@ vec3 forestAir(vec3 col,vec3 ray,float dist){
  float sunFacing=max(dot(ray,sunAxis),0.);
  float glint=pow(sunFacing,5.);
  vec3 tint=mix(vec3(.676,.759,.774),vec3(1.,.882,.653),.12+.72*glint);
- if(homebound>.5)tint=mix(mix(vec3(.79,.714,.748),vec3(1.,.763,.55),.12+.78*glint),vec3(.26,.304,.46),weather.y);
+ if(homebound>.5)tint=mix(mix(tint,vec3(1.,.763,.55),weather.x*(.12+.68*glint)),vec3(.09,.13,.23),weather.y);
  float lengthToMist=min(dist,176.);
  vec3 mid=cameraPosition+ray*(lengthToMist*.48);
  float wet=.6*moisture(mid)+.4*moisture(cameraPosition+ray*lengthToMist*.86);

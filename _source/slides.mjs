@@ -82,9 +82,9 @@ export function rockfall(scene,rock){
  ridge.add(shale);group.add(shale)
  return run=>{
   const h=run?.hazard
-  group.visible=!!h&&!run.parked
+  group.visible=!!h&&h.kind!=='market'&&!run.parked
   if(!group.visible)return
-  const {dir,physical}=run.path,s=physical(h.s),age=h.age,side=-openSide(s),light=h.kind==='gravel',major=h.kind==='works'
+  const {dir,physical}=run.path,s=physical(h.s),age=h.age,side=-run.path.road.openSide(s),light=h.kind==='gravel',major=h.kind==='works'
   const ambush=h.kind==='barricade'
   gate.visible=ambush;stones.visible=!ambush
   for(const sprite of dust)sprite.visible=!ambush

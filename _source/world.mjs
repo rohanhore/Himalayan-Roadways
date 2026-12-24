@@ -61,6 +61,35 @@ export async function world(main,small,renderer,progress=()=>{}){
    vec3 forest=moss*(.49+fleck*1.89+gravel*1.04);
    vec3 cliff=crag*vec3(.88,.915,.875)*(.55+fleck+gravel*1.36);
    float gorge=smoothstep(10070.,10800.,-p.z)*(1.-smoothstep(12800.,14000.,-p.z));vec3 biome=mix(forest,cliff,max(steep,gorge*.68));
+   if(homebound>.5){
+    // Contour plots run across both slopes. Feather the crop rows with
+    // distance and leave cliffs, shingle and the waterline uncovered.
+    float along=-p.z+14.*sin(.03*p.x)+12.*sin(.017*p.y);
+    float tea=max(1.-smoothstep(187.,350.,abs(along-15960.)),max(1.-smoothstep(88.,187.,abs(along-15190.)),1.-smoothstep(96.,211.,abs(along-4106.))));
+    float crops=max(1.-smoothstep(220.,485.,abs(along-10286.)),1.-smoothstep(191.,448.,abs(along-4712.)));
+    float bloom=1.-smoothstep(250.,340.,abs(along-12675.));
+    float run=p.y*.254+.27*sin(.074*p.x+.012*p.z)+.09*cos(.1*p.z)+.17*fleck.r;
+    float aa=1.-smoothstep(.13,.68,fwidth(run));
+    float hedge=smoothstep(.05,.19,fract(run))*(1.-smoothstep(.79,.99,fract(run)));
+    float parcel=.47+.23*sin(p.x*.031+p.z*.035)+.31*cos(p.z*.074-p.x*.008)+.29*(broad.b-.22);
+    float plots=max(tea,crops)*smoothstep(.53,.81,n.y)*smoothstep(.12,.38,parcel);
+    vec3 crop=mix(vec3(.131,.201,.042),vec3(.335,.382,.101),smoothstep(.28,.72,parcel));
+    crop=mix(crop,vec3(.093,.214,.038),tea);
+    crop=mix(crop,mix(vec3(.401,.183,.26),vec3(.492,.329,.128),smoothstep(.3,.54,parcel)),bloom*.75);
+    vec3 terrace=mix(vec3(.105,.078,.048),crop,mix(.83,hedge,aa));
+    biome=mix(biome,terrace*(.59+1.36*fleck+gravel),.79*plots);
+    if(bloom>.0){
+     // Irregular wildflower drifts extend over the opposite wall of the valley.
+     vec2 pMeadow=p.xz+vec2(.39,-.42)*p.y;
+     float mottled=sin(pMeadow.x*.157+sin(p.z*.138)*1.5)+.78*cos(pMeadow.y*.11-p.x*.087)+.79*sin((p.x+p.z)*.073);
+     float patches=smoothstep(-.66,.81,mottled+fleck.r*2.15-.4);
+     float zone=smoothstep(.54,.85,n.y)*bloom;
+     vec3 petals=mix(vec3(.44,.136,.24),vec3(.78,.501,.041),smoothstep(.12,.46,broad.r+.18*cos(.032*p.z)));
+     petals=mix(petals,vec3(.279,.18,.54),smoothstep(.42,.89,.5+.52*sin(.073*p.x+.033*p.z)));
+     vec3 grass=vec3(.148,.292,.066)*(.64+fleck*.8+gravel*.86);
+     biome=mix(biome,mix(grass,petals*(.63+1.47*gravel),patches*.78),zone);
+    }
+   }
    biome=mix(biome,vec3(.241,.208,.172)*(.57+gravel*1.99),waterLine);
    diffuseColor.rgb=biome*(.71+1.06*broad.g)*ambientShade;
   `)
@@ -112,7 +141,7 @@ export async function world(main,small,renderer,progress=()=>{}){
    const u=Math.floor(rand()*3)/3,rot=rand()*PI
    const col=new T.Color([0x9cb69a,0xaccaa9,0xb5ba84,0x7fac9a,0xd2cc8e][i/4%5]).multiplyScalar(near?1.18:.9)
    let bottom=col.clone().multiplyScalar(.56),w=h*(.227+rand()*.062)
-   if(i>=packed.firstNewPine)w=Math.min(3.47,w*.814)
+   if(i>=(night?dataBank:packed).firstNewPine)w=Math.min(3.47,w*.814)
    y-=h*.076
    const count=near?3:2
    for(let j=0;j<count;j++){
@@ -128,7 +157,7 @@ export async function world(main,small,renderer,progress=()=>{}){
   const group=new T.Group(),rand=rng(t.id+882)
   if(t.water.length){
    const river=new Batch(),a=data('water')
-   const pt=(i,d)=>[a[i]+d*(a[i+3]+3.4),a[i+1],a[i+2]]
+   const pt=(i,d)=>[a[i]+d*(a[i+3]+2.71),a[i+1],a[i+2]]
    for(let i of t.water){
     const c=new T.Color(1,a[i+4],1)
     river.quad(pt(i,-1),pt(i,1),pt(i+5,1),pt(i+5,-1),c,0,-a[i+2]/18,1,-a[i+7]/18)
@@ -145,20 +174,28 @@ export async function world(main,small,renderer,progress=()=>{}){
   const pane=new Batch()
   for(let i of t.houses){
    const x=a[i],y=a[i+1],z=a[i+2],k=a[i+3],yaw=a[i+4],h=3.19+Math.floor(rand()*3)*2.76
-   if(z<-10460&&z>-13800&&rand()<.77)continue
+   if(z<-10460&&z>-13800&&rand()<.77||night&&z< -13550&&rand()<.52)continue
    const roof=[0x2a5255,0x48736a,0x9d342a,0xa55032,0x447077,0x657975][rand()*6|0]
    const wall=[0xf4d9a9,0xd3b58a,0xf4dfc6,0xbfddc6,0xdeac6f,0xd0804c][rand()*6|0]
    const box=(u,v,w,W,H,L,col,p=0,m=b)=>m.box(x+(cos(yaw)*u+sin(yaw)*w)*k,y+v*k,z+(cos(yaw)*w-sin(yaw)*u)*k,W*k,H*k,L*k,col,yaw,p)
-   box(0,h/2-9,0,6.93,h+18,7.51,wall)
+   box(0,h/2-.31,0,6.93,h+.62,7.51,wall)
    box(0,h+.11,0,7,1.15,3.8,0x63432f)
-   box(0,-8.57,0,7.06,17.51,7.61,0x746659)
+   box(0,night?-1.88:-8.57,0,7.06,night?4.13:17.51,7.61,0x746659)
+   if(night){
+    box(0,.09,0,8.48,.38,8.78,0x857766)
+    box(0,-1.68,0,8.13,3.35,8.38,0x756859)
+    box(-1.82,h+.83,1.4,.68,1.86,.63,0x60534b)
+    box(-1.82,h+1.84,1.4,.84,.21,.81,0x443c36)
+    box(0,1.03,3.77,1.08,2.06,.2,0x463027)
+    for(let e of [-1,1])box(3.3*e,h*.5,3.78,.18,h,.16,0x544033)
+   }
    for(let e of [-1,1]){
     box(0,h+.51,e*2.04,8.07,.27,4.49,roof,e*.29)
     for(let j=1.67;j<h;j+=2.76){
      box(0,j-.89,e*3.78,7.09,.13,.28,0x61442f)
      for(let k of [-1,0,1]){
-      box(2.01*k,j,e*3.77,1.19,1.32,.08,0x18343b,0,rand()>.58?pane:b)
-      box(e*3.49,j,2*k,.09,1.3,1.39,0x18343b,0,rand()>.58?pane:b)
+      box(2.01*k,j,e*3.77,1.19,1.32,.08,0x18343b,0,rand()>(night?.962:.58)?pane:b)
+      box(e*3.49,j,2*k,.09,1.3,1.39,0x18343b,0,rand()>(night?.962:.58)?pane:b)
      }
     }
    }
@@ -219,7 +256,7 @@ export async function world(main,small,renderer,progress=()=>{}){
    let a=.103*time+i*5;o.scale.setScalar(.89)
    let p=route(s+(night?-1:1)*(109+i*27))
    o.position.set(p.x-54+cos(a)*(49+i*4),p.h+27+sin(a*3)*4+i*7,p.z-61*cos(i*3)+73*sin(a))
-   o.visible=night?s<5870:s<17200;o.rotation.set(-.09,Math.PI-a,.19+.25*sin(a*2))
+   o.visible=night?s<15950:s<17200;o.rotation.set(-.09,Math.PI-a,.19+.25*sin(a*2))
   })
  }}
  }
@@ -233,7 +270,7 @@ export async function world(main,small,renderer,progress=()=>{}){
    progress('Lighting the villages…',.57)
    await new Promise(r=>setTimeout(r,24))
    choose(true)
-   progress('Starting the night service…',.89)
+   progress('Starting the morning service…',.89)
   },
   choose,
   draw(...args){active.draw(...args)}

@@ -1,3 +1,6 @@
+import {surface} from './mesh.mjs'
+import {returnTime} from './journey.mjs'
+import {valleyRoad} from './morning-road.mjs'
 import {forestWeather,forestShader} from './forest.mjs'
 import * as T from 'three'
 import {clamp,ease,at,route} from './drive.mjs'
@@ -24,8 +27,16 @@ float cirrus(vec2 p){
 }
 vec3 panorama(vec3 v){
  float h=asin(clamp(v.y,-1.,1.)),a=atan(v.x,-v.z)/3.14159265+.337;
- vec2 uv=vec2(a,clamp(.468+h*.934,.003,.998));
- vec3 p=texture2D(peaks,uv).rgb;
+ // Keep the distant ridge continuous down to the valley floor. Compress
+ // the bottom of the panorama so the dark foreground cannot reappear.
+ float elevation=.516+h*.934;
+ float distant=.526+.046*exp(min(0.,(elevation-.572)/.046));
+ vec2 uv=vec2(a,clamp(max(elevation,distant),.003,.998));
+ vec3 p=textureLod(peaks,uv,0.).rgb;
+ // Only the snowline and sky belong in the background. Fade lower
+ // foothills into the same continuous haze as the outermost terrain.
+ vec3 baseHaze=mix(vec3(.281,.365,.419),vec3(.61,.67,.72),smoothstep(-.38,.184,h));
+ p=mix(baseHaze,p,smoothstep(-.212,.078,h));
  // Mountains remain in world space. The sky cap takes over before the upper texel.
  if(h>.355){
   vec3 cap=mix(vec3(.223,.41,.595),vec3(.097,.219,.391),smoothstep(.35,1.44,h));
@@ -37,14 +48,15 @@ vec3 panorama(vec3 v){
   }
  }
  float u=max(0.,dot(v,sunAxis));
+ float sunUp=homebound>.5?smoothstep(.006,.077,sunAxis.y):1.;
  vec3 c=mix(p,vec3(.98,.806,.58),.08+.48*pow(u,7.));
- c=mix(c,vec3(.88,.84,.727),.52*(1.-smoothstep(-.065,.17,v.y)));
+ c=mix(c,vec3(.752,.804,.817),.31*(1.-smoothstep(-.138,.155,v.y)));
  float low=1.-smoothstep(.025,.55,h);
  vec3 fire=p*mix(vec3(.64,.37,.57),vec3(1.31,.64,.38),low);
  fire+=vec3(.37,.126,.056)*low+vec3(.87,.33,.13)*pow(u,10.);
  fire=mix(fire,vec3(.36,.13,.088),.43*(1.-smoothstep(-.19,.12,h)));
  c=mix(c,fire,weather.x);
- c+=vec3(1.,.65-.24*weather.x,.315-.21*weather.x)*(.94*pow(u,75.)+2.1*pow(u,980.)+4.*smoothstep(.99976,.9999,u));
+ c+=vec3(1.,.65-.24*weather.x,.315-.21*weather.x)*(.94*pow(u,75.)+sunUp*(2.1*pow(u,980.)+4.*smoothstep(.99976,.9999,u)));
  vec3 blue=p*vec3(.059,.103,.174)+vec3(.001,.004,.013);
  float sunset=weather.y*(1.-weather.y);
  blue+=vec3(.35,.097,.046)*low*sunset;
@@ -52,22 +64,37 @@ vec3 panorama(vec3 v){
  vec2 point=vec2(a*3.14159,h)*325.;
  float star=fract(sin(dot(floor(point),vec2(127.1,311.7)))*43758.5453);
  c+=vec3(.92,.93,1.)*smoothstep(.992,1.,star)*(1.-smoothstep(.045,.39,length(fract(point)-.5)))*smoothstep(.21,.425,h)*pow(weather.y,3.);
- vec3 lunar=homebound>.5?vec3(.30-nightArc*.66,.238+.13*sin(nightArc*3.14159),1.):vec3(-.294,.367,-1.);
- float moon=max(0.,dot(v,normalize(lunar)));
- c+=vec3(.76,.84,1.)*(smoothstep(.99977,.99995,moon)+.1*pow(moon,214.))*weather.y;
  if(homebound>.5){
-  // Indigo, the first scatter of rose light on the ridge, then the sun.
-  float lift=smoothstep(.40,.94,nightArc);
-  float bandGlow=.18+.82*pow(u,4.);
-  float line=1.-smoothstep(.012,.38,abs(h-.097));
-  float belt=sin(3.14159*lift);
-  vec3 twilight=vec3(.096,.076,.163)*smoothstep(.05,.32,h)+vec3(.456,.165,.108)*line*bandGlow;
-  c+=twilight*belt*.61;
-  c+=vec3(.123,.192,.31)*pow(moon,18.)*weather.y;
-  float snow=smoothstep(.47,.96,p.r)*smoothstep(.015,.14,h)*(1.-smoothstep(.33,.46,h));
-  c+=vec3(.032,.047,.064)*weather.y*snow;
-  c=mix(c,c*vec3(.85,.88,1.)+vec3(.053,.058,.096),.25*weather.y);
-  c+=vec3(.39,.426,.52)*smoothstep(.9945,1.,star)*(1.-smoothstep(.08,.32,length(fract(point)-.5)))*smoothstep(.11,.22,h)*weather.y;
+  // Arc is elapsed in-game time measured in units of 90 minutes.
+  float predawn=1.-smoothstep(.19,.91,nightArc);
+  float scatter=smoothstep(.12,.97,nightArc);
+  float belt=sin(3.14159*scatter);
+  float rim=1.-smoothstep(.0,.30,abs(h-.083));
+  vec3 nocturne=p*vec3(.017,.032,.069)+vec3(.001,.004,.018);
+  vec3 early=vec3(.027,.037,.093)*smoothstep(0.,.3,h)+vec3(.34,.109,.049)*rim*(.23+.77*pow(u,3.));
+  c=mix(c,nocturne,predawn);
+  c+=early*belt*.61;
+  c+=vec3(.65,.82,1.)*smoothstep(.988,1.,star)*(1.-smoothstep(.08,.33,length(fract(point)-.5)))*smoothstep(.135,.32,h)*predawn*(.84+.16*sin(3.*hazeTime+star*3525.));
+  if(nightArc<.97){
+   vec3 lunar=normalize(vec3(.19-.68*nightArc,.253-.179*nightArc,1.));
+   float m=max(0.,dot(v,lunar));
+   vec3 right=normalize(cross(vec3(0.,1.,0.),lunar));
+   vec2 uv=vec2(dot(v,right),dot(v,cross(lunar,right)))*45.;
+   float d=length(uv);
+   float cloud=smoothstep(.40,.69,cirrus(v.xz*21.+vec2(.031,.013)*hazeTime)+.19*cirrus(v.xy*36.));
+   float fade=(1.-smoothstep(.45,.97,nightArc))*(.94-.38*cloud);
+   c+=vec3(.105,.16,.32)*(.21*pow(m,96.)+.58*pow(m,1740.))*fade;
+   if(d<1.09&&m>.95){
+    float relief=.22*cirrus(uv*4.)+.11*cirrus(uv*11.)+.08*cirrus(uv*26.);
+    float z=sqrt(max(.0,1.-d*d));
+    float earthlight=smoothstep(-.14,.17,dot(vec3(uv,z),normalize(vec3(-.8,.29,.71))));
+    vec3 disc=mix(c,vec3(.98,.94,.86)*(.65+relief),earthlight);
+    c=mix(c,disc,fade*(1.-smoothstep(.91,1.08,d)));
+   }
+  }
+ }else{
+  float moon=max(0.,dot(v,normalize(vec3(-.294,.367,-1.))));
+  c+=vec3(.76,.84,1.)*(smoothstep(.99977,.99995,moon)+.1*pow(moon,214.))*weather.y;
  }
  return c;
 }`
@@ -110,8 +137,17 @@ export function lightWorld(scene,renderer,small,sky,clock,coach){
  vec3 baseCol=gl_FragColor.rgb;
  float darkness=max(weather.y,weather.z);
  if(homebound>.5){
-  float haze=sin(3.14159*smoothstep(.4,.94,nightArc));
-  gl_FragColor.rgb+=vec3(.031,.041,.078)*weather.y;
+  float haze=sin(3.14159*smoothstep(.17,1.22,nightArc));
+  float deep=1.-smoothstep(.17,.82,nightArc);
+  gl_FragColor.rgb*=1.-.2*deep;
+  gl_FragColor.rgb+=deep*vec3(.014,.023,.046);
+  #ifdef ROAD_SURFACE
+   // Keep the worn road and edge paint legible as far as the next bend.
+   float litTar=(1.-smoothstep(92.,192.,rangeM))*deep;
+   vec3 moonRoad=vec3(.041,.063,.092)+sqrt(max(diffuseColor.rgb,vec3(0.)))*vec3(.171,.222,.282);
+   gl_FragColor.rgb=mix(gl_FragColor.rgb,max(gl_FragColor.rgb,moonRoad),litTar);
+  #endif
+  gl_FragColor.rgb+=vec3(.002,.004,.013)*weather.y;
   gl_FragColor.rgb+=vec3(.064,.023,.041)*haze;
  }
  if(forest.z>0.&&rangeM<125.){
@@ -131,6 +167,14 @@ export function lightWorld(scene,renderer,small,sky,clock,coach){
   float beam=(1.-smoothstep(21.,73.,forward))*smoothstep(3.9,7.,forward);
   beam*=1.-smoothstep(.74+forward*.138,2.26+forward*.314,lateral);
   beam*=1.-smoothstep(1.1,3.1+max(0.,.03*forward),delta.y-.87-forward*lampAim.y);
+  if(homebound>.5){
+   float split=1.-smoothstep(.17,.91,abs(lateral-.92)/max(1.,forward*.125));
+   beam*=1.06+.275*split;
+   #ifdef ROAD_SURFACE
+    float spill=smoothstep(-8.,8.,forward)*(1.-smoothstep(27.,74.,forward));
+    beam+=.21*spill*(1.-smoothstep(1.9,8.1,lateral));
+   #endif
+  }
   float glow=0.;
   if(rangeM<208.){
    for(int i=0;i<5;i++){
@@ -139,26 +183,44 @@ export function lightWorld(scene,renderer,small,sky,clock,coach){
    }
   }
   gl_FragColor.rgb+=vec3(1.,.805,.522)*(glow*.77+beam)*darkness*(.084+baseCol*vec3(1.95,1.65,1.29));
+  #ifdef ROAD_SURFACE
+   // A narrow sheen follows the headlights. The wheel tracks stay dark.
+   float dew=.5+.5*sin(.67*here.z+1.36*here.x+4.*diffuseColor.r);
+   float trace=smoothstep(.0,16.,forward)*(1.-smoothstep(34.,69.,forward));
+   float wetLine=1.-smoothstep(.27,1.15,abs(lateral-1.14));
+   float cool=1.-smoothstep(.24,.83,nightArc);
+   gl_FragColor.rgb=mix(gl_FragColor.rgb,gl_FragColor.rgb*vec3(.73,.79,.84)+vec3(.009,.019,.026),cool*.96);
+   gl_FragColor.rgb+=cool*trace*wetLine*dew*vec3(.022,.028,.036);
+  #endif
   #ifdef LIGHT_SOURCE
    gl_FragColor.rgb=mix(gl_FragColor.rgb,baseCol*vec3(1.17,1.02,.79),darkness);
   #endif
+  #ifdef REFLECTIVE_SIGN
+   gl_FragColor.rgb=max(gl_FragColor.rgb,baseCol*(.18+.48*clamp(glow+.44*beam,0.,1.)));
+  #endif
   #ifdef GLASS_LIGHT
-   gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(1.,.747,.389),darkness*.94);
+   gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(1.,.747,.389),darkness*(homebound>.5?.63:.94));
   #endif
  }
  vec3 airColor=mix(vec3(.57,.69,.766),vec3(1.,.837,.63),.088+.72*pow(lightDir,4.));
  airColor=mix(airColor,vec3(.818,.499,.37)+vec3(.16,.09,.018)*lightDir,weather.x);
  airColor=mix(airColor,vec3(.14,.183,.28),weather.y);
  if(homebound>.5){
-  float haze=sin(3.14159*smoothstep(.4,.94,nightArc));
-  airColor+=haze*vec3(.18,.076,.105);
+  float haze=sin(3.14159*smoothstep(.17,1.22,nightArc));
+  airColor=mix(airColor,vec3(.028,.045,.091),1.-smoothstep(.10,.86,nightArc));
+  airColor+=haze*vec3(.107,.071,.107);
   float low=1.-smoothstep(-36.,35.,here.y-probe.y);
   float veil=low*smoothstep(60.,520.,rangeM);
-  air+=.46*veil*(1.-air);
+  air+=(.17+.31*weather.x)*veil*(1.-air);
+  // Low, drifting layers above the tea terraces. No mist over the near lane.
+  float plantation=max(1.-smoothstep(173.,422.,abs(probe.z+15960.)),.83*(1.-smoothstep(70.,182.,abs(probe.z+15190.))));
+  float ribbon=sin(here.z*.057+hazeTime*.19)+.7*cos(here.x*.082+hazeTime*.22);
+  float drift=1.-smoothstep(3.,18.,abs(here.y-probe.y-3.-4.*ribbon));
+  air+=plantation*drift*smoothstep(31.,119.,rangeM)*(.29+.084*ribbon)*(1.-air);
  }
  gl_FragColor.rgb=mix(gl_FragColor.rgb,airColor,air*.70);
- if(rangeM>430.){
-  gl_FragColor.rgb=mix(gl_FragColor.rgb,linearToOutputTexel(vec4(panorama(rayDir),1.)).rgb,smoothstep(430.,1020.,rangeM));
+ if(rangeM>711.){
+  gl_FragColor.rgb=mix(gl_FragColor.rgb,linearToOutputTexel(vec4(panorama(rayDir),1.)).rgb,smoothstep(711.,989.,rangeM));
  }
  gl_FragColor.rgb=forestAir(gl_FragColor.rgb,rayDir,rangeM);
  #endif`
@@ -172,30 +234,42 @@ export function lightWorld(scene,renderer,small,sky,clock,coach){
   m.onBeforeCompile=function(s,r){before.call(this,s,r);Object.assign(s.uniforms,uniforms)}
   m.customProgramCacheKey=()=>program
  }
+ const haloMap=surface(96,96,g=>{
+  const r=g.createRadialGradient(48,48,0,48,48,48)
+  for(const [t,color] of [[0,'#ffffed'],[.08,'#fff9dcc4'],[.23,'#ffcb774e'],[.56,'#efa36613'],[1,'#ed874000']])r.addColorStop(t,color)
+  g.fillStyle=r;g.fillRect(0,0,96,96)
+ })
+ const halos=Array.from({length:small?7:13},()=>{
+  const o=new T.Sprite(new T.SpriteMaterial({map:haloMap,transparent:true,blending:T.AdditiveBlending,depthWrite:false,fog:false}))
+  o.visible=false;scene.add(o);return o
+ })
  let shadowS=-5000
  const orange=new T.Color(0xff914b),warm=new T.Color(0xffdfaa),day=new T.Color(0xcbe4ff),night=new T.Color(0x809ee3),floor=new T.Color(0xf0d3a4),dark=new T.Color(0x637196)
  function update(s,nodes,nightDrive=false){
   const dir=nightDrive?-1:1
-  uniforms.nightArc.value=nightDrive?1-s/21000:0
-  const golden=nightDrive?.24+.76*ease(0,4300,s):ease(6700,15300,s)
-  const blue=nightDrive?ease(2370,8850,s):ease(14550,19000,s)
-  const deep=nightDrive?ease(6800,12800,s):ease(16700,20250,s)
-  let tunnel=Math.max(...caves.map(([a,b])=>band(s,a+8,b-8,15)*(a===caves[1][0]?.58:1)))
-  forestWeather(forest,s,clock.value)
-  if(nightDrive)forest.value.y*=1.09-.77*blue
-  weather.value.set(golden,blue,tunnel,band(s,3620,4320,590))
-  const v=nightDrive?sunAxis.value.set(-.35,.298-.46*ease(0,7400,s),.94).normalize():sunAxis.value.set(-.84,.37-.277*golden-.172*blue,-.5).normalize()
+  const minutes=nightDrive?returnTime(21000-s):0
+  uniforms.nightArc.value=nightDrive?(minutes-270)/90:0
+  const golden=nightDrive?ease(288,366,minutes)*ease(524,382,minutes):ease(6700,15300,s)
+  const blue=nightDrive?ease(386,296,minutes):ease(14550,19000,s)
+  const deep=nightDrive?ease(338,286,minutes):ease(16700,20250,s)
+  const bores=nightDrive?valleyRoad.caves:caves
+  let tunnel=Math.max(...bores.map(([a,b],i)=>band(s,a+8,b-8,15)*(i===1?.58:1)))
+  forestWeather(forest,s,clock.value,nightDrive)
+  weather.value.set(golden,blue,tunnel,nightDrive?forest.value.x:band(s,3620,4320,590))
+  const phase=clamp((minutes-348)/372)
+  const v=nightDrive?sunAxis.value.set(-.33-.47*phase,-.093+.217*ease(311,361,minutes)+1.84*phase,.94-.79*phase).normalize():sunAxis.value.set(-.84,.37-.277*golden-.172*blue,-.5).normalize()
   const a=route(s+dir*12)
   lampAim.value.set(dir*Math.sin(a.a),dir*a.grade,-dir*Math.cos(a.a))
+  if(nightDrive)lampAim.value.y=.6*lampAim.value.y+.4*dir*route(s).grade
   sun.color.copy(warm).lerp(orange,golden)
   sun.intensity=(2.52-.31*golden)*(1-.964*blue)*(1-.978*tunnel)
   if(nightDrive)sun.intensity*=.95-.14*blue
   sun.intensity*=1.-forest.value.x*.27+forest.value.y*.24
   hemi.color.copy(day).lerp(night,blue)
   hemi.groundColor.copy(floor).lerp(dark,blue)
-  hemi.intensity=(1.54-.48*golden-.51*blue-.075*deep+(nightDrive?.12*blue:0))*(1-.9*tunnel)
-  if(Math.abs(shadowS-s)>83){
-   const anchor=Math.round(s/80)*80
+  hemi.intensity=Math.max(.073,1.54-.48*golden-.51*blue-.075*deep+(nightDrive?-.225*blue-.448*deep:0))*(1-.9*tunnel)
+  if(Math.abs(shadowS-s)>(nightDrive&&minutes<435?55:83)){
+   const unit=nightDrive&&minutes<435?48:80,anchor=Math.round(s/unit)*unit
    let c=sun.target.position.fromArray(at(anchor+dir*26,0,8))
    sun.position.copy(c).addScaledVector(v,624)
    shadowS=anchor;renderer.shadowMap.needsUpdate=true
@@ -203,7 +277,16 @@ export function lightWorld(scene,renderer,small,sky,clock,coach){
   let near=[]
   for(const o of nodes)if(o.visible&&o.userData.lamps)for(const l of o.userData.lamps)if(Math.abs(l.s-s)<160)near.push(l)
   near.sort((a,b)=>Math.abs(a.s-s-dir*16)-Math.abs(b.s-s-dir*16))
-  lights.value.forEach((v,i)=>{let p=near[i];if(p)v.set(...p.pt,p.power*(p.flicker?.94+.06*Math.sin(clock.value*18)+.035*Math.sin(clock.value*4):1));else v.set(0,0,0,0)})
+  let count=0
+  if(nightDrive&&blue>.01)for(const lamp of near){
+   if(!lamp.top)continue
+   const o=halos[count++],d=Math.abs(s-lamp.s)
+   o.position.fromArray(lamp.top);o.scale.setScalar(3.85+d*.035)
+   o.material.opacity=.71*blue*ease(160,75,d);o.visible=true
+   if(count===halos.length)break
+  }
+  while(count<halos.length)halos[count++].visible=false
+  lights.value.forEach((v,i)=>{let p=near[i];if(p)v.set(...p.pt,p.power*(nightDrive?.66:1)*(p.flicker?.94+.06*Math.sin(clock.value*18)+.035*Math.sin(clock.value*4):1));else v.set(0,0,0,0)})
   return Math.max(blue,tunnel)
  }
  function switchLight(map,night){

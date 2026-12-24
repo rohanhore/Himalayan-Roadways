@@ -21,4 +21,4 @@ The hosted folders work on GitHub Pages or with the included local HTTP preview.
 
 ## Voice and effects
 
-Place your [hourly Meera recordings](rj/README.md) in `rj/hindi/` and `rj/english/`. They load on demand, with no rebuild. The tuning sound in `effects/tune.mp3` is embedded at build time. The ads folder is reserved for later.
+Place your [hourly recordings](rj/README.md) in `rj/hindi/` and `rj/english/` for Meera’s afternoon show or `rj/return/hindi/` and `rj/return/english/` for Tara’s morning show. They load on demand, with no rebuild. The tuning sound in `effects/tune.mp3` is embedded at build time. The ads folder is reserved for later.

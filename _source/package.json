@@ -1,6 +1,6 @@
 {
   "name": "himalayan-roadways",
-  "version": "6.8.0",
+  "version": "7.1.0",
   "dependencies": {
     "esbuild": "0.25.9",
     "music-metadata": "13.6.5",
@@ -10,6 +10,6 @@
   "type": "module",
   "scripts": {
     "build": "node pack.mjs",
-    "test": "node test.mjs && node geometry.mjs && node test-stereo.mjs && node test-hills.mjs && node test-wars.mjs && node test-return.mjs && node geometry.mjs --overnight"
+    "test": "node test.mjs && node geometry.mjs && node test-stereo.mjs && node test-hills.mjs && node test-wars.mjs && node test-return.mjs && node geometry.mjs --overnight && node test-tours.mjs"
   }
 }

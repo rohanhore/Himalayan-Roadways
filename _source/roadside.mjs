@@ -1,8 +1,12 @@
+import {heights} from './hill-gardens.mjs'
+import {ravine} from './tributary.mjs'
+import {riverside,gardenMaterial} from './riverside.mjs'
 import {planBlossoms,flowerMaterial,floweringTree,apples,pickFruit} from './season.mjs'
 import {tunnels} from './tunnels.mjs'
 import {streamMaterial,cascade} from './cascade.mjs'
-import {town,roadKind,bends,bridge,tunnel,openSide,brokenRail,gaps,weakAt} from './road.mjs'
-import {places} from './places.mjs'
+import * as regular from './road.mjs'
+import {valleyRoad} from './morning-road.mjs'
+import {places,passengers} from './places.mjs'
 import * as T from 'three'
 import {Batch,surface,decal,solid} from './mesh.mjs'
 import {at,route,rng,data,ease,clamp,lerp} from './drive.mjs'
@@ -69,8 +73,10 @@ function tar(kind){
  })
 }
 export function roadside(scene,rock,clock,coach,attach,drop,small,apple,night=false){
+ const {town,roadKind,bends,bridge,tunnel,openSide,brokenRail,gaps,weakAt}=night?valleyRoad:regular
  const blossoms=flowerMaterial(clock),opaque=pickFruit(apple)
- const flow=streamMaterial(rock,clock)
+ const ground=night?heights():null
+ const flow=streamMaterial(rock,clock),beds=night?gardenMaterial(clock):null
  const appleLeaves=new T.MeshLambertMaterial({map:apple||rock,side:T.DoubleSide,vertexColors:true,alphaTest:.38})
  appleLeaves.onBeforeCompile=s=>{
   s.uniforms.wind=clock
@@ -83,6 +89,7 @@ export function roadside(scene,rock,clock,coach,attach,drop,small,apple,night=fa
  const asphalt=new T.MeshPhongMaterial({map:pavement,specular:0x161714,shininess:12,vertexColors:true});
  // Project the bus body along the late afternoon sun. The road still receives
  // the higher-resolution static shadow field from trees, railings and houses.
+ if(night)asphalt.defines={...asphalt.defines,ROAD_SURFACE:1}
  asphalt.onBeforeCompile=s=>{
   s.uniforms.bus=coach
   s.uniforms.seamMap={value:surfaces[0].map};s.uniforms.noiseMap={value:rock}
@@ -127,8 +134,28 @@ export function roadside(scene,rock,clock,coach,attach,drop,small,apple,night=fa
    diffuseColor.rgb*=vec3(.53+.47*ground+1.09*detail)*(.98+.07*sin(lawn.y*.988));`)
  }
  const tunnelMat=new T.MeshLambertMaterial({map:rock,vertexColors:true,side:T.DoubleSide})
+ // Project rock in world metres, so tall skirts and steep portal faces
+ // have the same grain size as the mountain they meet.
+ tunnelMat.onBeforeCompile=s=>{
+  s.vertexShader='varying vec3 cutPos,cutDir;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n cutPos=position;cutDir=normal;')
+  s.fragmentShader='varying vec3 cutPos,cutDir;\n'+s.fragmentShader.replace('#include <map_fragment>',`
+   vec3 w=pow(abs(cutDir),vec3(4.));
+   w/=max(.001,w.x+w.y+w.z);
+   vec3 pCut=cutPos*.144;
+   vec4 wall=texture2D(map,pCut.zy)*w.x+texture2D(map,pCut.xz)*w.y+texture2D(map,pCut.xy)*w.z;
+   diffuseColor*=vec4(wall.rgb*(.84+.82*texture2D(map,pCut.xy*.31+pCut.z*.17).g),wall.a);
+  `)
+ }
  const stoneMat=new T.MeshLambertMaterial({map:rock,vertexColors:true})
- const grass=new T.MeshLambertMaterial({side:T.DoubleSide,vertexColors:true})
+ const grass=new T.MeshLambertMaterial({side:T.DoubleSide,vertexColors:true,map:rock})
+ grass.onBeforeCompile=s=>{
+  s.vertexShader='varying vec3 cluster;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n cluster=position;')
+  s.fragmentShader='varying vec3 cluster;\n'+s.fragmentShader.replace('#include <map_fragment>',`
+   vec2 plot=cluster.xz+vec2(.42,.58)*cluster.y;
+   float leaf=texture2D(map,plot*.39).g;
+   float tuft=texture2D(map,plot*.087).g;
+   diffuseColor.rgb*=vec3(.42+1.66*leaf+.89*tuft);`)
+ }
  const bulbMat=new T.MeshBasicMaterial({vertexColors:true});bulbMat.defines={LIGHT_SOURCE:1}
  const paneMat=new T.MeshLambertMaterial({vertexColors:true});paneMat.defines={GLASS_LIGHT:1}
  const waterMat=new T.MeshBasicMaterial({side:T.DoubleSide,map:rock,transparent:true,depthWrite:false})
@@ -145,7 +172,7 @@ export function roadside(scene,rock,clock,coach,attach,drop,small,apple,night=fa
  transformed.y+=(1.-uv.y)*.063*sin(uTime*4.+position.x*1.2);`)}
 
  const images=new Map(),edge=data('edge'),byTile=new Map(),cache=new Map()
- const orchard=planBlossoms(edge,data('trees'))
+ const orchard=planBlossoms(edge,data('trees'),night)
  const L=108
  for(let j=0;j<edge.length;j+=5){
   let k=Math.floor(edge[j+3]/L)
@@ -183,6 +210,7 @@ export function roadside(scene,rock,clock,coach,attach,drop,small,apple,night=fa
  const lo=k*L,hi=Math.min(21140,lo+L),root=new T.Group(),lamps=[]
  root.userData.lamps=lamps
  const rnd=rng(443+k*5397),pick=a=>a[Math.floor(rnd()*a.length)]
+ const plants=new Batch()
  let turf=new Batch(),granite=new Batch(),blocks=new Batch(),grit=new Batch(),green=new Batch(),glass=new Batch(),bulbs=new Batch(),flags=new Batch(),falls=new Batch()
  const poster=(hi,en,base,w,h,point,rot,ink='#fffae5')=>{
   const id=[hi,en,base].join()
@@ -191,7 +219,7 @@ export function roadside(scene,rock,clock,coach,attach,drop,small,apple,night=fa
     g.scale(.5,.5);g.fillStyle=base;g.fillRect(0,0,768,330);g.strokeStyle=ink;g.lineWidth=8;g.strokeRect(12,12,744,306);g.fillStyle=ink;g.textAlign='center';g.font='700 118px Shop';g.fillText(hi,384,159,704);g.font='700 78px Title';g.fillText(en,384,262,700)
    })
    images.set(id,new T.MeshBasicMaterial({map,side:T.FrontSide}))
-   if(night)images.get(id).defines={LIGHT_SOURCE:1}
+   if(night)images.get(id).defines={REFLECTIVE_SIGN:1}
   }
   const m=new T.Mesh(new T.PlaneGeometry(w,h),images.get(id));m.position.set(...point);m.rotation.y=rot;root.add(m)
  }
@@ -210,13 +238,15 @@ export function roadside(scene,rock,clock,coach,attach,drop,small,apple,night=fa
    }
   }
   for(let side of [-1,1]){
-   let x=4.54*side,d=(5.22+8.9*town(s,side))*side,j=(5.22+8.9*town(t,side))*side
-   grit.quad(at(s,x,-.018),at(s,d,-.067),at(t,j,-.067),at(t,x,-.018),0xc5aa80,0,s*.19,Math.abs(d-x)*.21,t*.19)
+   const width=m=>night&&(abs(m-14740)<313||abs(m-18350)<272)?5.22:5.22+8.9*town(m,side)
+   let x=4.54*side,d=width(s)*side,j=width(t)*side
+   if(abs(s+.5-(night?14110:15111))>13)grit.quad(at(s,x,-.018),at(s,d,-.067),at(t,j,-.067),at(t,x,-.018),0xc5aa80,0,s*.19,Math.abs(d-x)*.21,t*.19)
    if(s%12===0&&type!==2&&type!==5)bulbs.box(...at(s,side*3.92,.022),.109,.037,.19,0xe6af3b,-route(s).a)
   }
   if(bridge(s,1)||tunnel(s,1))continue
   const side=openSide(s),d=4.38*side
-  if(s%3===0&&town(s,side)<.2&&!brokenRail(s)){
+  const highMeadow=night&&abs(s-14740)<300
+  if(s%3===0&&(town(s,side)<.2||highMeadow)&&!brokenRail(s)){
    if(weakAt(s)){
     const rust=s%2?0x934023:0xae5e39
     const post=new Batch(),origin=at(s,d)
@@ -254,9 +284,9 @@ export function roadside(scene,rock,clock,coach,attach,drop,small,apple,night=fa
  const grove=new Set(),fruit=new Batch(),bloom=new Batch(),crop=new Batch()
  for(let i of byTile.get(k)||[]){
   const [x,y,z,s,d]=edge.subarray(i,i+5);
-  if(tunnel(s)||bridge(s)||abs(d)<4.79)continue
+  if(tunnel(s)||bridge(s)||abs(d)<4.79||night&&abs(s-14740)<305)continue
   if(orchard.trees.has(i))floweringTree(blocks,bloom,x,y,z,orchard.trees.get(i))
-  if(!orchard.trees.has(i)&&((s>6190&&s<6460)||(s>6585&&s<6820)||(s>7750&&s<7930))&&d>5.97&&d<12.1){
+  if(!orchard.trees.has(i)&&(night?((s>8700&&s<9340)||(s>5850&&s<6230)||(s>2130&&s<2490)):((s>6190&&s<6460)||(s>6585&&s<6820)||(s>7750&&s<7930)))&&d>5.97&&d<12.1){
    const cell=(s/4.9|0)*2+(d>8.9?1:0)
    if(!grove.has(cell)){
     grove.add(cell)
@@ -287,10 +317,26 @@ export function roadside(scene,rock,clock,coach,attach,drop,small,apple,night=fa
   granite.rock(x,y-.195,z,k*.91,k*(.54+.6*rnd()),k*1.19,pick([0xe9ddcc,0xecdfce,0xd3c9b9,0xb0a68d,0xf5efdf]),rnd()*PI,rnd()*.32)
  }
 
- if(lo<=15111&&hi>15111)cascade(root,granite,flow)
+ const crossing=night?14110:15111
+ if(lo<=crossing&&hi>crossing)ravine({night,root,blocks,granite,flow,unit,bulbs})
+ if(night)riverside({ground,lo,hi,blocks,green,plants,bloom,unit,sign,flags,granite,flow,root,people:passengers(blocks,rnd,pick),floweringTree})
+ if(!night&&lo<=15111&&hi>15111)cascade(root,granite,flow)
  tunnels({night,lo,hi,root,material:tunnelMat,blocks,unit,bulbs,lamps,sign})
+ // Leaf silhouettes and fruit share the same opacity mask, including at the carts.
+ if(night&&lo<=8950&&hi>8950)for(let i=-4;i<=4;i++){
+    const s=8950+8.7*i,[x,y,z]=at(s,11.63+.34*sin(i*7))
+    const small=rnd()<.49,h=(small?5.32:5.83)+rnd()*1.13,w=h*(small?.484:.404),ang=rnd()*PI
+    const color=new T.Color(pick([0xbbcfaa,0xc5daae,0xabc5a1,0xd6d2aa])),base=color.clone().multiplyScalar(.68)
+    const left=small?.509:.004,right=small?.995:.492,bottom=y-.22
+    for(let j=0;j<3;j++){
+     let a=ang+j*PI/3,dx=cos(a)*w,dz=sin(a)*w
+     apples(crop,opaque,x,bottom,z,dx,dz,h,j===1?right:left,j===1?left:right,small?.827:.989,Math.floor(1031*s)+j*8521)
+     fruit.quad([x-dx,bottom,z-dz],[x+dx,bottom,z+dz],[x+dx,bottom+h,z+dz],[x-dx,bottom+h,z-dz],
+       [base,base,color,color],j===1?right:left,.008,j===1?left:right,small?.827:.989)
+    }
+ }
  places({night,lo,hi,turf,blocks,glass,bulbs,stone:granite,flags,unit,sign,poster,pick,rnd,lamps,falls})
- for(let [b,m] of [[turf,turfMat],[bloom,blossoms],[crop,solid],[fruit,appleLeaves],[granite,stoneMat],[blocks,solid],[green,grass],[flags,fm],[bulbs,bulbMat],[glass,paneMat],[falls,waterMat]]){
+ for(let [b,m] of [[turf,turfMat],[bloom,blossoms],[plants,beds],[crop,solid],[fruit,appleLeaves],[granite,stoneMat],[blocks,solid],[green,grass],[flags,fm],[bulbs,bulbMat],[glass,paneMat],[falls,waterMat]]){
   let o=b.add(root,m)
   if(o&&!m.isMeshBasicMaterial){o.castShadow=b!==green;o.receiveShadow=true}
  }

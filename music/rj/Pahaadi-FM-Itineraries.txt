@@ -1,0 +1,255 @@
+PAHAADI FM
+Two shows for Himalayan Roadways V7.1
+Recording brief • Hindi and English • game time
+
+HOW TO USE THIS FILE
+
+For a voice generator, copy just the paragraph marked HI or EN for one
+hour. The heading gives the MP3 filename. The scene notes are for the
+writer. Keep them out of the recording.
+
+For a fresh script, paste this brief into a writing chat with this prompt.
+
+    Write one short FM radio break per listed hour for the selected
+    show and language. Use the scene notes for the mood. Speak to
+    someone who could be listening at home, at a shop or on a journey.
+    Give the time early. Pick one detail worth noticing and leave a
+    beat for a smile. Use everyday Indian English or conversational
+    Hindi in Devanagari. The two languages can have different jokes.
+    Assume this may be the listener’s first hour with you. Never say
+    where the listener is, which way to look or what they have just done.
+    Avoid game instructions, traffic reports, checkpoint names and
+    claims about live weather. Write only the filename and spoken words.
+    Aim for 12–20 seconds per clip. No music, effects or sung jingles.
+
+Meera • पहाड़ी एफ एम • afternoon through evening
+A woman with an easy, conspiratorial delivery. She lets a funny detail
+sit for a second. Her studio has a kettle and a very unreliable supply
+of biscuits. As evening comes on, leave more space between thoughts.
+
+Tara • तारा • early morning through noon
+A different female voice. At five she sounds like the only person in
+the building who is awake. By breakfast she's wide awake and curious
+about everybody else’s morning. Her little obsession is recording
+ordinary sounds. Let her imitate them in words if it feels natural.
+
+The places and times below belong to two fictional 21 km drives.
+The game compresses the landscape and the day. These are internal cues,
+not a real bus timetable. Distances start at zero at each terminus.
+The clock advances with distance. Scenery between cues may go by quickly.
+
+
+SHOW 1    SHIMLA TO KALPA    |    RJ MEERA
+
+Route and local game time
+15:00    0.00 km    Shimla          Bus stand and busy bazaar
+15:45    3.00 km    Kufri           Snowview Dhaba and the forest road
+16:30    6.00 km    Narkanda        Orchard country and the first descent
+17:15   10.00 km    Rampur          Shops, the river crossing and valley road
+18:00   13.00 km    Jeori           Cliff road, tunnel and Taranda Mata
+18:45   16.00 km    Karcham         Bridge ahead, then the upper valley
+19:30   19.00 km    Reckong Peo     Last stop before the uphill bends
+20:15   21.00 km    Kalpa           Village lights and the final stand
+
+1500.mp3    3 PM    0.00 km
+At the first movement out of Shimla. A bright afternoon. The school,
+a shrine, uphill bends and a small cricket ground come before Kufri.
+
+HI
+तीन बज गए हैं। नमस्ते, मैं मीरा हूँ, पहाड़ी एफ एम पर। आज स्टूडियो में किसी ने एक पर्ची छोड़ी है। लिखा है, “बिस्कुट सबके लिए हैं।” डिब्बे में एक है। अब मैं किसका इंतज़ार करूँ?
+
+EN
+Three o’clock on Pahaadi FM. Meera here. The studio window’s finally been fixed. It opens beautifully. Getting it to close is apparently a job for tomorrow.
+
+1600.mp3    4 PM    4.00 km
+The forest temple is beside the deodar road. Patches of sun move
+across the trees. Narkanda is still half an in-game hour away.
+
+HI
+चार बजे हैं। देवदार की एक ख़ास बात बताऊँ? हवा चलती है तो ऐसा लगता है जैसे दूर कहीं समंदर है। पहली बार सुना था तो मैंने बाक़ायदा खिड़की से झाँक के देखा था।
+
+EN
+It’s four. A pine cone just landed on the studio roof. For half a second I thought someone was knocking. On the third floor. Anyway, I said come in.
+
+1700.mp3    5 PM    8.67 km
+The last tight bends below the orchards open towards the Sutlej.
+Rampur bazaar is ahead. Think tea, a fading afternoon and long shadows.
+
+HI
+शाम के पाँच। चाय के साथ बिस्कुट डुबोने वालों, एक सवाल है। सही वक़्त पे निकालना कहाँ से सीखा आपने? मेरी तो आज भी आधी चाय चम्मच से खानी पड़ती है।
+
+EN
+Five o’clock. You know that lovely click when a flask opens? Somewhere in the hills one person just made that sound, and now six people are looking for cups.
+
+1800.mp3    6 PM    13.00 km
+Jeori. In a manual drive the break waits for the bus to pull away.
+In Watch the Drive it plays as the clock crosses six. The evening light
+warms the gorge before the tunnel, shrine, cascade and open gallery.
+
+HI
+छह बज गए। आज धूप की आख़िरी पट्टी सामने वाली पहाड़ी पर एक ही घर पे पड़ी है। जिनका भी वो घर है, दो मिनट छत पे चले जाइए। क्या शाम मिली है आपको!
+
+EN
+Six o’clock, Meera on Pahaadi FM. There’s a pink stripe of sun halfway up the hill. I’ve tried taking a picture. My phone would like you to enjoy this grey smudge instead.
+
+1900.mp3    7 PM    17.00 km
+Past the Karcham bridge in the game. Evening deepens and the first
+windows glow across the valley. Reckong Peo comes at half past seven.
+
+HI
+सात बज रहे हैं। पहाड़ों में शाम का मेरा सबसे प्यारा वक़्त। एक खिड़की में बत्ती जली, फिर दूसरी में। और अब कहीं से लहसुन के तड़के की ख़ुशबू आ रही है। बस, अब भूख लग गई।
+
+EN
+Seven o’clock. I can see a kitchen light across the valley and someone rolling out rotis. Even from here I can tell they’re rounder than mine.
+
+2000.mp3    8 PM    20.33 km
+The upper hairpins give way to Kalpa village and its temple. This is
+Meera’s last break. Leave room for the final stretch under the stars.
+There is no additional broadcast at the 20:15 finish.
+
+HI
+रात के आठ बजे हैं। पहाड़ी एफ एम से मीरा अब विदा ले रही है। आज कोई पूछे, “दिन कैसा था?” तो ज़रा सोच के बताइएगा। “ठीक था” में कितनी अच्छी बातें छूट जाती हैं। शुभ रात्रि।
+
+EN
+Eight o’clock. Meera signing off. One last bit of news. The studio window finally shuts. Now the whole studio smells of somebody’s dinner, and I’m going home to find mine. Good night.
+
+
+SHOW 2    KALPA TO SHIMLA    |    RJ TARA
+
+Route and local game time
+04:30    0.00 km    Kalpa           Moonlight, quiet shops and street lamps
+05:15    1.90 km    Reckong Peo     Tea terraces, ropeway and first chai
+06:15    4.90 km    Karcham         The Sutlej, kayaks and the produce market
+07:20    7.80 km    Jeori           River narrows, farms and the mill
+08:30   11.00 km    Rampur          Apple market, orchards and rock tunnel
+09:30   13.30 km    Luhri           Suspension bridge and riverside fields
+10:45   17.10 km    Sunni           Climb through pines and the flower market
+12:00   21.00 km    Shimla          Noon arrival at the stand
+
+04:30 to 04:59    No announcement
+The first bus leaves a mostly sleeping town. A few windows, strings
+of lights, a temple and street lamps stand out against the blue hills.
+The moon fades as the bus clears the first bends. Let this opening breathe.
+
+0500.mp3    5 AM    1.27 km
+Partway down the morning hairpins. The horizon is beginning to change.
+Watch the Drive also follows this timetable. There are four unloading
+bays, at 5.68, 9.07, 12.945 and 18.94 km. The flower valley is a
+meadow after the first bay. Flower stalls appear separately near
+14.21 and 18.425 km. These landmarks have no extra audio cues.
+
+After Reckong Peo, mist sits over high tea gardens around 05:30. Two
+ropeway cabins cross the valley and a kettle steams at the chai stop.
+
+HI
+सुबह के पाँच बज गए हैं। मैं हूँ तारा, पहाड़ी एफ एम पर। धीरे बोल रही हूँ, स्टूडियो के बाहर एक कुत्ता सो रहा है। रात भर पहरा दिया है बेचारे ने। अब मेरी ड्यूटी है।
+
+EN
+Five o’clock. Morning, I’m Tara. If you’re the one other person awake, could you just give me a little wave? Ah, there you are. Welcome to Pahaadi FM.
+
+0600.mp3    6 AM    4.15 km
+Sunrise crossing. The sun clears the ridge and the river catches the
+light. The Karcham arch is ahead, with the crossing around 06:06.
+Beyond Karcham, paddlers pass the kayak racks around 06:25. A produce
+lorry takes up the left lane around 06:32 while crates are unloaded.
+Flower beds line both sides of the road from about 06:41 to 06:50.
+
+HI
+छह बज गए। आज सूरज निकलने से पहले की आवाज़ रिकॉर्ड करने गई थी। नदी थी, चिड़ियाँ थीं… और बिलकुल आख़िर में मेरी अपनी छींक। अब कल फिर जाना पड़ेगा।
+
+EN
+Six o’clock. I took the recorder down to the river for a minute of perfect morning calm. Forty seconds in, somebody in a kayak shouted, “Where’s my shoe?”
+
+0700.mp3    7 AM    6.91 km
+At the end of Twin Falls, just beyond the Taranda shrine. There is
+spray on the cliff side and river mist below. The open rock gallery
+comes around 07:09. By Jeori, there may be a school bus coming by.
+
+HI
+सात बज रहे हैं। एक बच्ची ने पूछा है, “तारा दीदी, झरने के पास रहने वालों को रात में नींद कैसे आती है?” मुझे तो ये जानना है, वो छुट्टी पे जाएँ तो इतनी ख़ामोशी में कैसे सोते हैं?
+
+EN
+It’s seven. There’s a school bus outside and one very small boy is waving at every single window in this building. We’re on the third floor. We’ve all waved back.
+
+0800.mp3    8 AM    9.63 km
+The road has passed terraced vegetable plots and cyclists. A waterwheel
+turns by the river at about 08:06. The valley opens on the way to Rampur.
+This is a good point to let the show feel busier.
+
+HI
+सुबह के आठ। तारा के साथ हैं आप। आज की पहेली सुनिए। एक तरफ़ तवे पे पराठा, दूसरी तरफ़ केतली की सीटी, बीच में कोई चिल्ला रहा है, “मेरा मोज़ा कहाँ है?” जी हाँ, स्कूल वाली सुबह!
+
+EN
+Eight o’clock on Pahaadi FM. My favourite sound this morning? A bicycle bell, twice, followed by a very dignified “thank you” from a man overtaking a goat.
+
+0900.mp3    9 AM    12.15 km
+Rampur’s apple stalls are behind the bus. The orchard terraces lead to
+a rock tunnel around 09:07. Luhri comes at half past nine.
+
+HI
+नौ बज गए हैं। मंडी में आज एक बोर्ड देखा। “सेब चख के लीजिए।” मैं एक फाँक चखने रुकी थी। अब मेरे पास दो किलो सेब हैं और घर तक जाने के लिए एक छोटा सा थैला।
+
+EN
+Nine o’clock. A fruit seller offered me a taste of an apple this morning. That crunch sounded so good I asked for another take. He charged me for the second apple. Fair enough.
+
+1000.mp3    10 AM    14.82 km
+After the Luhri suspension bridge and the riverside gardens. Fields
+continue across the slopes. The lake lookout, paragliders and canvas
+camp come next, before the bus reaches Sunni.
+
+HI
+दस बज रहे हैं। ऊपर आसमान में एक लाल सा पैराग्लाइडर दिखा तो मैंने भी हाथ हिला दिया। अब नीचे वाली दुकान के शर्मा जी हाथ हिला रहे हैं। चलिए, उनकी भी गुड मॉर्निंग हो गई।
+
+EN
+Ten o’clock. Someone’s hung a line of washing between two tents down by the water. A little red sock is doing a very convincing impression of a windsock.
+
+1100.mp3    11 AM    17.88 km
+Climbing above Sunni towards the flower market at about 11:10.
+Striped awnings, garlands and pots give way to cedar trees, a hill school,
+blossoms and the lunch bazaar on the approach to Shimla.
+
+HI
+ग्यारह बज गए। फूलों वाली आंटी ने पूछा, “किसके लिए?” मैंने कहा, “अपने लिए।” बोलीं, “तो फिर ये ताज़े वाले ले जाओ।” अब बताइए, पहले किसके लिए रखे थे ये?
+
+EN
+Eleven o’clock. I bought one little bunch of marigolds for the studio. The lady gave me a second bunch for the person who waters the first one. Also me.
+
+1200.mp3    Noon    21.00 km    Successful Shimla finish only
+The bus reaches the stand. Bright roofs, lunch stalls, the end of a long
+morning. This single recording is Tara’s sign-off. No second arrival cue.
+
+HI
+दोपहर के बारह बज गए हैं। पहाड़ी एफ एम पर मैं हूँ तारा। स्टूडियो के बाहर एक कुत्ता सुबह से सो रहा था। अब उठ के सीधा मेरी कुर्सी पर बैठ गया है। तो मैं चलती हूँ। कल मिलते हैं!
+
+EN
+It’s noon. That’s my morning on Pahaadi FM. Mum just sent me a three-second voice note. “I kept you a plate.” Best thing I’ve heard all day. I’m Tara. See you tomorrow.
+
+
+FILE HANDOFF
+
+Use 14 recordings for one language or 28 for both. Each hour is a separate
+voice-only MP3. Keep the four digits and the lowercase extension exactly.
+The same filename in two language folders holds two different performances.
+
+Meera Hindi       music/rj/hindi/
+Meera English     music/rj/english/
+                  1500.mp3  1600.mp3  1700.mp3  1800.mp3  1900.mp3  2000.mp3
+
+Tara Hindi        music/rj/return/hindi/
+Tara English      music/rj/return/english/
+                  0500.mp3  0600.mp3  0700.mp3  0800.mp3
+                  0900.mp3  1000.mp3  1100.mp3  1200.mp3
+
+Keep music/ beside index.html on the web host. Replace just the MP3s
+whenever the scripts change. No game rebuild is needed. Older 04:30 and
+separate arrival files can stay on disk. This version ignores them.
+
+Press J, select the language, open Check announcements, choose Preview
+route and a time, then Listen. To try files on your own device, choose
+Load MP3s for that language. Locally loaded files last until a reload.
+During a drive the host follows the route automatically. The station turns
+the music down to half volume under a voice and skips missing recordings.
+
+A later start skips past hours. Starting right on the hour plays that
+hour as you set off. Retry a leg with R to hear its hours again. Arrivals,
+checkpoints and song changes add no extra breaks.

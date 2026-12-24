@@ -1,27 +1,35 @@
-# Himalayan Roadways V6.8
+# Himalayan Roadways V7.1
 
-Open `index.html` in a desktop browser with WebGL 2. Choose a mode to read its story, objective, driving guide and rules. Each direction covers 21 km in seven legs. The two roads are artistic interpretations of the same mountain corridor.
+Open `index.html` in a browser with WebGL 2. Select a mode to see the story, objective, driving guide and rules. Each direction covers a fictional 21 km in seven legs.
 
-## A night on the road to Shimla
+## Watch or drive
 
-Choose **Scenic Drive → Kalpa → Shimla**. Leave **Depart from** set to **Kalpa** for the full run. For a shorter drive, start at **Karcham bridge** for the lights, **Night market** for the apple stalls or **Dawn lookout** for the change from blue mist to sunlight. The bus starts in Scenic Chase. Press **C** once for the driver’s seat or twice for Valley View.
+In **Watch the Drive**, choose **Shimla → Kalpa** for the afternoon or **Kalpa → Shimla** for the morning. Start at either bus stand or select any listed stretch. Tap or click **Take control**, or press **Enter**, to drive from your current position. The direction, speed, camera and time carry over. To watch another section, pause, select a departure and choose **Watch from here**.
 
-The overnight road has its own bends, gradients and river course. Expect lighter traffic in the small hours and more movement near town in the morning. Watch for the automatic headlights, ropeway cabins, late chai stalls and blossom-covered approach to Shimla. There is no countdown. The local clock advances with distance, so you can take your time.
+Touchscreens show a wheel and pedals when you drive. Rest your left thumb on the wheel and slide it sideways. A longer drag turns more sharply. Lift to straighten the wheel. Hold **Drive** with your right thumb and switch to **Brake** to slow down. Hold Brake at a stop to reverse. Use **Stop** for the handbrake and **Horn** to ask for room. Landscape orientation gives you a wider road view. Open the radio with the icon at the top.
 
-| Checkpoint | In-game time |
-| --- | --- |
-| Kalpa | 11:40 PM |
-| Reckong Peo | 12:25 AM |
-| Karcham | 1:20 AM |
-| Jeori | 2:15 AM |
-| Rampur | 3:15 AM |
-| Narkanda | 4:35 AM |
-| Kufri | 5:25 AM |
-| Shimla | 6:15 AM |
+## The first bus out of Kalpa
 
-Press **Esc** and choose **Drive from here** to jump to another point in the same direction. **R** retries your current leg. For Beat the Clock, Sawaari Wars and Watch the Drive the destination stays Kalpa on the full route.
+Choose **Scenic Drive → Kalpa → Shimla**. Leave **Depart from** set to Kalpa to start in the dark. Headlights and street lamps light the first bends. The peaks turn pink on the descent, the mist gathers above the river and the last leg climbs through sunlit pines into Shimla.
 
-Both terrain sets travel in the HTML file. The overnight scene is prepared the first time you choose it. If you are updating an existing site, replace `index.html` and keep your own `music/` folder, including any Meera recordings.
+Follow the tea gardens down to the ropeway and Karcham’s arched bridge. Watch for kayaks on the river. Lorries unload crates on the left at **Produce market**, **Fruit exchange**, **Marigold market** and **Peach market**. Slow down, let oncoming vehicles through and pass on the right. Move back left once the bus clears the cones. The **Valley of flowers** opens into a wildflower meadow by the river. At **Twin falls**, try Valley View to see the stream pass beneath the bridge. Around the farms, look for cyclists, terraced slopes and yellow school buses.
+
+After Rampur this service takes the valley road through Luhri and Sunni. To explore a short stretch, try **Sunrise crossing** for Karcham at 6 AM, **River mill** for the turning waterwheel, **Luhri bridge** for the suspension cables, or **Lake lookout** for the paragliders. The bus starts in Scenic Chase. Press **C** once for the driver’s seat or twice for Valley View. **F** toggles local mist and forest light.
+
+| Stop | Game time | Distance |
+| --- | --- | --- |
+| Kalpa | 4:30 AM | 0 km |
+| Reckong Peo | 5:15 AM | 1.9 km |
+| Karcham | 6:15 AM | 4.9 km |
+| Jeori | 7:20 AM | 7.8 km |
+| Rampur | 8:30 AM | 11 km |
+| Luhri | 9:30 AM | 13.3 km |
+| Sunni | 10:45 AM | 17.1 km |
+| Shimla | Noon | 21 km |
+
+The clock follows distance, so you can take a break. Press **Esc** and choose **Drive from here** to jump to another point in the same direction. **R** retries your current leg. **Sawaari Wars** and **Beat the Clock** use the outward road towards Kalpa.
+
+Both terrain sets travel in the HTML file. The morning route is prepared the first time you choose it. To update a site, replace `index.html`, keep your existing songs and recordings and add the new `music/rj/return/` folder. The [recording brief](music/rj/Pahaadi-FM-Itineraries.txt) contains both itineraries, the hourly cues and Hindi and English scripts.
 
 ## Pahaadi FM
 
@@ -29,9 +37,9 @@ Press **J** or use the radio icon. **My Cassette → Choose folder** loads a loc
 
 The player reads the title and artist tags embedded in each track. The artist may be a band, composer or performer, depending on how the file was tagged. For untagged songs, use `Artist - Title.mp3` or `01 Artist - Title.mp3`. A plain filename supplies just the title. MP3 is the simplest option. Other audio formats depend on the browser.
 
-The radio starts after the first click or keypress. The home page plays at a lower volume. Choose Hindi, English or Off for RJ Meera. Add the optional voice files to the folders below to hear hourly broadcasts on the journey. While Meera speaks, the music plays at half the selected volume. The horn lowers the music briefly. Retrying a leg lets its broadcasts play again when you reach their cues. The overnight trip plays your music without the afternoon or Kalpa arrival clips. Tunnels briefly weaken reception. Set **RJ Meera** to Off to hear just the music. **Radio off** silences both. **M** mutes all game audio.
+The radio starts after the first click or keypress. The home page plays at a lower volume. Choose Hindi, English or Off. RJ Meera hosts the afternoon from 3 to 8 PM. RJ Tara starts at 5 AM and signs off at noon. Broadcasts run on the hour only. The first half hour in Kalpa has no presenter, and the 8:15 PM arrival has no extra clip. The music level drops to half under each voice, then returns. Tunnels briefly weaken reception. Retrying a leg lets you hear the same hours again. Choose **Off** beside the presenter’s name for music alone. **Radio off** silences both. **M** mutes all game audio.
 
-The two built-in instrumentals work offline. For a quick sound check, open **J → Check announcements**, select a time and choose **Listen**. You can also use **Load MP3s** to audition one language’s files from your device for this session. See [the music guide](music/README.md) for the three seven-song station folders and the optional home theme. No outside music service or account is required.
+The two built-in instrumentals work offline. For a quick sound check, open **J → Check announcements**, select a route and a time and choose **Listen**. You can also use **Load MP3s** to audition one language’s files from your device for this session. See [the music guide](music/README.md) for the three seven-song station folders and the optional home theme. No outside music service or account is required.
 
 ### Add your recordings
 
@@ -39,10 +47,12 @@ Copy each set into its matching folder beside `index.html`. Keep the filenames l
 
 | Folder | Files |
 | --- | --- |
-| `music/rj/hindi/` | `1500.mp3`, `1600.mp3`, `1700.mp3`, `1800.mp3`, `1900.mp3`, `2000.mp3`, `arrival.mp3` |
-| `music/rj/english/` | Same seven names |
+| `music/rj/hindi/` | `1500.mp3`, `1600.mp3`, `1700.mp3`, `1800.mp3`, `1900.mp3`, `2000.mp3` |
+| `music/rj/english/` | Same six names |
+| `music/rj/return/hindi/` | `0500.mp3`, `0600.mp3`, `0700.mp3`, `0800.mp3`, `0900.mp3`, `1000.mp3`, `1100.mp3`, `1200.mp3` |
+| `music/rj/return/english/` | Same eight names |
 
-[The radio schedule](music/rj/README.md) explains short routes, stops and retries. The game skips missing announcements. This package leaves both sets of recordings for you to supply.
+[The radio schedule](music/rj/README.md) explains short routes, stops and retries. The game skips missing announcements. This package leaves the voice recordings for you to supply.
 
 ## Sawaari Wars
 
@@ -77,7 +87,7 @@ Practice and the sprint use rolling starts. On the full route, your bus starts f
 
 - **Beat the Clock** opens in the driver’s seat. Deliver the crates of apples before Kalpa market closes. The clock starts with your first accelerator or brake input.
 - **Scenic Drive** opens in Scenic Chase. Press **C** twice for a cinematic Valley View. Traffic, damage and repairs stay active with no deadline.
-- **Watch the Drive** lets the driver handle the route. Press Enter or a driving key to take over.
+- **Watch the Drive** covers both directions. Tap or click **Take control**, press Enter or use a driving key to take over.
 
 The default outward departure is Shimla. Pick a later departure for a shorter game. For a quick climb to Kalpa at night, start at Reckong Peo. The small local time beside the road surface follows distance. The coral stopwatch counts down your racing time.
 

@@ -59,9 +59,6 @@ p{font-size:15px;line-height:1.5;color:#e0e5fa;margin:12px 0 20px}
 #jump{margin-top:22px;gap:6px}#jump button{font-size:14px;border:1px solid #ffffff42;flex:1;padding:9px 6px;border-radius:6px}
 .instructions{font-size:13px;color:#c0cbe4}
 @media(pointer:coarse),(max-width:760px){
- body[data-page=play]:not(.auto) #touch{display:flex!important;position:absolute;bottom:4vh;left:4vw;right:4vw;justify-content:space-between}
- #touch button{font-size:23px;background:#0d1c20b3;border:1px solid #ffffff66;width:51px;height:54px;border-radius:10px}
- #touch button:active{background:#df9a36}
  #legend,#tip{display:none!important}
  #speed{left:50%;right:auto;transform:translateX(-50%);bottom:13vh;font-size:46px}
  #progress{min-width:158px;padding:9px}#progress strong{font-size:14px}
@@ -151,8 +148,6 @@ body[data-page=pause] p{margin:10px 0 16px}
  #deadline{gap:5px;padding-right:10px}
 }
 @media(pointer:coarse),(max-width:760px){
- #touch>div{display:flex;gap:5px}
- #touch button{width:clamp(39px,11vw,55px)}
  #condition{bottom:auto;top:calc(3.8vh + 85px);padding:5px 9px;font-size:12px;gap:5px}
  #health{width:54px}#condition svg{width:16px;height:16px}
  #park{bottom:21vh}
@@ -545,7 +540,8 @@ body[data-page=menu] main{background:radial-gradient(ellipse at center,#0e133b94
 #voiceCheck{font-size:13px;margin:8px 0 17px}
 #voiceCheck summary,#skipFarewell{color:#c4d8ff;cursor:pointer}
 #skipFarewell{padding:5px 0 12px;font-size:14px;text-decoration:underline}
-#clipInfo{margin:10px 0}
+#clipInfo{margin:10px 0;overflow-wrap:anywhere}
+#voiceCheck .voiceLine{margin-top:8px}#clipTime{flex-grow:1.25}
 .testStrip>*{flex:1}
 .testStrip button{border:1px solid #bdcfff6e;border-radius:7px;padding:7px}
 .testStrip :disabled{opacity:.48;cursor:default}
@@ -625,53 +621,31 @@ body[data-page=menu] main{background:radial-gradient(ellipse at center,#0e133b94
  #directions button{padding:10px 16px}
 }
 
-/* Unfold the mountains while preparing the 3D world. */
-#loader{display:block;overflow:hidden;background:#121c3b;backdrop-filter:none;text-align:center;transition:opacity .5s ease-out;--loaded:.04}
+/* A view from each 3D journey while the matching landscape loads. */
+#loader{display:block;overflow:hidden;background:#0d1521;backdrop-filter:none;text-align:left;transition:opacity .5s ease-out;--loaded:.04}
+#loader[hidden],#loader .lastSky,#loader.midnight .firstSky{display:none}
 #loader.revealed{opacity:0}
-#loader .lastSky,#loader.midnight .firstSky{display:none}
 #loader.midnight .lastSky{display:inline}
-#loader .travelArt{position:absolute;inset:0}
-#loader svg{width:100%;height:100%;stroke:none;display:block}
-#loader.midnight .farPeaks,#loader.midnight .nearPeaks,#loader.midnight .flowerBoughs{filter:brightness(.7) hue-rotate(-14deg)}
-.loadType{position:absolute;top:10%;width:100%;padding:0 12px;text-shadow:0 1px 5px #14214466;font-size:clamp(16px,2.2vh,25px)}
-.loadType strong{display:block;font:clamp(30px,min(6vw,8vh),88px)/1.1 Display,Georgia,serif;letter-spacing:-.055em;margin:0 0 1.45vh}
-.loadType small{font:clamp(12px,1.7vh,16px) Body,Arial;color:#eff1ff}
-.loadLine{margin:2vh auto 1vh;width:min(66vw,380px);height:4px;border-radius:6px;background:#d5e0ff55;overflow:hidden}
-.loadLine i{display:block;width:100%;height:100%;border-radius:10px;background:#ffb0a2;transform-origin:left;transform:scaleX(var(--loaded));transition:transform .36s ease}
-.farPeaks{animation:emerge 1.45s both ease-out}
-.nearPeaks{animation:emerge 1.6s .22s both ease-out}
-.loadCloud{animation:loadDrift 9s infinite alternate ease-in-out}
-.flowerBoughs{animation:emerge .94s .4s both ease-out}
-.littleCoach{animation:rideAlong 13s linear infinite}
-.bob{animation:coachBob .56s ease-in-out infinite alternate}
-.roll{animation:spinBus .9s linear infinite}
-.petal{animation:blow 4s linear infinite}
-@keyframes emerge{from{opacity:0;transform:translateY(140px)}}
-@keyframes loadDrift{from{transform:translateX(-220px)}to{transform:translateX(200px)}}
-@keyframes rideAlong{0%{transform:translateX(420px)}78%{transform:translateX(1620px)}78.01%{transform:translateX(-150px)}100%{transform:translateX(420px)}}
-@keyframes coachBob{from{transform:translateY(-1.5px)}to{transform:translateY(1px)}}
-@keyframes spinBus{to{transform:rotate(360deg)}}
-@keyframes blow{0%{transform:rotate(25deg);opacity:0}30%{opacity:1}90%{opacity:.85}100%{opacity:0;transform:translate(166px,180px) rotate(320deg)}}
-@media (max-aspect-ratio:6/5){
- #loader .travelArt{top:auto;height:84vw}
- #loader{background:linear-gradient(#0b122a,#131e3f 40%)}
- #loader.midnight{background:#090f26}
- .loadType{top:17%}
- .loadType strong{font-size:7.7vw}
+#loader .travelArt,#loader .vista,#loader .vapour,#loader .travelArt:after{position:absolute;inset:0}
+#loader .vista{background-size:cover;background-position:52% 63%;animation:approach 21s ease-out both}
+#loader .vapour{background:radial-gradient(ellipse 54% 20% at 55% 27%,#fff0de38,transparent),radial-gradient(ellipse 39% 12% at 80% 37%,#d9e4ea29,transparent);animation:loadDrift 19s ease-in-out alternate infinite}
+#loader .travelArt:after{content:"";background:linear-gradient(90deg,#09121ebd,transparent 74%),linear-gradient(175deg,#0a112043,transparent 53%,#131b2729)}
+.loadType{position:absolute;left:7%;top:15%;width:85%;text-shadow:0 2px 12px #0b122b66}
+.loadWordmark{font:700 clamp(15px,2.3vh,22px) Title;color:#ffb29c;letter-spacing:.175em;text-transform:uppercase}
+.loadType strong{display:block;font:clamp(35px,min(5.9vw,9vh),100px)/1.02 Display,Georgia,serif;letter-spacing:-.047em;margin:2.4vh 0 0;color:#fff9ef}
+.loadLine{margin:5vh 0 1.4vh;width:min(31vw,385px);height:3px;background:#ecedf243;overflow:hidden}
+.loadLine i{display:block;width:100%;height:100%;background:#ffb29c;transform:scaleX(var(--loaded));transform-origin:left;transition:transform .64s cubic-bezier(.15,.5,.3,1)}
+.loadType small{font:clamp(13px,1.85vh,17px) Body,Arial;color:#fff8f2}
+@keyframes approach{from{transform:scale(1.065);filter:brightness(.74)}to{transform:scale(1);filter:brightness(1)}}
+@keyframes loadDrift{from{transform:translate(-12%,1%)}to{transform:translate(7%,-3%)}}
+@media(max-aspect-ratio:1/1){
+ #loader .travelArt:after{background:linear-gradient(#061325c9,transparent 72%)}
+ .loadType{top:11%}.loadLine{width:62vw;margin-top:3.5vh}
+ .loadType strong{font-size:9.56vw}
+ #loader .firstSky.vista{background-position:56% 62%}
+ #loader .lastSky.vista{background-position:42% 62%}
 }
-@media (max-aspect-ratio:3/4){
- #loader .travelArt{height:65%;left:-11%;right:-11%}
- .loadType strong{font-size:8.25vw}
- .loadType{top:13%}
-}
-@media (min-aspect-ratio:2/1){
- #loader .travelArt{inset:0 0 -4%}
- .loadType{top:5%}.loadLine{margin:1.5vh auto .6vh}
-}
-@media (prefers-reduced-motion:reduce){
- #loader *,#loader{animation:none!important;transition:none!important}
- .littleCoach{transform:translateX(690px)}
-}
+@media(prefers-reduced-motion:reduce){#loader *,#loader{animation:none!important;transition:none!important}}
 .guide{touch-action:pan-y}
 @media(max-height:530px) and (min-width:761px){
  body[data-page=checkpoint] .sheet{width:min(390px,92vw);max-height:95vh;padding:12px 16px}
@@ -688,4 +662,44 @@ body[data-page=menu] main{background:radial-gradient(ellipse at center,#0e133b94
 @media(max-width:830px) and (min-width:761px){
  #actions button{width:37px;height:37px}#actions{gap:5px}
  #progress{width:228px}
+}
+
+/* Touch driving. Keep the center of the road clear and free for the HUD. */
+#take{height:46px;gap:12px;box-shadow:0 4px 24px #12162e52;border:1px solid #ffe2d650;border-radius:12px}
+#take svg{width:23px;height:23px}
+body.touchDrive #take{min-width:0;padding-inline:17px;justify-content:center;bottom:max(4vh,env(safe-area-inset-bottom))}
+body.touchDrive :is(#take kbd,#tip,#radio){display:none!important}
+body.touchDrive.auto #speed{left:auto;right:3.3vw;bottom:4.6vh;transform:none;font-size:clamp(27px,6vw,49px)}
+body.touchDrive[data-page=play]:not(.auto) #touch{
+ display:block!important;position:absolute;inset:0;pointer-events:none;--offset:max(14px,3.6vh,env(safe-area-inset-bottom));
+ --wheel:clamp(80px,min(23vw,26vh),138px);
+}
+#touch button,#steerPad{touch-action:none;-webkit-user-select:none;-webkit-touch-callout:none;pointer-events:auto;-webkit-tap-highlight-color:transparent}
+#steerPad{position:absolute;bottom:0;left:0;width:38vw;height:clamp(144px,43vh,288px);display:flex;align-items:flex-start;justify-content:flex-end;flex-direction:column;padding:0 0 var(--offset) max(4vw,env(safe-area-inset-left))}
+#steerPad span{width:calc(var(--wheel) + 12px);text-align:center;color:#fff;font:700 11px Title;text-transform:uppercase;letter-spacing:.11em;text-shadow:0 1px 4px #000;margin-top:5px}
+#rim{width:var(--wheel);height:var(--wheel);border-radius:50%;margin-left:6px;transition:transform .21s ease-out;color:#f7f6ffdb;background:#111b3480;box-shadow:0 3px 14px #05091654}
+#steerPad.pressed #rim{transition:none;background:#1d2d51cc;color:#fff}
+#pedals{display:flex;position:absolute;bottom:var(--offset);right:max(3.8vw,env(safe-area-inset-right));gap:clamp(7px,1.4vw,15px);align-items:flex-end}
+#touch button{height:clamp(70px,20vh,102px);width:clamp(48px,8.5vw,79px);border:1px solid #fdfeff85;border-radius:14px;box-shadow:inset 0 3px 1px #fff2,0 3px 13px #07142845;background:#132244bd;color:#fff;font:700 13px Title;letter-spacing:.07em;text-transform:uppercase;flex-direction:column}
+#touch button i{width:56%;height:37%;border-radius:2px;background:repeating-linear-gradient(90deg,#d4dfef99 0 2px,transparent 2px 6px)}
+#touch button[data-input=up]{height:clamp(91px,26vh,138px);background:#234b68d9}
+#touch button[data-input=down]{background:#673641d4}
+#touch #aux{display:flex;flex-direction:column;gap:7px}
+#touch #aux button{height:clamp(42px,10vh,56px);width:clamp(46px,7.5vw,66px);font-size:12px;border-radius:27px;gap:0}
+#touch #aux svg{height:17px}
+#touch button.pressed,#touch #pedals button.pressed{transform:translateY(2px);background:#ffc0ae;color:#282038;box-shadow:inset 0 3px 5px #15172842}
+#touch button.pressed i{filter:brightness(.35)}
+body.touchDrive:not(.auto) #speed{left:50%;right:auto;bottom:4vh;transform:translateX(-50%);font-size:clamp(34px,6vw,51px);gap:7px}
+body.touchDrive #speed span{font-size:11px}
+body.touchDrive #pickup{bottom:calc(4vh + 60px)}
+body.touchDrive #condition{top:calc(3.8vh + 91px);bottom:auto}
+body.touchDrive #hint{max-width:78vw;text-align:center;white-space:normal}
+@media(max-width:590px){
+ body.touchDrive:not(.auto) #speed{left:42%;bottom:calc(4vh + 104px);font-size:34px}
+ body.touchDrive #pickup{bottom:calc(4vh + 168px)}
+ body.touchDrive #steerPad{width:41%;padding-left:3vw}
+ body.touchDrive #take{font-size:13px;padding:0 12px;height:44px;gap:7px}
+ body.touchDrive #pedals{right:2.5vw}
+ body.touchDrive #speed span{font-size:10px}
+ body.touchDrive #aux button{width:42px}
 }

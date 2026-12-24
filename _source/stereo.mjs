@@ -1,4 +1,4 @@
-import {stations,tracks,tags,cueAt,slots} from './stations.mjs'
+import {stations,tracks,tags,cueAt,slots,morningSlots} from './stations.mjs'
 import {tunnel,END} from './road.mjs'
 const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem('fm66.'+key))??fallback}catch{return fallback}}
 const remember=(k,v)=>{try{localStorage.setItem('fm66.'+k,JSON.stringify(v))}catch{}}
@@ -16,7 +16,10 @@ export function stereo($,state){
  let voice=null,preview=false,language=read('language','hindi')==='english'?'english':'hindi'
  const local={hindi:new Map(),english:new Map()}
  let localURL='',pendingKey='',queuedArrival=false
- const isFinal=()=>!run?.path?.night&&state().mode==='done'&&run?.result==='arrived'&&run.s>=END
+ const homebound=()=>!!run?.path?.night
+ const host=key=>morningSlots.includes(key)?'RJ Tara':'RJ Meera'
+ const folder=(key)=>'music/rj/'+(morningSlots.includes(key)?'return/':'')+language+'/'
+ const isFinal=()=>state().mode==='done'&&run?.result==='arrived'&&run.s>=END
  const voiceAllowed=()=>enabled&&!state().muted&&!document.hidden&&(preview?box.open:!paused&&(state().mode==='play'||isFinal()))
 
  let request,blobURL='',failed=new Set(),folderVersion=0
@@ -36,7 +39,7 @@ export function stereo($,state){
   $('bandName').textContent=current?.home?'Home theme':name()
   $('track').textContent=enabled?display():'Radio off'
   $('singer').textContent=enabled?singer():''
-  $('chipBand').textContent=announce?'On air · RJ Meera':name()
+  $('chipBand').textContent=announce?'On air · '+host(announce):name()
   $('chipTrack').textContent=announce?'Pahaadi FM':display()+(singer()?' · '+singer():'')
   const playing=enabled&&!paused
   $('playIcon').setAttribute('href',playing?'#nowPause':'#nowPlay')
@@ -48,6 +51,7 @@ export function stereo($,state){
   $('clipTest').disabled=$('clipTime').disabled=$('chooseClips').disabled=!rj
   $('clipTest').textContent=preview?'Stop':'Listen'
   $('skipFarewell').hidden=!(isFinal()&&announce)
+  $('skipFarewell').textContent='Stop '+host(announce)
   $('shuffle').checked=shuffle;$('musicLevel').value=level
   $('display').style.setProperty('--mark',[14,38,69,89,49][band]+'%')
   stationsUI.forEach((b,i)=>b.setAttribute('aria-pressed',String(band===i)))
@@ -172,6 +176,7 @@ export function stereo($,state){
   if(box.open)return
   boot();const driving=state().mode==='play'
   if(driving)state().pauseIfDriving()
+  setPreview(homebound())
   clipInfo();box.showModal();box.scrollTop=0;box.dataset.drive=driving?'1':'0'
   $('tunePlay').textContent=driving?'Back to road':'Done'
   $('radio').hidden=true;rows();sync()
@@ -228,26 +233,47 @@ export function stereo($,state){
   localURL=''
   volume();update()
  }
- function clipInfo(message){
-  const count=local[language].size
-  $('clipInfo').textContent=message||(!rj?'Music only. Choose a language to hear Meera.':
-   (count?count+' of 7 local clips · ':'')+'Shimla → Kalpa only. The overnight drive plays music without the afternoon announcements.')
+ function setPreview(morning){
+  $('clipTrip').value=morning?'return':'outward'
+  const select=$('clipTime'),keys=morning?morningSlots:slots
+  const keep=select.value
+  const options=keys.map(key=>{
+   const o=document.createElement('option')
+   o.value=key
+   o.textContent=key==='1200'?'Noon · Arrival':key.slice(0,2)+':'+key.slice(2)
+   return o
+  })
+  select.replaceChildren(...options)
+  select.value=keys.includes(keep)?keep:keys[0]
+  clipInfo()
  }
+ function clipInfo(message){
+  const morning=$('clipTrip').value==='return'
+  const keys=morning?morningSlots:slots
+  const count=keys.filter(k=>local[language].has(k)).length
+  const key=$('clipTime').value||keys[0]
+  $('rjLabel').textContent=morning?'RJ Tara':'RJ Meera'
+  $('clipInfo').textContent=message||(!rj?'Music only. Choose Hindi or English for hourly radio.':
+   (count?count+' of '+keys.length+' local · ':'')+folder(key)+key+'.mp3')
+ }
+ $('clipTrip').onchange=()=>{if(preview)endVoice();setPreview($('clipTrip').value==='return')}
+ $('clipTime').onchange=()=>{if(preview)endVoice();clipInfo()}
+ setPreview(false)
  function finishVoice(clip,failed=false){
   if(voice!==clip)return
   const next=queuedArrival&&isFinal(),key=pendingKey
-  if(preview||failed)clipInfo(failed?'Couldn’t play '+language+'/'+key+'.mp3. Check the file or load it here.':undefined)
+  if(preview||failed)clipInfo(failed?'Couldn’t play '+folder(key)+key+'.mp3. Check the file or load it here.':undefined)
   endVoice()
-  if(next)announceSlot('arrival')
+  if(next)announceSlot('1200')
  }
  function playVoice(clip){
   clip.play().catch(e=>{if(e.name!=='AbortError')finishVoice(clip,true)})
  }
  function announceSlot(key,test=false){
-  if(!slots.includes(key)||!rj||!enabled||state().muted||document.hidden)return
+  if(!(test?[...slots,...morningSlots]:homebound()?morningSlots:slots).includes(key)||!rj||!enabled||state().muted||document.hidden)return
   if(!test&&(!voiceAllowed()||seen.has(key)))return
   if(voice){
-   if(!test&&key==='arrival'){queuedArrival=true;return}
+   if(!test&&key==='1200'){queuedArrival=true;return}
    if(!test)return
    endVoice()
   }
@@ -266,7 +292,7 @@ export function stereo($,state){
   clip.onended=()=>finishVoice(clip)
   clip.onerror=()=>finishVoice(clip,true)
   // A plain media URL also works from a local, extracted game folder.
-  clip.src=file?(localURL=URL.createObjectURL(file)):'music/rj/'+language+'/'+key+'.mp3'
+  clip.src=file?(localURL=URL.createObjectURL(file)):folder(key)+key+'.mp3'
   playVoice(clip)
   update()
  }
@@ -280,13 +306,17 @@ export function stereo($,state){
  $('chooseClips').onclick=()=>$('localClips').click()
  $('localClips').onchange=e=>{
   if(preview)endVoice()
-  let added=0
+  let added=0,first
   for(const file of e.target.files){
    const key=file.name.toLowerCase().replace(/\.mp3$/,'')
-   if(file.size&&slots.includes(key)&&/\.mp3$/i.test(file.name)){local[language].set(key,file);added++}
+   if(file.size&&(slots.includes(key)||morningSlots.includes(key))&&/\.mp3$/i.test(file.name)){local[language].set(key,file);first??=key;added++}
   }
   e.target.value=''
-  clipInfo(added?undefined:'Select 1500.mp3 through 2000.mp3 or arrival.mp3.')
+  if(added){
+   setPreview(morningSlots.includes(first))
+   $('clipTime').value=first
+   clipInfo()
+  }else clipInfo('Use a listed MP3 filename, including leading zeroes.')
  }
  $('clipTest').onclick=()=>{
   if(preview){endVoice();clipInfo();return}
@@ -309,8 +339,8 @@ export function stereo($,state){
    return
   }
   if(mode==='done'){
-   if(isFinal())announceSlot('arrival')
-   else endVoice()
+   if(!isFinal())endVoice()
+   else if(homebound())announceSlot('1200')
    return
   }
   if(mode!=='play'){if(mode!=='pause')endVoice();return}
@@ -320,18 +350,18 @@ export function stereo($,state){
    if(enabled&&!manual&&!paused)choose(read('band',4),false)
   }
   if(leg!==r.stage){
-   leg=r.stage;lastS=r.s;departure=r.path?.night?null:cueAt(null,r.s)
+   leg=r.stage;lastS=r.s;departure=cueAt(null,r.s,homebound())
   }
  }
  function tick(r){
   if(!r.started||r.result||r.fall||r.pending)return
   // At Jeori a manual bus pauses exactly at 18:00. Wait until the first
   // pedal input on departure. In Watch mode the clock crosses continuously.
-  const key=r.path?.night?null:departure||cueAt(lastS,r.s)
+  const key=departure||cueAt(lastS,r.s,homebound())
   departure=null
   if(key)announceSlot(key)
   lastS=r.s;leg=r.stage
-  const inside=tunnel(r.u??r.s)
+  const inside=(r.path?.road?.tunnel||tunnel)(r.u??r.s)
   if(wasTunnel!==inside){
    wasTunnel=inside;volume();if(inside)staticSound()
   }
@@ -346,7 +376,7 @@ export function stereo($,state){
  box.addEventListener('keydown',e=>{if(key(e.code)){e.preventDefault();e.stopPropagation()}})
  $('fmHelp').textContent='Choose a music folder or add individual files. Audio stays on your device.'
  update()
- return {open,sync,advance,toggle,rewind,page,tick,key,display:()=>!enabled?'Radio off':announce?'RJ Meera · Pahaadi FM':(band===3?'Tape':stations[band][0])+' · '+display(),duck(){
+ return {open,sync,advance,toggle,rewind,page,tick,key,display:()=>!enabled?'Radio off':announce?host(announce)+' · Pahaadi FM':(band===3?'Tape':stations[band][0])+' · '+display(),duck(){
   duck=true;clearTimeout(duckTimer);volume();duckTimer=setTimeout(()=>{duck=false;volume()},650)
  }}
 }

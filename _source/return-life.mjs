@@ -1,15 +1,18 @@
+import {morningLife} from './morning-life.mjs'
 import * as T from 'three'
+import {mill,paragliders} from './morning-places.mjs'
 import {Batch,surface} from './mesh.mjs'
-import {at,route,rng,ease} from './drive.mjs'
+import {at,route,rng,data} from './drive.mjs'
 const {sin,cos,PI}=Math
 // Two cabins travel on parallel catenaries above the valley. Both terminals
-// sit inland of the verge. All lighting belongs to the overnight scenery.
+// sit inland of the verge. Lanterns switch off as daylight reaches the valley.
 export function nightLife(scene){
+ const morning=morningLife(scene)
  const rope=new T.Group(),truss=new Batch(),windows=new Batch(),lights=new Batch()
- const rand=rng(8157)
+ const rand=rng(8157),animateWheel=mill(scene),glide=paragliders(scene,data("water"))
  const lit=new T.MeshBasicMaterial({vertexColors:true})
  lit.defines={LIGHT_SOURCE:1}
- const line=[at(17908,16,46),at(17668,-19,56)]
+ const line=[at(17908,16,39),at(17668,-19,47)]
  const catenary=(u,side)=>{
   const p=line[0].map((v,k)=>v+(line[1][k]-v)*u)
   p[0]+=side*3.33;p[1]-=13*4*u*(1-u);return p
@@ -46,9 +49,9 @@ export function nightLife(scene){
  // Small warm lights on the bridge trusses and a few strings of lanterns
  // over market stalls, well above the clearance of the roof rack.
  const strings=[]
- for(const [u,length] of [[16470,132],[10530,76],[9480,46],[17623,27],[20960,65],[18910,65],[9987,94],[14320,43]]){
+ for(const [u,length] of [[9480,46],[17623,27],[20960,65],[19120,65],[9987,94],[14320,43]]){
   const frame=new T.Group(),bulbs=new Batch(),wire=new Batch()
-  const span=u===16470||u===10530
+  const span=false
   for(let d of [-1,1]){
    const pt=i=>at(u-length/2+i,d*(span?4.68:5.61),span?9.72-1.1*Math.abs(sin(i/length*PI*4)):7.95-.71*Math.abs(sin(i/length*PI*3)))
    for(let i=0;i<=length;i+=2){
@@ -75,13 +78,14 @@ export function nightLife(scene){
   scene.add(sprite);steam.push([c,sprite,rand(),i%3])
  }
  return (s,time,dusk)=>{
+  morning(s,time);animateWheel(s,time);glide(s,time)
   rope.visible=s>=17250&&s<=18390
   if(rope.visible)gondolas.forEach((m,i)=>{
    const t=.5+.49*sin(time*.049+i*PI)
    m.position.set(...catenary(t,i?1:-1))
    m.rotation.z=.035*sin(time*1.3+i)
   })
-  for(const [u,g] of strings)g.visible=Math.abs(s-u)<480
+  for(const [u,g] of strings)g.visible=dusk>.095&&Math.abs(s-u)<480
   for(const [c,m,a,index] of steam){
    m.visible=Math.abs(s-c)<95
    if(!m.visible)continue

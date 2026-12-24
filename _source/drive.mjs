@@ -1,3 +1,4 @@
+import {deliveries} from './morning-road.mjs'
 import {curbTick,loseTrust,quote,accounts,dispatch,service,settle,sabotage,moveStar,rivalContact,copyCup} from './contest.mjs'
 import {outbound,homeward} from './journey.mjs'
 import {split} from './log.mjs'
@@ -72,18 +73,26 @@ export const allowance=s=>{
  return s===km[i]?legSeconds[i]:Math.ceil((legSeconds[i]-5)*(km[i+1]-s)/(km[i+1]-km[i]))+5
 }
 // The same road event repeats on a checkpoint retry. New departures vary.
+const markets=deliveries.map(d=>END-d.u)
+function clearSlope(path,u){
+ const {bridge,tunnel,plazas}=path.road
+ return !plazas.some(([c,r])=>abs(u-c)<r+55)&&!bridge(u,60)&&!tunnel(u,55)
+}
 function slidePlan(seed,night){
  const random=rng(seed)
  if(night){
-  // Two larger sites on the uphill (driver's left) bank. Keep bridge
+  // Obstructions on the uphill (driver's left) bank. Keep bridge
   // approaches, dhabas and tunnel portals clear in both directions.
-  return [[20514,20034],[18310,17695,17103],[15296,14975,14407],[12625,12060,11269],[9720,9000,7535],[5704,5050,3772],[1612,1083]]
-   .map((sites,i)=>({s:END-sites[Math.floor(random()*sites.length)],kind:i===1?'works':i===4?'block':'gravel',age:-1,hit:false}))
-   .filter((o,i)=>i===4||i===1||random()<.47)
+  return [[20270,19520],[17984],[13470],[12809,11612],[9625,8720],[6630,4700],[2810,2300,1885]]
+   .map((sites,i)=>({s:END-sites[Math.floor(random()*sites.length)],kind:i===5?'block':'gravel',age:-1,hit:false}))
+   .filter((o,i)=>i===5||random()<.39)
+   .filter(h=>clearSlope(homeward,END-h.s)&&markets.every(s=>abs(h.s-s)>380))
+   .concat(markets.map(s=>({s,kind:'market',age:-1,hit:false}))).sort((a,b)=>a.s-b.s)
  }
  return [[1084,1694,2356],[3770,4509,5140],[6770,7854,9270],[11276,11929,12564],[13358,14007,15194],[17089,17420,18507]]
  .map((sites,i)=>({s:sites[Math.floor(3*random())],kind:i===3?'block':i===4?'works':'gravel',age:-1,hit:false}))
  .filter((x,i)=>i===3||i===4||random()<.49)
+ .filter(h=>clearSlope(outbound,h.s))
 }
 export function failureChance(speed,angle){
  const impact=abs(speed*sin(angle))
@@ -114,7 +123,7 @@ export class Run{
   this.events=[];this.result='';this.fall=null
   this.energy=save?.energy??100;this.seed=save?.seed??seed
   this.shock=0;this.axle=0
-  this.slides=slidePlan(this.seed,this.path.night).filter(o=>o.s>this.s+72)
+  this.slides=slidePlan(this.seed,this.path.night).filter(o=>o.s>this.s+(o.kind==='market'?-10:72))
   this.railCount=save?.railCount??0;this.hazard=null
   this.lastCarry=save?.lastCarry??0
   this.pending=save?.pending??false;this.lastGrant=save?.lastGrant??0
@@ -125,7 +134,8 @@ export class Run{
  resetFleet(){
   this.fleet=[53,221,365,542,698,882,1059,136,399,618,808,1091,1340,1582,1755].map((u,i)=>spawn(i,this.s+u))
   if(this.cup)for(let i=kinds.length;i<warsKinds.length;i++)this.fleet.push(spawn(i,this.s+1100))
-  if(this.path.night&&this.s<11500)for(const c of this.fleet)c.s=this.s+(c.s-this.s)*1.54
+  if(this.path.night&&this.s<5700)for(const c of this.fleet)c.s=this.s+(c.s-this.s)*1.54
+  for(const c of this.fleet)this.schoolRun(c)
   if(this.auto)for(const c of this.fleet)if(c.dir>0)c.s+=125
  }
  take(){
@@ -148,11 +158,14 @@ export class Run{
  get u(){return this.path.physical(this.s)}
  curve(s){return this.path.dir*curvature(this.path.physical(s))}
  get parked(){return this.pending}
+ schoolRun(c){
+  c.school=this.path.night&&c.kind==='bus'&&c.dir<0&&((c.s>5800&&c.s<12050)||(c.s>18500&&c.s<20400))
+ }
  slideTick(dt){
   this.hazard=null
   for(const h of this.slides){
    const left=h.s-this.s
-   if(left>156||left< -155)continue
+   if(left>(h.kind==='market'?210:156)||left< -155)continue
    if(h.age<0){h.age=0;this.events.push({kind:'slide',type:h.kind})}
    h.age+=dt
    this.hazard=h
@@ -184,10 +197,10 @@ export class Run{
    }
    if(h.kind==='gravel')return
   }
-  const end=h.kind==='works'?13:8
+  const end=h.kind==='works'?13:h.kind==='market'?10:8
   if(dist>15||dist< -end-6||this.d>1.65)h.hit=false
   if(dist>8||dist< -end||this.d>1.04)return
-  if(!h.hit){this.hit(10);h.hit=true;this.events.push({kind:'debris',barrier:h.kind==='barricade'})}
+  if(!h.hit){this.hit(10);h.hit=true;this.events.push({kind:'debris',barrier:h.kind==='barricade',market:h.kind==='market'})}
   // A glancing blow nudges the bus into the clear lane. A frontal hit
   // stops at the rock face and leaves room to reverse and steer around it.
   if(dist>7.48&&this.d<.4){
@@ -264,10 +277,11 @@ export class Run{
     let far=492
     for(let other of fleet)if(c!==other&&c.dir===other.dir)far=max(far,other.s-this.s)
     const span=this.cup?(c.dir<0?([120,123,308][(c.id+c.lap)%3]+17*sin(c.id*19+9*c.lap)):117+29*sin(c.id+7*c.lap)):
-     (c.dir<0?244+64*sin(c.id*19+9*c.lap):157+38*sin(c.id+7*c.lap))*(this.path.night?1+.65*ease(17400,11500,this.s):1)
+     (c.dir<0?244+64*sin(c.id*19+9*c.lap):157+38*sin(c.id+7*c.lap))*(this.path.night?1+.69*ease(8300,2900,this.s):1)
     if(delta>(this.cup?1390:1250)&&fleet.some(b=>b.dir>0&&b.s-this.s<rear-73))continue
     const where=delta<rear-119?far+span:rear-105
     c=fleet[i]=spawn(c.id,this.s+where,c.lap+1)
+    this.schoolRun(c)
     if(where<0)c.passed=true
     delta=where
    }
@@ -281,7 +295,7 @@ export class Run{
    const hazard=this.hazard||(star&&this.slides.find(h=>Math.abs(h.s-star.s)<156&&h.kind!=='gravel'))
    if(hazard&&hazard.kind!=='gravel'){
     const dist=hazard.s-this.s
-    if(c.dir>0&&dist> -108&&c.s<hazard.s+6){
+    if(!this.auto&&hazard.kind!=='market'&&c.dir>0&&dist> -108&&c.s<hazard.s+6){
      // Let drivers already inside the work zone clear it.
      if(c.s<hazard.s-13)target=min(target,max(0,(hazard.s-c.s-17)*.79))
     }
@@ -291,6 +305,15 @@ export class Run{
    const [w,len]=size[c.kind]
    const limit=4.13-w*.5
    let lane=-c.dir*(c.yieldFor>0?limit:2.12+.08*sin(c.s/39))
+   const bay=this.path.night&&c.dir>0?markets.find(s=>abs(c.s-s)<110):undefined
+   if(bay!==undefined){
+    const x=c.s-bay
+    if(!this.auto&&this.s>bay-212&&this.s<bay+46&&x< -48)target=min(target,max(0,(-54-x)*.72))
+    else{
+     lane=lerp(lane,2.08,ease(-54,-17,x)*ease(54,17,x))
+     target=min(target,9)
+    }
+   }
    if(c.dir<0&&c.contact)lane=limit
    if(c.dir===1&&delta<0&&delta>-36&&this.d<.18&&abs(this.d-c.d)<2.7){
     const clear=-delta-extent(c)-(hazard&&hazard.kind!=='gravel'?20:2)
@@ -321,7 +344,8 @@ export class Run{
    // Do not pull back towards an overtaking coach while it is alongside.
    if(c.dir===1&&(abs(delta)<extent(c)+3&&this.d>c.d+.65||star&&abs(c.s-star.s)<extent(c)+3&&star.d>c.d+.65))
     lane=min(lane,c.d)
-   c.d+=clamp((lane-c.d)*2.3,-.96,.96)*dt
+   const rate=bay!==undefined?2.56:.96
+   c.d+=clamp((lane-c.d)*2.3,-rate,rate)*dt
    c.v=max(0,old+clamp((target-old)*2.2,-7.8,2.2)*dt)
    c.brake=c.v<old-.69*dt
    c.s+=c.v*dt*c.dir
@@ -415,10 +439,10 @@ export class Run{
   if(this.cup)sabotage(this)
   this.slideTick(dt);this.traffic(dt)
   if(this.cup)moveStar(this,dt)
-  const {dir,physical}=this.path,u=this.u
+  const {dir,physical,road:{town,tunnel,bridge,roadKind}}=this.path,u=this.u
   const grade=dir*route(u).grade,turn=this.curve(this.s),type=roadKind(u),grip=surfaceInfo[type][1]
   let old=this.v
-  const steer=Number(!!k.right)-Number(!!k.left)
+  const steer=clamp((k.analog||0)+Number(!!k.right)-Number(!!k.left),-1,1)
   this.pressure=clamp(this.pressure+dt*(k.down?3.35:-5))
   if(this.auto){
    let target=min(18.65-6.5*ease(.005,.024,abs(this.curve(this.s+19))),surfaceInfo[type][4])

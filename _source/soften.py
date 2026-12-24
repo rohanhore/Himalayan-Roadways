@@ -10,6 +10,9 @@ r,i=tree.query(p,distance_upper_bound=146)
 d=abs(p[:,0]-river(-p[:,1]))-width(-p[:,1])
 strength=ease(6,18,r)*ease(118,44,r)*ease(3,23,d)*.84
 strength*=1-plaza(S[np.minimum(i,len(S)-1)])*ease(23,13,r)
+if overnight:
+ for c,w in [(18350,260),(17476,103),(5710,144),(14740,276)]:
+  strength*=1-.964*win(S[np.minimum(i,len(S)-1)],c-w,c+w,61)
 a0=f.ravel();b0=f[:,[1,2,0]].ravel()
 W=csr_matrix((np.ones(len(a0)),(a0,b0)),shape=(len(h),len(h)));W=(W+W.T).tocsr()
 norm=W.sum(axis=1).A1

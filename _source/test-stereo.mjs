@@ -84,8 +84,8 @@ r.started=true;r.s+=.001;player.tick(r);plays('1800','english');end()
 r.s=17001;player.tick(r);plays('1900','english');end()
 r.s=20334;player.tick(r);plays('2000','english')
 state.mode='done';r.result='arrived';r.s=21000;player.page(r);player.sync();assert(!voice().paused)
-end();plays('arrival','english');assert(!$('skipFarewell').hidden)
-end();assert($('skipFarewell').hidden)
+const lastHour=clips.length
+end();assert.equal(clips.length,lastHour);assert($('skipFarewell').hidden)
 function start(s,stage=0){
  const next={s,stage,started:true,splits:[],elapsed:0}
  state.mode='play';player.page(next);player.tick(next);return next
@@ -95,12 +95,20 @@ function finish(r,s,result){
 }
 const loop=start(0)
 plays('1500','english');player.rewind(loop);player.page(loop);player.tick(loop);plays('1500','english');end()
-const before=clips.length
+const morningPlay=(key,lang='english')=>assert.equal(voice().src,'music/rj/return/'+lang+'/'+key+'.mp3')
 const night={s:0,stage:0,path:{night:true},started:true}
-player.page(night);player.tick(night)
-for(const u of [4010,8700,13000,17300,20400]){night.s=u;player.tick(night)}
-finish(night,21000,'arrived')
-assert.equal(clips.length,before)
+const opening=clips.length;player.page(night);player.tick(night);assert.equal(clips.length,opening)
+for(const [s,key] of [[1266.667,'0500'],[4150,'0600'],[6907.70,'0700'],[9628.58,'0800'],[12150,'0900'],[14820,'1000'],[17880,'1100']]){
+ night.s=s;player.tick(night);morningPlay(key);if(key!=='1100')end()
+}
+finish(night,21000,'arrived');morningPlay('1100');end();morningPlay('1200');end()
+state.mode='play'
+const late={s:13300,stage:5,path:{night:true},started:true}
+const before=clips.length
+player.page(late);player.tick(late);assert.equal(clips.length,before)
+late.s=14821;player.tick(late);morningPlay('1000');end()
+late.s=13300;player.rewind(late);player.page(late);late.s=14821;player.tick(late);morningPlay('1000');end()
+assert.equal(clips.length,before+2)
 const base=clips.length
 finish(start(2600),3000,'arrived')
 finish(start(20500,6),20999,'broken')
@@ -109,15 +117,20 @@ for(const [stage,s] of [[2,9380],[6,20500]]){
  Object.assign(race,{stage,s});player.page(race);player.tick(race)
 }
 assert.equal(clips.length,base)
-finish(race,21000,'arrived');plays('arrival','english');end()
+finish(race,21000,'arrived');assert.equal(clips.length,base)
 const tour=start(12999,3)
 tour.stage=4;tour.s=13000.01;player.tick(tour);plays('1800','english');end()
 player.toggle();tour.s=17000;player.tick(tour);player.toggle();player.tick(tour)
-assert.equal(clips.length,base+2)
+assert.equal(clips.length,base+1)
 $('rjLanguage').value='off';$('rjLanguage').onchange({target:$('rjLanguage')})
-start(0);assert.equal(clips.length,base+2)
+start(0);assert.equal(clips.length,base+1)
 $('rjLanguage').onchange({target:{value:'hindi'}})
 player.open();assert.equal(state.mode,'pause')
+$('clipTrip').value='return';$('clipTrip').onchange()
+assert.equal($('clipTime').children.length,8)
+assert.equal($('rjLabel').textContent,'RJ Tara')
+$('clipTest').click();morningPlay('0500','hindi');end()
+$('clipTrip').value='outward';$('clipTrip').onchange()
 $('clipTime').value='1500';$('clipTest').click();plays('1500');end()
 $('localClips').onchange({target:{files:[new File([mp3],'1500.mp3'),plain]}})
 $('clipTest').click();assert(voice().src.startsWith('blob:'))
