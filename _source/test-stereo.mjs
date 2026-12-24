@@ -65,7 +65,7 @@ player.tick(r)
 const voice=()=>clips.at(-1)
 const plays=(file,lang='hindi')=>assert.equal(voice().src,'music/rj/'+lang+'/'+file+'.mp3')
 const end=()=>voice().onended()
-plays('1500');assert(music.volume<level)
+plays('1500');assert.equal(music.volume,level*.5)
 state.mode='pause';player.page(r);player.sync();assert(voice().paused)
 state.mode='play';player.page(r);player.sync();assert(!voice().paused)
 end();assert.equal(music.volume,level)
@@ -73,13 +73,13 @@ const count=clips.length
 r.s=2500;player.tick(r);assert.equal(clips.length,count)
 r.s=4001;player.tick(r);plays('1600');end()
 r.s=3900;player.tick(r);r.s=4010;player.tick(r);assert.equal(clips.length,count+1)
-r.s=3000;player.rewind(r);player.page(r);r.s=4010;player.tick(r);assert.equal(clips.length,count+1)
+r.s=3000;player.rewind(r);player.page(r);r.s=4010;player.tick(r);assert.equal(clips.length,count+2);plays('1600');end()
 $('rjLanguage').value='english';$('rjLanguage').onchange({target:$('rjLanguage')});assert.equal($('rjLanguage').value,'english')
 r.s=8667;player.tick(r);plays('1700','english')
 voice().onerror();assert.equal(music.volume,level)
 r.s=13000;r.pending=true;r.stage=4;r.started=false
 player.tick(r);state.mode='checkpoint';player.page(r)
-state.mode='play';r.pending=false;player.page(r);player.tick(r);assert.equal(clips.length,count+2)
+state.mode='play';r.pending=false;player.page(r);player.tick(r);assert.equal(clips.length,count+3)
 r.started=true;r.s+=.001;player.tick(r);plays('1800','english');end()
 r.s=17001;player.tick(r);plays('1900','english');end()
 r.s=20334;player.tick(r);plays('2000','english')
@@ -93,6 +93,14 @@ function start(s,stage=0){
 function finish(r,s,result){
  r.s=s;r.result=result;state.mode='done';player.page(r);player.sync()
 }
+const loop=start(0)
+plays('1500','english');player.rewind(loop);player.page(loop);player.tick(loop);plays('1500','english');end()
+const before=clips.length
+const night={s:0,stage:0,path:{night:true},started:true}
+player.page(night);player.tick(night)
+for(const u of [4010,8700,13000,17300,20400]){night.s=u;player.tick(night)}
+finish(night,21000,'arrived')
+assert.equal(clips.length,before)
 const base=clips.length
 finish(start(2600),3000,'arrived')
 finish(start(20500,6),20999,'broken')

@@ -58,7 +58,6 @@ p{font-size:15px;line-height:1.5;color:#e0e5fa;margin:12px 0 20px}
 #buttons,#jump{gap:14px;justify-content:space-between}
 #jump{margin-top:22px;gap:6px}#jump button{font-size:14px;border:1px solid #ffffff42;flex:1;padding:9px 6px;border-radius:6px}
 .instructions{font-size:13px;color:#c0cbe4}
-#loader{background:var(--bg);gap:20px;text-align:center;padding:36px}#loader strong{font:36px Display}#loader span{color:var(--accent)}
 @media(pointer:coarse),(max-width:760px){
  body[data-page=play]:not(.auto) #touch{display:flex!important;position:absolute;bottom:4vh;left:4vw;right:4vw;justify-content:space-between}
  #touch button{font-size:23px;background:#0d1c20b3;border:1px solid #ffffff66;width:51px;height:54px;border-radius:10px}
@@ -73,7 +72,7 @@ p{font-size:15px;line-height:1.5;color:#e0e5fa;margin:12px 0 20px}
  :root{--margin:6vw}#home{top:46%}#cta{gap:15px}#ride{font-size:14px}#drive{min-width:120px;padding:0 16px}
  .facts{font-size:13px;gap:10px}.eyebrow{font-size:13px}#about{font-size:13px}#full{display:none}
 }
-@media(max-height:520px){#home{top:55%}h1{font-size:14vh}.brand{font-size:14px}.facts{font-size:12px}#cta{margin-top:4vh}#cta button{height:40px}#legend{display:none}#speed{left:50%;bottom:2vh;font-size:43px}}
+@media(max-height:520px){#home{top:55%}h1{font-size:14vh}.brand{font-size:14px}.facts{font-size:12px}#cta{margin-top:4vh}#cta button{height:40px}#legend{display:none}#speed{bottom:2vh;font-size:43px}}
 
 h1{font-size:clamp(69px,min(9.3vw,13.4vh),160px);margin:3.1vh 0 3vh}
 h1 em{font:italic .54em Georgia;color:var(--accent);letter-spacing:-.06em}
@@ -195,7 +194,9 @@ body[data-page=pause] p{margin:10px 0 16px}
  #about{font-size:12px}
  #hint{top:auto;bottom:23vh;font-size:12px;padding:7px 9px}
  #speed{bottom:3vh;font-size:37px}
- #condition{top:calc(3.8vh + 78px)}
+ #condition{bottom:auto;top:calc(3.8vh + 92px);gap:6px;padding:5px 9px}
+ #health{width:44px}
+ body.inside[data-page=play] #progress{top:3.8vh}
 }
 #stamina{display:flex;align-items:center;gap:5px;padding-left:10px;border-left:1px solid #fff4}
 #stamina svg{color:var(--accent)}
@@ -593,4 +594,98 @@ body[data-page=menu] main{background:radial-gradient(ellipse at center,#0e133b94
  #brief .panels p,#dispatch .panels p{line-height:1.37}
  #dispatch .panels p+p,#brief .panels p+p{margin-top:8px}
  .depart{padding-block:8px}
+}
+
+#home #drive small{border-color:#b6c9f75c;color:#ffc4b7}
+#directions{display:flex;gap:var(--gap);margin:0 0 var(--gap)}
+#directions button{padding:12px 18px;flex:1;display:flex;justify-content:flex-start;gap:14px;background:#182443;border:1px solid #a5baff54;color:#d8e8ff;border-radius:12px;text-align:left;font:700 21px/1.05 Title}
+#directions svg{width:27px;height:27px;flex:none;color:#becfff}
+#directions span{display:flex;align-items:center;justify-content:space-between;flex:1;gap:10px}
+#directions small{font:14px Body,Arial;color:#bdcced}
+#directions button[aria-pressed=true]{background:linear-gradient(115deg,#463044,#29213d);border-color:#ffad9e;color:white;box-shadow:inset 0 0 0 1px #ffad9e61}
+#directions button[aria-pressed=true] :is(svg,small){color:#ffb6a8}
+#directions button:hover{border-color:white}
+#distance{margin-left:12px}
+@media(max-width:840px){
+ #directions span{flex-direction:column;align-items:flex-start;gap:5px}
+ #directions button{gap:8px;padding:10px;font-size:18px}
+ #directions small{font-size:12px}
+ #directions svg{width:21px;height:21px}
+}
+@media(max-width:440px){
+ #directions svg{display:none}
+ #directions button{font-size:17px}
+ #directions small{font-size:11px}
+ #home #drive small{font-size:12px}
+}
+@media(max-height:790px) and (min-width:1011px){
+ #brief:has(#directions:not([hidden])) .guideTop{margin-bottom:12px}
+ #brief:has(#directions:not([hidden])) .panels p{font-size:14px;line-height:1.38}
+ #brief:has(#directions:not([hidden])) .panels section{--edge:15px}
+ #directions button{padding:10px 16px}
+}
+
+/* Unfold the mountains while preparing the 3D world. */
+#loader{display:block;overflow:hidden;background:#121c3b;backdrop-filter:none;text-align:center;transition:opacity .5s ease-out;--loaded:.04}
+#loader.revealed{opacity:0}
+#loader .lastSky,#loader.midnight .firstSky{display:none}
+#loader.midnight .lastSky{display:inline}
+#loader .travelArt{position:absolute;inset:0}
+#loader svg{width:100%;height:100%;stroke:none;display:block}
+#loader.midnight .farPeaks,#loader.midnight .nearPeaks,#loader.midnight .flowerBoughs{filter:brightness(.7) hue-rotate(-14deg)}
+.loadType{position:absolute;top:10%;width:100%;padding:0 12px;text-shadow:0 1px 5px #14214466;font-size:clamp(16px,2.2vh,25px)}
+.loadType strong{display:block;font:clamp(30px,min(6vw,8vh),88px)/1.1 Display,Georgia,serif;letter-spacing:-.055em;margin:0 0 1.45vh}
+.loadType small{font:clamp(12px,1.7vh,16px) Body,Arial;color:#eff1ff}
+.loadLine{margin:2vh auto 1vh;width:min(66vw,380px);height:4px;border-radius:6px;background:#d5e0ff55;overflow:hidden}
+.loadLine i{display:block;width:100%;height:100%;border-radius:10px;background:#ffb0a2;transform-origin:left;transform:scaleX(var(--loaded));transition:transform .36s ease}
+.farPeaks{animation:emerge 1.45s both ease-out}
+.nearPeaks{animation:emerge 1.6s .22s both ease-out}
+.loadCloud{animation:loadDrift 9s infinite alternate ease-in-out}
+.flowerBoughs{animation:emerge .94s .4s both ease-out}
+.littleCoach{animation:rideAlong 13s linear infinite}
+.bob{animation:coachBob .56s ease-in-out infinite alternate}
+.roll{animation:spinBus .9s linear infinite}
+.petal{animation:blow 4s linear infinite}
+@keyframes emerge{from{opacity:0;transform:translateY(140px)}}
+@keyframes loadDrift{from{transform:translateX(-220px)}to{transform:translateX(200px)}}
+@keyframes rideAlong{0%{transform:translateX(420px)}78%{transform:translateX(1620px)}78.01%{transform:translateX(-150px)}100%{transform:translateX(420px)}}
+@keyframes coachBob{from{transform:translateY(-1.5px)}to{transform:translateY(1px)}}
+@keyframes spinBus{to{transform:rotate(360deg)}}
+@keyframes blow{0%{transform:rotate(25deg);opacity:0}30%{opacity:1}90%{opacity:.85}100%{opacity:0;transform:translate(166px,180px) rotate(320deg)}}
+@media (max-aspect-ratio:6/5){
+ #loader .travelArt{top:auto;height:84vw}
+ #loader{background:linear-gradient(#0b122a,#131e3f 40%)}
+ #loader.midnight{background:#090f26}
+ .loadType{top:17%}
+ .loadType strong{font-size:7.7vw}
+}
+@media (max-aspect-ratio:3/4){
+ #loader .travelArt{height:65%;left:-11%;right:-11%}
+ .loadType strong{font-size:8.25vw}
+ .loadType{top:13%}
+}
+@media (min-aspect-ratio:2/1){
+ #loader .travelArt{inset:0 0 -4%}
+ .loadType{top:5%}.loadLine{margin:1.5vh auto .6vh}
+}
+@media (prefers-reduced-motion:reduce){
+ #loader *,#loader{animation:none!important;transition:none!important}
+ .littleCoach{transform:translateX(690px)}
+}
+.guide{touch-action:pan-y}
+@media(max-height:530px) and (min-width:761px){
+ body[data-page=checkpoint] .sheet{width:min(390px,92vw);max-height:95vh;padding:12px 16px}
+ body[data-page=checkpoint] #buttons{margin-top:6px}
+ body[data-page=checkpoint] #buttons button{height:36px}
+ body[data-page=checkpoint] #healthRow,body[data-page=checkpoint] #serviceHint,body[data-page=checkpoint] #journeyLog{margin:5px 0}
+ body[data-page=checkpoint] #service button,body[data-page=checkpoint] #service #repair{padding:4px 0}
+}
+@media(pointer:fine) and (min-width:761px) and (max-width:956px){
+ #tip{padding:8px 10px;font-size:13px}
+ #health{width:40px}
+ #condition{gap:5px;padding:6px}
+}
+@media(max-width:830px) and (min-width:761px){
+ #actions button{width:37px;height:37px}#actions{gap:5px}
+ #progress{width:228px}
 }

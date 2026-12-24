@@ -1,4 +1,4 @@
-# Himalayan Roadways V6.7 source
+# Himalayan Roadways V6.8 source
 
 The playable game is in the repository root. Edit the files in this directory to change the game.
 
@@ -13,6 +13,13 @@ npm test
 ```
 
 The first command downloads the build dependencies. Run `python3 verify.py` to validate the release assets. The build writes `../index.html`. This file contains all scripts, fonts, scenery, sound effects and the two built-in instrumentals. Open it locally in a recent browser with WebGL 2 and gzip decompression support. The numbered station tracks and home MP3 use a web origin. My Cassette also works offline. Run `python3 preview.py` here to test the release via localhost.
+
+## Return drive and loading scene
+
+- `journey.mjs` defines both itineraries, stop order, overnight clock and departure options. Distance always grows from the selected starting terminus. Use `run.u` for terrain samples and `run.s` for trip distance. For the return leg, `run.u` is 21000 minus `run.s`.
+- `world.mjs` prepares the second terrain on the first overnight departure and switches the active scene. `return-life.mjs` animates the ropeway and roadside activity. `atmosphere.mjs` controls night and dawn lighting.
+- `loading.mjs` draws the inline loading illustration at build time. Its animation and reduced-motion rules are in `style.css`.
+- `node test-return.mjs` checks all 29 return starts and checkpoint retries and drives all seven legs using simulated controls. `node geometry.mjs --overnight` checks road coverage and tyre contact. Both run as part of `npm test`.
 
 ## Check race balance
 
@@ -49,9 +56,10 @@ python landscape.py
 python soften.py
 python terrace.py
 python compact.py
+python alternate.py
 npm run build
 npm test
 python verify.py
 ```
 
-Distances are horizontal road metres. The terrain is triangulated with tighter sampling at the road and river. The smoothing pass preserves the road shelf. Run it once per terrain build. The terrace pass flattens the cricket ground and clears the waterfall channel. The generated geometry can vary slightly between scientific library versions. If you move a bridge, tunnel, temple or hairpin, check the matching scenery and camera logic in the JavaScript files.
+The optional `alternate.py` step regenerates only the return terrain in `overnight/` using the overnight profile of `route.py`. It can also run independently. Distances are horizontal road metres. The terrain is triangulated with tighter sampling at the road and river. The smoothing pass preserves the road shelf. Run it once per terrain build. The terrace pass flattens the cricket ground and clears the waterfall channel. The generated geometry can vary slightly between scientific library versions. If you move a bridge, tunnel, temple or hairpin, check the matching scenery and camera logic in the JavaScript files.

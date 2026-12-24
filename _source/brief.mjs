@@ -1,4 +1,5 @@
 import {km,section,towns,legSeconds,carryMax,END} from './road.mjs'
+import {homeward,outbound} from './journey.mjs'
 import {allowance} from './drive.mjs'
 import {formats,entry,preference} from './contest.mjs'
 
@@ -13,11 +14,21 @@ const guides={
   guide:[controls,horn,'You start in Scenic Chase. Press [C] twice for a wide, cinematic Valley View.'],
   rules:[rocks,'HP shows bus health. At zero you break down. Repair at a checkpoint café before that happens.','A meal restores driver energy. Press [R] to retry a stretch.']
  },
+ night:{
+  title:'Scenic Drive',action:'Drive to Shimla',
+  story:['The last crates are on the roof. A kettle whistles across the road from Kalpa bus stand. It’s *11:40 PM*, and you’ve got the whole night to get home.',
+   'Follow the lights down to the Sutlej. By Kufri, the first sun will be coming through the deodars.'],
+  objective:['Reach *Shimla* in one piece. The clock follows your journey through the night, with no deadline.',
+   'Start in Kalpa for all seven legs. For a shorter ride into sunrise, try *Dawn lookout*.'],
+  guide:[controls,horn,'Press [C] twice for Valley View. Headlights come on automatically.'],
+  rules:[rocks,'Use the dhabas to eat or repair damage. At zero HP your bus breaks down.',
+   'Press [R] to retry a leg or [Esc] to jump to another stretch.']
+ },
  race:{
   title:'Beat the Clock',action:'Deliver the apples',
   story:['The orchard truck broke down. You’ve got the last crates of apples on your bus and a missed call from the market.','The trader in Kalpa is waiting by the shutters. This is your last chance to get the fruit there today.'],
   objective:['Reach *each checkpoint* before its countdown hits zero. The first timer starts when you accelerate or brake.','Each stop gives you a new timer. Carry up to *'+carryMax+' seconds* forward. The smaller clock shows local time.'],
-  guide:['You start in Road View. '+controls,horn,rocks],
+  guide:['You start in the driver’s seat. '+controls,horn,rocks],
   rules:['A clean overtake adds *2 seconds*. A hit costs *3 seconds* and 5 or 10 health points (HP).','At a checkpoint, repairs take 10 seconds from the next leg and restore all HP. Zero HP ends the run.','Press [R] to retry the current leg.']
  },
  ride:{
@@ -46,7 +57,7 @@ function postcard(mode){
  const node=document.createElement('div')
  node.className='raceArt'
  node.setAttribute('aria-hidden','true')
- const dusk=mode==='ride',apples=mode==='race'
+ const dusk=mode==='ride'||mode==='night',apples=mode==='race'
  const tree=(x,y,s)=>'<path transform="translate('+x+' '+y+') scale('+s+')" fill="#182345" d="M0 0l-14 25 8-4-14 21 10-3-15 24 21-6v15h8V57l21 6-15-24 10 3-14-21 8 4Z"/>'
  const light=dusk?'#fff4db':'#fff3cd'
  const scene=dusk?'<circle cx="409" cy="27" r="26" fill="#66689d"/>':
@@ -96,27 +107,40 @@ export function raceDetails($,format){
  $('headStart').textContent='Reputation  ·  You '+w.initial+'  /  Star '+w.other
  $('rivalPlan').textContent='Star starts '+lead+' m ahead. '+(legs.length===1?'Press P to try a safe pickup.':'Your lead carries over. Meals and repairs eat into it.')
 }
-export function briefings($,begin){
+export function briefings($,begin,departures){
  const d=$('brief')
  panels($('warPanels'),'wars')
- let active
+ let active,night=false
+ const saved=[0,0]
  function describe(){
+  const {km,towns,section}=night?homeward:outbound
   const s=Number($('start').value),i=section(s),left=km[i+1]-s
+  saved[+night]=s
   $('routeDetail').textContent=active==='race'?'Next stop · '+towns[i+1]+' in '+countdown(allowance(s))+(s?'':'  /  '+legSeconds.reduce((a,b)=>a+b,0)/60+' min across 7 legs'):
-   ((END-s)/1000).toFixed(2)+' km to Kalpa  ·  '+towns[i+1]+' in '+(left<1000?left+' m':(left/1000).toFixed(2)+' km')
+   ((END-s)/1000).toFixed(2)+' km to '+towns[7]+'  ·  '+towns[i+1]+' in '+(left<1000?left+' m':(left/1000).toFixed(2)+' km')
  }
  $('start').onchange=describe
- for(const key of ['race','drive','ride'])$(key).onclick=()=>{
-  active=key
-  const guide=guides[key]
+ function setDirection(back){
+  night=back
+  const key=night?'night':active,guide=guides[key]
+  $('directions').hidden=active!=='drive'
+  $('outward').setAttribute('aria-pressed',String(!night))
+  $('returnTrip').setAttribute('aria-pressed',String(night))
+  departures('start',night);$('start').value=saved[+night]
   $('briefTitle').textContent=guide.title
   panels($('aboutMode'),key)
   describe()
-  $('beginMode').textContent=guide.action+'  →';d.showModal();d.scrollTop=0
+  $('beginMode').textContent=guide.action+'  →'
+ }
+ $('outward').onclick=()=>setDirection(false)
+ $('returnTrip').onclick=()=>setDirection(true)
+ for(const key of ['race','drive','ride'])$(key).onclick=()=>{
+  active=key;setDirection(key==='drive'&&night)
+  d.showModal();d.scrollTop=0
   $('beginMode').focus({preventScroll:true})
  }
  $('briefClose').onclick=()=>d.close()
- $('beginMode').onclick=()=>{d.close();begin(active==='ride',undefined,active==='race')}
+ $('beginMode').onclick=()=>{d.close();begin(active==='ride',undefined,active==='race',night)}
  for(const box of [d,$('dispatch'),$('info'),$('musicBox')])box.addEventListener('click',e=>{
   if(e.target!==box)return
   const rect=box.getBoundingClientRect()

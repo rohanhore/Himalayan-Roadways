@@ -68,7 +68,7 @@ function tar(kind){
   }
  })
 }
-export function roadside(scene,rock,clock,coach,attach,drop,small,apple){
+export function roadside(scene,rock,clock,coach,attach,drop,small,apple,night=false){
  const blossoms=flowerMaterial(clock),opaque=pickFruit(apple)
  const flow=streamMaterial(rock,clock)
  const appleLeaves=new T.MeshLambertMaterial({map:apple||rock,side:T.DoubleSide,vertexColors:true,alphaTest:.38})
@@ -190,11 +190,12 @@ export function roadside(scene,rock,clock,coach,attach,drop,small,apple){
    const map=surface(384,165,g=>{
     g.scale(.5,.5);g.fillStyle=base;g.fillRect(0,0,768,330);g.strokeStyle=ink;g.lineWidth=8;g.strokeRect(12,12,744,306);g.fillStyle=ink;g.textAlign='center';g.font='700 118px Shop';g.fillText(hi,384,159,704);g.font='700 78px Title';g.fillText(en,384,262,700)
    })
-   images.set(id,new T.MeshBasicMaterial({map,side:T.DoubleSide}))
+   images.set(id,new T.MeshBasicMaterial({map,side:T.FrontSide}))
+   if(night)images.get(id).defines={LIGHT_SOURCE:1}
   }
   const m=new T.Mesh(new T.PlaneGeometry(w,h),images.get(id));m.position.set(...point);m.rotation.y=rot;root.add(m)
  }
- const sign=(s,d,y,w,hi,en,col,ink)=>poster(hi,en,col,w,w*.43,at(s,d,y),-route(s).a,ink)
+ const sign=(s,d,y,w,hi,en,col,ink)=>poster(hi,en,col,w,w*.43,at(s,d,y),-route(s).a+(night?PI:0),ink)
  const unit=(s,d,y,w,h,l,c,ry=0,rx=0,rz=0)=>blocks.box(...at(s,d,y),w,h,l,c,ry-route(s).a,rx,rz);
 
 
@@ -245,8 +246,8 @@ export function roadside(scene,rock,clock,coach,attach,drop,small,apple){
   for(let c of bends)if(abs(s-c)<49&&s%12===0){
    let dir=Math.sign(route(c+12).a-route(c-12).a),x=-dir*4.89
    unit(s,x,1.04,.081,2.34,.09,0x343534);unit(s,x,1.87,.99,1.19,.084,0x1f2824)
-   unit(s-.049,x,1.87,.91,1.12,.06,0xffba20)
-   for(let k of [-1,1])unit(s-.105,x,1.87+k*.208,.233,.694,.07,0x20241f,0,0,k*.787*dir)
+   unit(s+(night?.049:-.049),x,1.87,.91,1.12,.06,0xffba20)
+   for(let k of [-1,1])unit(s+(night?.105:-.105),x,1.87+k*.208,.233,.694,.07,0x20241f,0,0,k*.787*dir)
   }
  }
  grit.add(root,dust).receiveShadow=true
@@ -287,8 +288,8 @@ export function roadside(scene,rock,clock,coach,attach,drop,small,apple){
  }
 
  if(lo<=15111&&hi>15111)cascade(root,granite,flow)
- tunnels({lo,hi,root,material:tunnelMat,blocks,unit,bulbs,lamps,sign})
- places({lo,hi,turf,blocks,glass,bulbs,stone:granite,flags,unit,sign,poster,pick,rnd,lamps,falls})
+ tunnels({night,lo,hi,root,material:tunnelMat,blocks,unit,bulbs,lamps,sign})
+ places({night,lo,hi,turf,blocks,glass,bulbs,stone:granite,flags,unit,sign,poster,pick,rnd,lamps,falls})
  for(let [b,m] of [[turf,turfMat],[bloom,blossoms],[crop,solid],[fruit,appleLeaves],[granite,stoneMat],[blocks,solid],[green,grass],[flags,fm],[bulbs,bulbMat],[glass,paneMat],[falls,waterMat]]){
   let o=b.add(root,m)
   if(o&&!m.isMeshBasicMaterial){o.castShadow=b!==green;o.receiveShadow=true}

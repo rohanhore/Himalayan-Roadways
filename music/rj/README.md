@@ -12,7 +12,9 @@ Put the Hindi and English recordings in the matching folders here. The game play
 | `2000.mp3` | 8 PM on the Kalpa climb |
 | `arrival.mp3` | On reaching Kalpa at 8:15 PM. An 8 PM clip still playing will finish first. |
 
-The small local clock follows distance. The timed delivery countdown is independent. In Watch the Drive the bus travels through Jeori without stopping. Later starts and short races skip the hours the player never drives through. Retrying a leg keeps the announcements already heard on this trip. A fresh game starts a fresh schedule. Kufri practice and failed drives have no Kalpa farewell.
+The small local clock follows distance. The timed delivery countdown is independent. In Watch the Drive the bus travels through Jeori without stopping. Later starts and short races skip the hours the player never drives through. Retrying a leg replays each cue when you reach it again. Earlier hours stay behind you. Music plays at half volume under the voice, with additional brief changes for the horn and tunnels. A fresh game starts a fresh schedule. Kufri practice and failed drives have no Kalpa farewell.
+
+On the overnight Scenic Drive from Kalpa to Shimla, the radio plays music and skips all seven afternoon and arrival cues.
 
 ## Check a recording
 

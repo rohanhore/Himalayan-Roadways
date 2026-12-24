@@ -16,7 +16,7 @@ export function stereo($,state){
  let voice=null,preview=false,language=read('language','hindi')==='english'?'english':'hindi'
  const local={hindi:new Map(),english:new Map()}
  let localURL='',pendingKey='',queuedArrival=false
- const isFinal=()=>state().mode==='done'&&run?.result==='arrived'&&run.s>=END
+ const isFinal=()=>!run?.path?.night&&state().mode==='done'&&run?.result==='arrived'&&run.s>=END
  const voiceAllowed=()=>enabled&&!state().muted&&!document.hidden&&(preview?box.open:!paused&&(state().mode==='play'||isFinal()))
 
  let request,blobURL='',failed=new Set(),folderVersion=0
@@ -28,7 +28,7 @@ export function stereo($,state){
  const singer=()=>current?.artist||''
  function volume(){
   const g=level/100,base=state().mode==='menu'&&!box.open?.46:state().mode==='checkpoint'?.46:1
-  music.volume=g*base*(duck?.24:1)*(announce?.19:1)*(wasTunnel?.24:1)
+  music.volume=g*base*Math.min(duck?.24:1,announce?.50:1,wasTunnel?.24:1)
   if(voice)voice.volume=Math.min(.97,g*1.56)
   noise.volume=g*.38
  }
@@ -231,7 +231,7 @@ export function stereo($,state){
  function clipInfo(message){
   const count=local[language].size
   $('clipInfo').textContent=message||(!rj?'Music only. Choose a language to hear Meera.':
-   (count?count+' of 7 local clips · ':'')+'Hourly from 3 to 8 PM, then at Kalpa. Missing clips are skipped.')
+   (count?count+' of 7 local clips · ':'')+'Shimla → Kalpa only. The overnight drive plays music without the afternoon announcements.')
  }
  function finishVoice(clip,failed=false){
   if(voice!==clip)return
@@ -296,7 +296,9 @@ export function stereo($,state){
  }
  $('skipFarewell').onclick=endVoice
  function rewind(r){
-  // A retry restores the saved bus state, but radio history stays with the trip.
+  // Allow each cue again at its original distance on the next attempt.
+  // The trip clock starts at the saved checkpoint, so earlier slots cannot queue.
+  seen.clear();departure=null
   endVoice();run=r;lastS=null;leg=-1;wasTunnel=false
  }
  function page(r){
@@ -314,22 +316,22 @@ export function stereo($,state){
   if(mode!=='play'){if(mode!=='pause')endVoice();return}
   if(!opened)boot()
   if(r!==run){
-   seen.clear();rewind(r)
+   rewind(r)
    if(enabled&&!manual&&!paused)choose(read('band',4),false)
   }
   if(leg!==r.stage){
-   leg=r.stage;lastS=r.s;departure=cueAt(null,r.s)
+   leg=r.stage;lastS=r.s;departure=r.path?.night?null:cueAt(null,r.s)
   }
  }
  function tick(r){
   if(!r.started||r.result||r.fall||r.pending)return
   // At Jeori a manual bus pauses exactly at 18:00. Wait until the first
   // pedal input on departure. In Watch mode the clock crosses continuously.
-  const key=departure||cueAt(lastS,r.s)
+  const key=r.path?.night?null:departure||cueAt(lastS,r.s)
   departure=null
   if(key)announceSlot(key)
   lastS=r.s;leg=r.stage
-  const inside=tunnel(r.s)
+  const inside=tunnel(r.u??r.s)
   if(wasTunnel!==inside){
    wasTunnel=inside;volume();if(inside)staticSound()
   }

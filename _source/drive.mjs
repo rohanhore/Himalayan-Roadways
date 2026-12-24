@@ -1,22 +1,33 @@
 import {curbTick,loseTrust,quote,accounts,dispatch,service,settle,sabotage,moveStar,rivalContact,copyCup} from './contest.mjs'
+import {outbound,homeward} from './journey.mjs'
 import {split} from './log.mjs'
 import {END,bridge,roadKind,surfaceInfo,town,bends,tunnel} from './road.mjs'
 export const clamp=(a,l=0,h=1)=>Math.max(l,Math.min(h,a)),lerp=(a,b,t)=>a+(b-a)*t;
 export const rng=seed=>()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)
 export const ease=(a,b,t)=>{let f=clamp((t-a)/(b-a));return f*f*(3-2*f)}
 export const size={car:[1.78,4.25],taxi:[1.85,4.55],lorry:[2.44,7.75],bus:[2.5,9.2]};
-function decode(key){
- const bin=atob(ASSETS[key]),u=new Uint8Array(bin.length)
+function decode(key,src=ASSETS){
+ const bin=atob(src[key]),u=new Uint8Array(bin.length)
  for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i)
  return u
 }
-const assets={}
-export async function unpack(){
+let assets={},a=new Float32Array(decode('track').buffer)
+const terrain=[{track:a},{}]
+export function selectTerrain(night=false){
+ const bank=terrain[+night]
+ bank.track??=new Float32Array(decode('track',ASSETS.overnight).buffer)
+ a=bank.track;assets=bank
+}
+export async function unpack(night=false){
+ selectTerrain(night)
+ const bank=assets
+ if(bank.land)return bank
+ const src=night?ASSETS.overnight:ASSETS
  await Promise.all(['land','tri','shade','wet','trees','edge','houses','water','bars'].map(async key=>{
-  let input=new Blob([decode(key)]).stream().pipeThrough(new DecompressionStream('gzip'))
+  let input=new Blob([decode(key,src)]).stream().pipeThrough(new DecompressionStream('gzip'))
   let buf=await new Response(input).arrayBuffer()
-  if(key==='shade'||key==='wet')assets[key]=new Uint8Array(buf)
-  else if(key==='water'||key==='houses')assets[key]=new Float32Array(buf)
+  if(key==='shade'||key==='wet')bank[key]=new Uint8Array(buf)
+  else if(key==='water'||key==='houses')bank[key]=new Float32Array(buf)
   else {
    let a=new Uint8Array(buf),n=0;for(let i=0;i<a.length;i++)if(a[i]<128)n++
    const tri=key==='tri',land=key==='land',m=tri||land?3:key==='edge'?5:4
@@ -33,13 +44,13 @@ export async function unpack(){
      out[i]=tri?last+(j?out[i-j]:0):last*.01
     }
    }
-   assets[key]=out
+   bank[key]=out
   }
  }))
- return assets
+ return bank
 }
 export function data(key){return assets[key]}
-const a=new Float32Array(decode('track').buffer)
+
 export function route(s){
  let t=clamp((s+120)*2,0,a.length/5-1.001),j=(t|0)*5;
  const k=i=>lerp(a[j+i],a[j+i+5],t%1);
@@ -61,8 +72,15 @@ export const allowance=s=>{
  return s===km[i]?legSeconds[i]:Math.ceil((legSeconds[i]-5)*(km[i+1]-s)/(km[i+1]-km[i]))+5
 }
 // The same road event repeats on a checkpoint retry. New departures vary.
-function slidePlan(seed){
+function slidePlan(seed,night){
  const random=rng(seed)
+ if(night){
+  // Two larger sites on the uphill (driver's left) bank. Keep bridge
+  // approaches, dhabas and tunnel portals clear in both directions.
+  return [[20514,20034],[18310,17695,17103],[15296,14975,14407],[12625,12060,11269],[9720,9000,7535],[5704,5050,3772],[1612,1083]]
+   .map((sites,i)=>({s:END-sites[Math.floor(random()*sites.length)],kind:i===1?'works':i===4?'block':'gravel',age:-1,hit:false}))
+   .filter((o,i)=>i===4||i===1||random()<.47)
+ }
  return [[1084,1694,2356],[3770,4509,5140],[6770,7854,9270],[11276,11929,12564],[13358,14007,15194],[17089,17420,18507]]
  .map((sites,i)=>({s:sites[Math.floor(3*random())],kind:i===3?'block':i===4?'works':'gravel',age:-1,hit:false}))
  .filter((x,i)=>i===3||i===4||random()<.49)
@@ -82,11 +100,12 @@ function patch(s){
  return Math.exp(-x*x*1.4)*(.65+.32*sin(n*3.77))-.28*Math.exp(-((x-1.6)**2)/1.2)
 }
 export class Run{
- constructor(s=0,auto=false,timed=false,save=null,seed=(Math.random()*4294967296)>>>0,cup=null){
+ constructor(s=0,auto=false,timed=false,save=null,seed=(Math.random()*4294967296)>>>0,cup=null,night=false){
+  this.path=(save?.night||night)&&!timed&&!cup&&!save?.cup?homeward:outbound
   this.cup=copyCup(save?.cup||cup);this.rival=null
   this.splits=save?.splits?.slice()||[]
   this.origin=s;this.timed=timed;this.auto=auto&&!timed;this.boarding=null
-  this.stage=save?.stage??section(s);this.s=save?.s??s
+  this.stage=save?.stage??this.path.section(s);this.s=save?.s??s
   this.d=-2.03;this.v=this.auto?11:0;this.started=this.auto
   this.steer=this.vx=this.pressure=this.stop=this.roll=this.pitch=this.long=this.heading=this.jolt=0
   this.hp=save?.hp??100;this.hits=save?.hits??0;this.passes=save?.passes??0
@@ -95,7 +114,7 @@ export class Run{
   this.events=[];this.result='';this.fall=null
   this.energy=save?.energy??100;this.seed=save?.seed??seed
   this.shock=0;this.axle=0
-  this.slides=slidePlan(this.seed).filter(o=>o.s>this.s+72)
+  this.slides=slidePlan(this.seed,this.path.night).filter(o=>o.s>this.s+72)
   this.railCount=save?.railCount??0;this.hazard=null
   this.lastCarry=save?.lastCarry??0
   this.pending=save?.pending??false;this.lastGrant=save?.lastGrant??0
@@ -106,6 +125,7 @@ export class Run{
  resetFleet(){
   this.fleet=[53,221,365,542,698,882,1059,136,399,618,808,1091,1340,1582,1755].map((u,i)=>spawn(i,this.s+u))
   if(this.cup)for(let i=kinds.length;i<warsKinds.length;i++)this.fleet.push(spawn(i,this.s+1100))
+  if(this.path.night&&this.s<11500)for(const c of this.fleet)c.s=this.s+(c.s-this.s)*1.54
   if(this.auto)for(const c of this.fleet)if(c.dir>0)c.s+=125
  }
  take(){
@@ -124,7 +144,9 @@ export class Run{
    }
   }
  }
- get next(){return km[this.stage+1]}
+ get next(){return this.path.km[this.stage+1]}
+ get u(){return this.path.physical(this.s)}
+ curve(s){return this.path.dir*curvature(this.path.physical(s))}
  get parked(){return this.pending}
  slideTick(dt){
   this.hazard=null
@@ -186,7 +208,7 @@ export class Run{
  }
  savePoint(){
   const {s,stage,hp,hits,passes,clock,elapsed,energy,seed,railCount,pending,lastGrant,lastCarry}=this
-  this.save={cup:copyCup(this.cup),splits:this.splits.slice(),s,stage,hp,hits,passes,clock,elapsed,energy,seed,railCount,pending,lastGrant,lastCarry}
+  this.save={night:this.path.night,cup:copyCup(this.cup),splits:this.splits.slice(),s,stage,hp,hits,passes,clock,elapsed,energy,seed,railCount,pending,lastGrant,lastCarry}
  }
  retry(){
   const r=new Run(this.origin,this.auto,this.timed,this.save)
@@ -242,7 +264,7 @@ export class Run{
     let far=492
     for(let other of fleet)if(c!==other&&c.dir===other.dir)far=max(far,other.s-this.s)
     const span=this.cup?(c.dir<0?([120,123,308][(c.id+c.lap)%3]+17*sin(c.id*19+9*c.lap)):117+29*sin(c.id+7*c.lap)):
-     (c.dir<0?244+64*sin(c.id*19+9*c.lap):157+38*sin(c.id+7*c.lap))
+     (c.dir<0?244+64*sin(c.id*19+9*c.lap):157+38*sin(c.id+7*c.lap))*(this.path.night?1+.65*ease(17400,11500,this.s):1)
     if(delta>(this.cup?1390:1250)&&fleet.some(b=>b.dir>0&&b.s-this.s<rear-73))continue
     const where=delta<rear-119?far+span:rear-105
     c=fleet[i]=spawn(c.id,this.s+where,c.lap+1)
@@ -347,7 +369,7 @@ export class Run{
  edge(dt){
   const side=sign(this.d),offset=abs(this.d)
   const limit=3.045-min(.81,abs(sin(this.heading))*3.78)
-  const gap=brokenRail(this.s)
+  const gap=this.path.gaps.find(([a,b])=>this.s>=a&&this.s<b)
   if(this.rail&&(this.rail!==side||offset<limit-.44))this.rail=0
   if(gap&&gap[2]===side){
    if(offset>4.64){
@@ -358,7 +380,7 @@ export class Run{
   }
   if(offset<=limit)return
   if(this.rail!==side){
-   const weak=weakAt(this.s)
+   const weak=this.path.frail.find(([a,b])=>this.s>=a&&this.s<b)
    if(weak&&weak[2]===side){
     const roll=rng(this.seed^Math.imul(weak[0]+this.railCount++,0x9e3779b1))()
     if(roll<failureChance(this.v,this.heading)){
@@ -393,15 +415,16 @@ export class Run{
   if(this.cup)sabotage(this)
   this.slideTick(dt);this.traffic(dt)
   if(this.cup)moveStar(this,dt)
-  const grade=route(this.s).grade,turn=curvature(this.s),type=roadKind(this.s),grip=surfaceInfo[type][1]
+  const {dir,physical}=this.path,u=this.u
+  const grade=dir*route(u).grade,turn=this.curve(this.s),type=roadKind(u),grip=surfaceInfo[type][1]
   let old=this.v
   const steer=Number(!!k.right)-Number(!!k.left)
   this.pressure=clamp(this.pressure+dt*(k.down?3.35:-5))
   if(this.auto){
-   let target=min(18.65-6.5*ease(.005,.024,abs(curvature(this.s+19))),surfaceInfo[type][4])
-   if(town(this.s+26)>.05)target=min(target,10.85)
-   if(tunnel(this.s,32)||bridge(this.s,40))target=min(target,13)
-   for(let c of bends)target=min(target,18.6-10.3*ease(116,59,abs(this.s+6-c)))
+   let target=min(18.65-6.5*ease(.005,.024,abs(this.curve(this.s+19))),surfaceInfo[type][4])
+   if(town(u+dir*26)>.05)target=min(target,10.85)
+   if(tunnel(u,32)||bridge(u,40))target=min(target,13)
+   for(let c of this.path.bends)target=min(target,18.6-10.3*ease(116,59,abs(this.s+6-c)))
    for(let c of this.fleet)if(c.dir===1&&c.s>this.s)target=min(target,c.v+.48*(c.s-this.s-extent(c)-12))
    if(this.hazard&&abs(this.s-this.hazard.s)<80)target=min(target,10)
    target=max(0,min(target,Math.sqrt(max(0,END-this.s)*7.2)))
@@ -426,7 +449,7 @@ export class Run{
   const speed=abs(this.v),rate=clamp(1-this.d*turn,.89,1.11)
   this.wheel=smooth(this.wheel,steer,steer?8.6:12)
   const next=clamp(this.s+dt*this.v*cos(this.heading)/rate,0,END)
-  const curve=route(next).a-route(this.s).a
+  const curve=route(physical(next)).a-route(u).a
   if(this.auto){
    const x=this.hazard&&this.hazard.kind!=='gravel'?this.s-this.hazard.s:Infinity
    const lane=-2.03+4.1*ease(-87,-48,x)*ease(40,9,x)
@@ -462,7 +485,7 @@ export class Run{
   if(this.result)return this.result
   this.steer=smooth(this.steer,clamp(this.auto?turn*17:this.wheel,-1,1),7)
   const drift=clamp(turn*this.v*this.v,-13,13),travel=clamp(speed/14)
-  const front=type===4?patch(this.s+3.04):0,rear=type===4?patch(this.s-2.8):0
+  const front=type===4?patch(u+dir*3.04):0,rear=type===4?patch(u-dir*2.8):0
   this.shock=max(0,this.shock-dt)
   const kick=sin((.39-this.shock)*23)*this.shock*(.20+.31*clamp(speed/12))
   this.jolt=(front+rear)*.083*travel+kick
@@ -483,7 +506,7 @@ export class Run{
    if(this.timed)this.clock=grant+this.lastCarry
    this.pending=!this.auto
    if(this.pending){
-    this.s=km[this.stage];this.v=this.heading=this.wheel=this.vx=this.roll=this.pitch=this.shake=this.rail=this.jolt=0
+    this.s=this.path.km[this.stage];this.v=this.heading=this.wheel=this.vx=this.roll=this.pitch=this.shake=this.rail=this.jolt=0
     this.d=-2.03;this.started=false
     this.clearBay()
    }

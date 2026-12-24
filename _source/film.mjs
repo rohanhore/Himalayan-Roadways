@@ -1,5 +1,7 @@
 // Local regression shortcuts only. The release removes this entire import.
 export function tests({startCup,page,begin,change,run,step,render}){
+ window.testFrame=render
+ window.hrqa={run,step,page,begin,change}
  const nav=document.createElement('div')
  nav.style='position:fixed;bottom:0;left:0;background:#000b;color:white;z-index:6;font:13px monospace'
  document.body.append(nav)

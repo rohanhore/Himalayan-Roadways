@@ -1,12 +1,13 @@
 import * as T from 'three'
 import {Batch,decal} from './mesh.mjs'
 import {at,route,ease,lerp} from './drive.mjs'
+import nightInfo from './overnight/route.json' with {type:'json'}
 import {inns,town,bridge,tunnel,plazas,temples,bridges,caves,pairs,openSide,bends,km,hindi,towns,damU} from './road.mjs'
 const {PI,cos,sin,abs}=Math
 const wood=0x58371f,ochre=0xe99421,iron=0x374142,cream=0xffedd0
 const shops=[
  ['चाय','HOT CHAI'],['पहाड़ी ढाबा','PAHADI DHABA'],['सेब','FRESH APPLES'],['दवा','CHEMIST'],['परिवहन','BUS BOOKING'],['ऊन','HILL WOOLLENS'],['फल','FRUIT MART'],['मिठाई','SWEET HOUSE'],['टायर','TYRE REPAIR'],['भोजनालय','BHOJANALAYA'],['किराना','GENERAL STORE'],['चाय घर','TEA HOUSE'],['होटल','HOTEL SNOW VIEW'],['सेब मंडी','APPLE MARKET'],['बस अड्डा','BUS STAND'],['पेट्रोल','FUEL POINT'],['किन्नौर','KINNAUR HANDLOOM']]
-export function places({lo,hi,turf,blocks,glass,bulbs,stone,flags,unit,sign,poster,pick,rnd,lamps,falls}){
+export function places({night,lo,hi,turf,blocks,glass,bulbs,stone,flags,unit,sign,poster,pick,rnd,lamps,falls}){
  const contains=s=>s>=lo&&s<hi
  const add=(s,d,y,a,b,c,col,ry=0,rx=0,rz=0,batch=blocks)=>batch.box(...at(s,d,y),a,b,c,col,ry-route(s).a,rx,rz)
  const beam=(s,d,h,t,e,g,w,c,b=blocks)=>b.beam(at(s,d,h),at(t,e,g),w,w,c)
@@ -58,7 +59,7 @@ export function places({lo,hi,turf,blocks,glass,bulbs,stone,flags,unit,sign,post
   }
   if(id===8)for(let j=0;j<4;j++)blocks.cylinder(...local(-side*4.43,.17+j*.28,2.53),.55,.267,.55,0x1f1e1c)
   const l=shops[id],bg=pick(['#982e1a','#185755','#1b4581','#922332','#5c3427'])
-  poster(...l,bg,3.43,1.49,local(-side*1.64,2.51,3.944),yaw)
+  poster(...l,bg,3.43,1.49,local(-side*1.64,2.51,night?-3.944:3.944),yaw+(night?PI:0))
   poster(...l,bg,3.71,1.59,local(-side*4.78,3.69,-.13),yaw-side*PI/2)
   put(-side*4.2,2.71,.56,.1,.09,1.69,0xffdc87,0,bulbs)
   if(rnd()<.85)people(s+rnd()*3-1.5,side*(4.95+rnd()*.42))
@@ -144,9 +145,9 @@ export function places({lo,hi,turf,blocks,glass,bulbs,stone,flags,unit,sign,post
   part(-.67,6.51,0,4.43,.77,33.22,red)
   part(-4.9,6.14,0,.23,.34,34.8,cream)
   poster('राजकीय विद्यालय','GOVT. SCHOOL','#105366',6.52,2.04,pt(-4.99,5.81,0),yaw-PI/2)
-  poster('विद्यालय','HILL SCHOOL','#105366',4.08,1.68,pt(-.8,3.34,16.74),yaw)
+  poster('विद्यालय','HILL SCHOOL','#105366',4.08,1.68,pt(-.8,3.34,night?-16.74:16.74),yaw+(night?PI:0))
   for(let i=0;i<9;i++)unit(852,3.47-.87*i,.018,.43,.019,3.15,0xf2ddab,0,Math.atan(route(852).grade))
-  post(825,-5.79,'स्कूल क्षेत्र','SCHOOL   •   20','#915119')
+  post(night?914:825,night?5.79:-5.79,'स्कूल क्षेत्र','SCHOOL   •   20','#915119')
   for(let i=0;i<10;i++)people(859+rnd()*27,5.04+rnd()*.45,undefined,0x76b8de,.76)
   for(let i=0;i<15;i++){
    let s=835+3.54*i
@@ -219,7 +220,7 @@ export function places({lo,hi,turf,blocks,glass,bulbs,stone,flags,unit,sign,post
    put(u,w,12,2.08,1.07,.23,iron)
    for(let j=-2;j<=2;j++)for(let v of [11.78,12.21])put(u+j*.373,w-.11,v,.314,.32,.11,cream)
   }
-  post(2534,-5.51,'खेल मैदान','CRICKET GROUND','#1f5546')
+  post(night?2600:2534,-5.51,'खेल मैदान','CRICKET GROUND','#1f5546')
  }
  for(let [c,r,side] of plazas){
   if(c+r+40<lo||c-r-40>=hi)continue
@@ -230,6 +231,7 @@ export function places({lo,hi,turf,blocks,glass,bulbs,stone,flags,unit,sign,post
     let s=c+n*13
     if(c===1480||c===876&&(k>0||n<1)||c===2575&&n===0)continue
     if(!contains(s)||shrine&&abs(n)<2)continue
+    if(night&&(c===9480&&abs(n)<3||c===5420||c===17623&&abs(n)<2||c===368&&abs(n)<2))continue
     if(c===75&&k===1&&s<83||c===20960&&k<0&&s>20920||c===9978&&k>0&&n>=0&&n<=4||inns.some(x=>x&&x[0]===c)&&k<0&&n===0)continue
     let main=c===75||c===368||c===9978||c===18930
     let id=c===6530||c===7690?pick([2,13,0]):c===20960?pick([11,12,16]):c===12986?pick([1,9,0,11]):c===10960?pick([8,8,1,15]):main?pick([0,1,3,4,5,6,7,8,10,11,12]):pick([0,1,2,6,9,10,11,12])
@@ -307,7 +309,7 @@ export function places({lo,hi,turf,blocks,glass,bulbs,stone,flags,unit,sign,post
   unit(s,11.21*e,2.14,.29,4.17,19.65,0xc28b3e)
   unit(s,10.22*e,.54,1.21,1.07,16.4,0x69513d)
   for(let j=0;j<12;j++)people(s+rnd()*15-7.4,e*(5.23+rnd()*3.61))
-  sign(s-9.89,8.91*e,3.44,4.39,'बस अड्डा',s===12?'SHIMLA':s===10007?'RAMPUR':'KALPA','#9f351c')
+  sign(s+(night?9.89:-9.89),8.91*e,3.44,4.39,'बस अड्डा',s===12?'SHIMLA':s===10007?'RAMPUR':'KALPA','#9f351c')
  }
  for(let [c,w,dir] of bridges)if(contains(c)){
   let n=w>100?12:8,color=w>100?0x9e4936:0x426769
@@ -329,26 +331,86 @@ export function places({lo,hi,turf,blocks,glass,bulbs,stone,flags,unit,sign,post
    if(!(j%3))lamp(s,4.78,true)
   }
  }
- for(let i=1;i<km.length;i++){
-  const s=km[i]-(i===7?168:176)
-  if(contains(s))post(s,-5.3,hindi[i],towns[i].toUpperCase()+'   ↑')
+ for(let j=1;j<km.length;j++){
+  const i=night?7-j:j,s=km[i]+(night?1:-1)*(j===7?168:176)
+  if(contains(s))post(s,night?5.36:-5.3,hindi[i],towns[i].toUpperCase()+'   ↑')
  }
  function post(s,d,h,en,col='#145646'){
   for(let k of [-1,1])unit(s,d+k,1.42,.085,3.02,.09,iron)
-  sign(s-.083,d,2.68,3.26,h,en,col)
+  sign(s+(night?.083:-.083),d,2.68,3.26,h,en,col)
  }
+ if(night){
+  for(const [s,d,h,en,col] of [
+   [20927,5.33,'शिमला','SHIMLA   ↑'],[20752,5.32,'मंदिर','KALPA TEMPLE','#a1392b'],
+   [19364,5.3,'ढाबा','HOT THUKPA','#8b3143'],[18070,5.4,'रोपवे','VALLEY ROPEWAY'],
+   [16602,5.3,'करछम','KARCHAM BRIDGE'],[15692,5.3,'शैल मार्ग','ROCK GALLERY'],
+   [15232,5.28,'झरना','WATERFALL'],[14414,5.3,'तरांडा माता','TARANDA MATA','#8d371f'],
+   [14047,5.35,'सुरंग','TUNNEL   ↑'],[10681,5.31,'सतलुज','SUTLEJ BRIDGE'],
+   [9610,5.4,'सेब मंडी','NIGHT MARKET','#8b3143'],[7987,5.35,'हॉर्न दें','BLOW HORN','#8d371f'],
+   [5544,-5.25,'सूर्योदय','DAWN LOOKOUT','#834031'],[4060,5.35,'मंदिर','FOREST TEMPLE'],
+   [422,5.4,'चाय','MORNING CHAI','#953236'],[39,5.17,'शिमला','SHIMLA  •  STOP']
+  ])if(contains(s))post(s,d,h,en,col)
+  for(let c of bends)if(contains(c+108))post(c+108,5.33*openSide(c+108),'तीखा मोड़','HAIRPIN   •   60 M','#8d371f')
+  // A fruit exchange, a night tea stand and a breakfast counter.
+  const stalls=[[17623,1,'गरम चाय','NIGHT CHAI',0x634592],[9480,1,'सेब मंडी','APPLE MARKET',0xae3941],[368,1,'चाय घर','FIRST CHAI',0x255f68]]
+  for(const [c,e,label,english,roof] of stalls)if(contains(c)){
+   const market=c===9480,n=market?2:1
+   for(let j=-n;j<=n;j++){
+    const s=c+j*9.2,d=e*8.63
+    unit(s,d,.09,5.71,.25,8.91,0x785c48)
+    unit(s,d+2.33,1.56,.17,3.1,8.63,0x66432c)
+    for(let u of [-3.97,3.97])for(let k of [-2.19,2.19])unit(s+u,d+k,1.69,.14,3.51,.14,wood)
+    for(let b=-8;b<=8;b++)unit(s+b*.52,d-.22,3.38,6.06,.135,.537,b%2?roof:cream,0,0,.065)
+    unit(s,d-1.66,.72,.94,.98,7.57,0xb07349)
+    unit(s,d-1.66,1.239,1.14,.13,7.84,cream)
+    for(let b=-3;b<=3;b++){
+     const m=s+b*.99
+     add(m,d-2.25,2.9,.17,.165,.17,b%2?0xffc97d:0xfff4bd,0,0,0,bulbs)
+     if(market){
+      for(let x of [-.41,.41])unit(m,d-1.66+x,1.399,.062,.19,.91,0x81442c)
+      for(let a of [-1,0,1])for(let h of [-1,0,1])blocks.rock(...at(m+a*.258,d-1.66+h*.233,1.47+.08*rnd()),.135,.145,.136,b%3?0xc22824:0xb4c451)
+     }else{
+      blocks.cylinder(...at(m,d-1.71,1.505),b%2?.14:.22,.39,b%2?.14:.22,0xb4bdb0)
+      blocks.cylinder(...at(m,d-1.71,1.723),.21,.05,.22,0xd7d2be)
+     }
+    }
+    sign(s+4.3,d,2.39,3.3,label,english,market?'#88283f':'#144c61')
+    people(s+1.9,d-.47,at(s+1.9,d-.47,.24),market?0x6585c8:0xc65c25)
+    people(s-2.04,5.33)
+    lamps.push({s,pt:at(s,6.87,2.75),power:1.53})
+   }
+  }
+  if(contains(5420)){
+   // Timber deck, stone parapet, benches and a row of brass telescopes.
+   for(let i=-20;i<=20;i++)unit(5420+i*.66,-10,.16,9.4,.32,.64,i%2?0x9c6945:0x875739)
+   for(let i=-5;i<=5;i++)unit(5420+i*2.6,-14.29,.89,.15,1.45,.15,wood)
+   for(const h of [.75,1.468])beam(5407,-14.29,h,5433,-14.29,h,.15,wood)
+   for(let j of [-9,0,9]){
+    const m=5420+j
+    unit(m,-8.24,.68,.86,.177,3.3,wood)
+    for(const k of [-1,1])unit(m+k,-8.24,.46,.55,.54,.13,iron)
+    blocks.cylinder(...at(m,-13,1),.09,1.49,.09,iron)
+    blocks.cylinder(...at(m,-13,1.87),.129,1.36,.18,0xc09643,-route(m).a,0,1.46)
+    people(m+1.69,-12.4,at(m+1.69,-12.4,.33))
+   }
+   pennants(5428,10.1)
+   sign(5433,-10,2.33,4.02,'सूर्योदय','DAWN LOOKOUT','#5f3460')
+   for(let d of [-11.54,-8.46])unit(5433,d,1.38,.16,2.52,.16,wood)
+  }
+ }else{
  for(let [s,d,h,en,color] of [[116,5.31,'कल्पा','KALPA   ↑'],[557,-5.52,'कुफरी','KUFRI   ↑'],[3827,-5.48,'मंदिर','MANDIR  •  150 M','#962a1a'],[6404,-5.34,'सेब मंडी','APPLE MARKET'],[7090,5.21,'हॉर्न दें','BLOW  HORN','#9b3328'],[9366,-5.5,'सतलुज','SUTLEJ  VALLEY'],[10397,-5.33,'रामपुर','RAMPUR  BRIDGE'],[10903,5.4,'टायर','TYRE  REPAIR','#822b19'],[12843,5.4,'ढाबा','DHABA   ↑','#932924'],[13631,5.33,'सुरंग','TUNNEL   ↑'],[14151,5.3,'मंदिर','TARANDA  MATA'],[14512,5.51,'धीरे चलें','ROAD WORKS','#9c2e19'],[16289,5.3,'सांगला','SANGLA   →'],[16612,-5.2,'कल्पा','KALPA  ↑'],[18680,-5.37,'रिकांग पिओ','RECKONG PEO'],[20996,5.2,'कल्पा','KALPA   •   STOP']])if(contains(s))post(s,d,h,en,color)
  for(let c of bends)if(contains(c-108))post(c-108,5.33*openSide(c-108),'तीखा मोड़','HAIRPIN   •   60 M','#8d371f')
+ }
  for(let j=0;j<21;j++){
   let s=j*1000+248
   if(!contains(s))continue
   let d=openSide(s)*4.84
   unit(s,d,.4,.74,.92,.42,cream);unit(s,d,.965,.75,.252,.43,ochre)
-  sign(s-.217,d,.46,.71,'कल्पा','KALPA  '+(21-j),'#ffefce','#292614')
+  sign(s+(night?.217:-.217),d,.46,.71,night?'शिमला':'कल्पा',night?'SHIMLA  '+Math.round(s/1000):'KALPA  '+(21-j),'#ffefce','#292614')
  }
  // Spillway, inspection catwalk and service gates above the fast water.
  if(contains(16301)){
-  const a=-271.80,b=46.44,z=-damU+4
+  const a=night?-110.73:-271.80,b=night?71.92:46.44,z=-(night?nightInfo.damU:damU)+4
   blocks.box(a,b-8.71,z,106,23.62,9.85,0x766f63)
   blocks.box(a,b+3.75,z,106,1.47,8.13,0xada89b)
   for(let e of [-1,1]){

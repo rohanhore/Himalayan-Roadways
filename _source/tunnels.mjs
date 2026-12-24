@@ -4,7 +4,7 @@ import {Batch} from './mesh.mjs'
 const {PI,cos,sin,abs}=Math
 // Loft each bore and its mountainside over the same curved, graded centreline.
 // Consecutive scenery tiles sample the same endpoint on their shared section.
-export function tunnels({lo,hi,root,material,blocks,unit,bulbs,lamps,sign}){
+export function tunnels({night,lo,hi,root,material,blocks,unit,bulbs,lamps,sign}){
  const stone=new Batch(),lining=new Batch()
  const N=24
  for(const [begin,end] of caves){
@@ -112,7 +112,7 @@ export function tunnels({lo,hi,root,material,blocks,unit,bulbs,lamps,sign}){
     unit(s,5.53*k,2.3,1.08,4.72,1.37,0xc6bcaa)
     for(let j=0;j<7;j++)unit(s+normal*.711,5.54*k,.39+j*.47,.83,.47,.08,j%2?0x252421:0xefad35)
    }
-   if(s===begin)sign(s-.6,0,8.89,3.65,gallery?'शैल मार्ग':'सुरंग',gallery?'ROCK GALLERY':'TUNNEL   •   30','#175143')
+   if(s===(night?end:begin))sign(s+normal*.6,0,8.89,3.65,gallery?'शैल मार्ग':'सुरंग',gallery?'ROCK GALLERY':'TUNNEL   •   30','#175143')
   }
  }
  for(const b of [stone,lining]){

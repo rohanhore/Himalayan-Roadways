@@ -5,7 +5,8 @@ globalThis.ASSETS=JSON.parse(fs.readFileSync('../index.html','utf8').split('cons
 const {at,unpack,route,curvature}=await import('./drive.mjs')
 const {roadside}=await import('./roadside.mjs')
 const {vehicle}=await import('./vehicle.mjs')
-await unpack()
+const night=process.argv.includes('--overnight')
+await unpack(night)
 const ctx=new Proxy({createImageData:(w,h)=>({data:new Uint8Array(w*h*4)}),createLinearGradient:()=>({addColorStop(){}})}, {get:(t,k)=>t[k]??(()=>{})})
 globalThis.document={createElement:()=>({getContext:()=>ctx})}
 const scene=new T.Scene(),rock=new T.Texture(),coach={value:new T.Vector4()},clock={value:0}
@@ -34,8 +35,9 @@ function attach(o){
  scene.add(o);return o
 }
 const drop=o=>{scene.remove(o);o.traverse(m=>m.geometry?.dispose())}
-const stream=roadside(scene,rock,clock,coach,attach,drop,false)
-for(let s=0;s<=21000;s+=10){
+const stream=roadside(scene,rock,clock,coach,attach,drop,false,undefined,night)
+for(let m=0;m<=21000;m+=10){
+ const s=night?21000-m:m
  let now=performance.now(),items=stream.load(s,new T.Vector3(...at(s,-2.1)))
  ms.push(performance.now()-now)
  assert(items.length>0)
@@ -65,7 +67,7 @@ for(let k of ['car','taxi','bus','lorry']){
 
 // Render each pickup state with real Three.js geometry and a lightweight
 // canvas proxy. This catches failures missed by the races without a renderer.
-{
+if(!night){
  const {stands}=await import('./stands.mjs')
  const {entry,accept}=await import('./contest.mjs')
  const {Run}=await import('./drive.mjs')

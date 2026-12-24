@@ -1,7 +1,7 @@
 import {towns,km} from './road.mjs'
 export function split(r,finish=false){
  const prev=r.splits.at(-1),stop=r.stage+(finish?1:0)
- return {stop,from:prev?km[prev.stop]:r.origin,elapsed:r.elapsed,hits:r.hits,passes:r.passes,
+ return {stop,from:prev?r.path.km[prev.stop]:r.origin,elapsed:r.elapsed,hits:r.hits,passes:r.passes,
   seconds:r.elapsed-(prev?.elapsed||0),impacts:r.hits-(prev?.hits||0),
   overtakes:r.passes-(prev?.passes||0),control:r.auto?'Tour':'Light',
   clock:r.timed?r.clock:null,hp:r.hp}
@@ -47,7 +47,7 @@ export function tripLog($){
    if(!set.length)continue
    const title=document.createElement('strong');title.textContent=caption;table.append(title)
    add(['Stop','Time','Hits','Passes','Steering'])
-   for(const q of set)add([towns[q.stop],stamp(q.seconds),q.impacts,q.overtakes,q.control],q.from)
+   for(const q of set)add([(set===rows?r.path.towns:towns)[q.stop],stamp(q.seconds),q.impacts,q.overtakes,q.control],q.from)
   }
   if(rows.length||history.length)table.append('Times include the previous dhaba stop. Impacts and passes are per leg.')
   $('clearRuns').hidden=!history.length

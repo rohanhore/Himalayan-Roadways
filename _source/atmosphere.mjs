@@ -1,4 +1,4 @@
-import {canopyMap,forestWeather,forestShader} from './forest.mjs'
+import {forestWeather,forestShader} from './forest.mjs'
 import * as T from 'three'
 import {clamp,ease,at,route} from './drive.mjs'
 import {band,caves} from './road.mjs'
@@ -6,6 +6,8 @@ const environment=`
 uniform sampler2D peaks;
 uniform float hazeTime;
 uniform vec4 weather;
+uniform float homebound;
+uniform float nightArc;
 uniform vec4 probe;
 uniform vec4 lights[5];
 uniform vec3 sunAxis;
@@ -50,13 +52,28 @@ vec3 panorama(vec3 v){
  vec2 point=vec2(a*3.14159,h)*325.;
  float star=fract(sin(dot(floor(point),vec2(127.1,311.7)))*43758.5453);
  c+=vec3(.92,.93,1.)*smoothstep(.992,1.,star)*(1.-smoothstep(.045,.39,length(fract(point)-.5)))*smoothstep(.21,.425,h)*pow(weather.y,3.);
- float moon=max(0.,dot(v,normalize(vec3(-.294,.367,-1.))));
+ vec3 lunar=homebound>.5?vec3(.30-nightArc*.66,.238+.13*sin(nightArc*3.14159),1.):vec3(-.294,.367,-1.);
+ float moon=max(0.,dot(v,normalize(lunar)));
  c+=vec3(.76,.84,1.)*(smoothstep(.99977,.99995,moon)+.1*pow(moon,214.))*weather.y;
+ if(homebound>.5){
+  // Indigo, the first scatter of rose light on the ridge, then the sun.
+  float lift=smoothstep(.40,.94,nightArc);
+  float bandGlow=.18+.82*pow(u,4.);
+  float line=1.-smoothstep(.012,.38,abs(h-.097));
+  float belt=sin(3.14159*lift);
+  vec3 twilight=vec3(.096,.076,.163)*smoothstep(.05,.32,h)+vec3(.456,.165,.108)*line*bandGlow;
+  c+=twilight*belt*.61;
+  c+=vec3(.123,.192,.31)*pow(moon,18.)*weather.y;
+  float snow=smoothstep(.47,.96,p.r)*smoothstep(.015,.14,h)*(1.-smoothstep(.33,.46,h));
+  c+=vec3(.032,.047,.064)*weather.y*snow;
+  c=mix(c,c*vec3(.85,.88,1.)+vec3(.053,.058,.096),.25*weather.y);
+  c+=vec3(.39,.426,.52)*smoothstep(.9945,1.,star)*(1.-smoothstep(.08,.32,length(fract(point)-.5)))*smoothstep(.11,.22,h)*weather.y;
+ }
  return c;
 }`
 export function lightWorld(scene,renderer,small,sky,clock,coach){
  const atmosphere=environment+'\n#define FOREST_STEPS '+(small?10:18)+'\n'+forestShader
- const forest={value:new T.Vector3()},crown={value:canopyMap()}
+ const forest={value:new T.Vector3()},crown={value:null}
  const sun=new T.DirectionalLight(0xffdfaa,2.52),hemi=new T.HemisphereLight(0xcbe4ff,0xf0d3a4,1.56)
  sun.castShadow=true
  let span=small?1024:3072
@@ -67,7 +84,7 @@ export function lightWorld(scene,renderer,small,sky,clock,coach){
  scene.fog=new T.FogExp2(0xafc3c9,.00155)
  sky.wrapS=T.MirroredRepeatWrapping;sky.wrapT=T.ClampToEdgeWrapping
  const weather={value:new T.Vector4()},sunAxis={value:new T.Vector3()},lampAim={value:new T.Vector3()},lights={value:Array.from({length:5},()=>new T.Vector4())}
- const uniforms={forest,crown,peaks:{value:sky},hazeTime:clock,weather,probe:coach,sunAxis,lampAim,lights}
+ const uniforms={homebound:{value:0},nightArc:{value:0},forest,crown,peaks:{value:sky},hazeTime:clock,weather,probe:coach,sunAxis,lampAim,lights}
  const dome=new T.Mesh(new T.SphereGeometry(3540,48,24),new T.ShaderMaterial({
   side:T.BackSide,depthWrite:false,uniforms,
   vertexShader:'varying vec3 ray;void main(){ray=position;gl_Position=projectionMatrix*viewMatrix*vec4(position+cameraPosition,1.);}',
@@ -92,6 +109,11 @@ export function lightWorld(scene,renderer,small,sky,clock,coach){
  float movingShade=1.-smoothstep(-.38,.76,sin(.037*here.x-hazeTime*.066)+.68*sin(.029*here.z+hazeTime*.119));
  vec3 baseCol=gl_FragColor.rgb;
  float darkness=max(weather.y,weather.z);
+ if(homebound>.5){
+  float haze=sin(3.14159*smoothstep(.4,.94,nightArc));
+  gl_FragColor.rgb+=vec3(.031,.041,.078)*weather.y;
+  gl_FragColor.rgb+=vec3(.064,.023,.041)*haze;
+ }
  if(forest.z>0.&&rangeM<125.){
   float hole=sunOpening(here);
   float leafShade=forest.z*(1.-smoothstep(60.,125.,rangeM));
@@ -127,6 +149,13 @@ export function lightWorld(scene,renderer,small,sky,clock,coach){
  vec3 airColor=mix(vec3(.57,.69,.766),vec3(1.,.837,.63),.088+.72*pow(lightDir,4.));
  airColor=mix(airColor,vec3(.818,.499,.37)+vec3(.16,.09,.018)*lightDir,weather.x);
  airColor=mix(airColor,vec3(.14,.183,.28),weather.y);
+ if(homebound>.5){
+  float haze=sin(3.14159*smoothstep(.4,.94,nightArc));
+  airColor+=haze*vec3(.18,.076,.105);
+  float low=1.-smoothstep(-36.,35.,here.y-probe.y);
+  float veil=low*smoothstep(60.,520.,rangeM);
+  air+=.46*veil*(1.-air);
+ }
  gl_FragColor.rgb=mix(gl_FragColor.rgb,airColor,air*.70);
  if(rangeM>430.){
   gl_FragColor.rgb=mix(gl_FragColor.rgb,linearToOutputTexel(vec4(panorama(rayDir),1.)).rgb,smoothstep(430.,1020.,rangeM));
@@ -145,31 +174,41 @@ export function lightWorld(scene,renderer,small,sky,clock,coach){
  }
  let shadowS=-5000
  const orange=new T.Color(0xff914b),warm=new T.Color(0xffdfaa),day=new T.Color(0xcbe4ff),night=new T.Color(0x809ee3),floor=new T.Color(0xf0d3a4),dark=new T.Color(0x637196)
- function update(s,nodes){
-  const golden=ease(6700,15300,s),blue=ease(14550,19000,s),deep=ease(16700,20250,s)
+ function update(s,nodes,nightDrive=false){
+  const dir=nightDrive?-1:1
+  uniforms.nightArc.value=nightDrive?1-s/21000:0
+  const golden=nightDrive?.24+.76*ease(0,4300,s):ease(6700,15300,s)
+  const blue=nightDrive?ease(2370,8850,s):ease(14550,19000,s)
+  const deep=nightDrive?ease(6800,12800,s):ease(16700,20250,s)
   let tunnel=Math.max(...caves.map(([a,b])=>band(s,a+8,b-8,15)*(a===caves[1][0]?.58:1)))
   forestWeather(forest,s,clock.value)
+  if(nightDrive)forest.value.y*=1.09-.77*blue
   weather.value.set(golden,blue,tunnel,band(s,3620,4320,590))
-  const v=sunAxis.value.set(-.84,.37-.277*golden-.172*blue,-.5).normalize()
-  const a=route(s+12)
-  lampAim.value.set(Math.sin(a.a),a.grade,-Math.cos(a.a))
+  const v=nightDrive?sunAxis.value.set(-.35,.298-.46*ease(0,7400,s),.94).normalize():sunAxis.value.set(-.84,.37-.277*golden-.172*blue,-.5).normalize()
+  const a=route(s+dir*12)
+  lampAim.value.set(dir*Math.sin(a.a),dir*a.grade,-dir*Math.cos(a.a))
   sun.color.copy(warm).lerp(orange,golden)
   sun.intensity=(2.52-.31*golden)*(1-.964*blue)*(1-.978*tunnel)
+  if(nightDrive)sun.intensity*=.95-.14*blue
   sun.intensity*=1.-forest.value.x*.27+forest.value.y*.24
   hemi.color.copy(day).lerp(night,blue)
   hemi.groundColor.copy(floor).lerp(dark,blue)
-  hemi.intensity=(1.54-.48*golden-.51*blue-.075*deep)*(1-.9*tunnel)
+  hemi.intensity=(1.54-.48*golden-.51*blue-.075*deep+(nightDrive?.12*blue:0))*(1-.9*tunnel)
   if(Math.abs(shadowS-s)>83){
    const anchor=Math.round(s/80)*80
-   let c=sun.target.position.fromArray(at(anchor+26,0,8))
+   let c=sun.target.position.fromArray(at(anchor+dir*26,0,8))
    sun.position.copy(c).addScaledVector(v,624)
    shadowS=anchor;renderer.shadowMap.needsUpdate=true
   }
   let near=[]
   for(const o of nodes)if(o.visible&&o.userData.lamps)for(const l of o.userData.lamps)if(Math.abs(l.s-s)<160)near.push(l)
-  near.sort((a,b)=>Math.abs(a.s-s-16)-Math.abs(b.s-s-16))
+  near.sort((a,b)=>Math.abs(a.s-s-dir*16)-Math.abs(b.s-s-dir*16))
   lights.value.forEach((v,i)=>{let p=near[i];if(p)v.set(...p.pt,p.power*(p.flicker?.94+.06*Math.sin(clock.value*18)+.035*Math.sin(clock.value*4):1));else v.set(0,0,0,0)})
   return Math.max(blue,tunnel)
  }
- return {bind,update}
+ function switchLight(map,night){
+  crown.value=map;uniforms.homebound.value=Number(night)
+  shadowS=-5000
+ }
+ return {bind,update,switchLight}
 }

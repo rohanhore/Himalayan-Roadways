@@ -84,7 +84,7 @@ export function rockfall(scene,rock){
   const h=run?.hazard
   group.visible=!!h&&!run.parked
   if(!group.visible)return
-  const s=h.s,age=h.age,side=-openSide(s),light=h.kind==='gravel',major=h.kind==='works'
+  const {dir,physical}=run.path,s=physical(h.s),age=h.age,side=-openSide(s),light=h.kind==='gravel',major=h.kind==='works'
   const ambush=h.kind==='barricade'
   gate.visible=ambush;stones.visible=!ambush
   for(const sprite of dust)sprite.visible=!ambush
@@ -97,13 +97,13 @@ export function rockfall(scene,rock){
    return
   }
   equipment.visible=major
-  if(major){equipment.position.set(...at(s));equipment.rotation.y=-route(s).a}
+  if(major){equipment.position.set(...at(s));equipment.rotation.y=-route(s).a+(dir<0?PI:0)}
   for(let i=0;i<55;i++){
    const [u,v,w,q]=marks[i],size=light?.058+.154*q:i===0?1.29:i<6?.52+.32*w:.08+.38*q
    const phase=clamp((age-.68-u*1.55)/(1.61+v*.86))
    const a=(light?14:10)*(1-phase*phase)+abs(sin(phase*PI*3))*1.65*phase*(1-phase)
    const end=light?4.45-w*6.8:i===0?2.21:1.22+2.96*w
-   const d=side*(end+(9.7+3*v-end)*((1-phase)**2))
+   const d=(light?side:-dir)*(end+(9.7+3*v-end)*((1-phase)**2))
    const height=a+size*(light?.55:.72)
    dummy.position.set(...at(s+(u-.5)*(light?11:6.4),d,height))
    dummy.rotation.set(phase*8+u,phase*13+v,q*6)

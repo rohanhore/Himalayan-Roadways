@@ -29,15 +29,15 @@ export function traffic(scene){
     tag.visible=true;tag.position.set(...at(u,d,4.27+w*.19));tag.scale.set(w,w*.30,1)
    }
   }
-  const s=home?9167:r.s,p=route(s)
+  const {dir,physical}=r.path,s=home?9167:r.u,p=route(s)
   for(let i=r.fleet.length;i<fleet.length;i++)fleet[i].group.visible=false
   for(const c of r.fleet){
    if(!fleet[c.id]){const m=vehicle(c.kind,c.id);scene.add(m.group);fleet[c.id]=m}
-   const o=fleet[c.id],u=c.s
+   const o=fleet[c.id],u=physical(c.s)
    if(home||u< -55||u>21085||Math.abs(u-s)>1030){o.group.visible=false;continue}
    let q=route(u)
    o.group.visible=Math.hypot(p.x-q.x,p.z-q.z)<445
-   if(o.group.visible)o.move(u,c.d,c.dir>0?0:Math.PI,c.brake,c.yieldFor>0&&Math.floor(3.2*r.elapsed)%2===0)
+   if(o.group.visible)o.move(u,c.d*dir,c.dir*dir>0?0:Math.PI,c.brake,c.yieldFor>0&&Math.floor(3.2*r.elapsed)%2===0,0,0,dir<0)
   }
   for(let o of stationary)o.m.group.visible=Math.abs(s-o.s)<460
  }

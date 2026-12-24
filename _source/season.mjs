@@ -143,21 +143,21 @@ export function petals(scene,small,trees){
  })
  // Every particle is tied to a nearby canopy, even if the bus reverses.
  const sources=trees.filter(x=>x.petals).map((tree,i)=>({...tree,slot:i%6}))
- return (s,t,v)=>{
+ return (s,t,v,dir=1)=>{
   let count=0
   for(const src of sources){
-   if(src.s<s-24||src.s>s+53)continue
+   if((src.s-s)*dir< -24||(src.s-s)*dir>53)continue
    for(let j=src.slot;j<n&&count<n;j+=6){
     const [spread,angle,period,drift]=seeds[j]
     const phase=(t/period+angle+src.s)%1
     const gust=.5+.5*sin(.64*t+src.s*.082+angle*.15)
     const u=src.s+spread+phase*(3.1+spread)+1.35*sin(t*.84+angle)
-    const wake=clamp(v/18)*ease(4,-3,u-s)*ease(-15,-4,u-s)
+    const wake=clamp(v/18)*ease(4,-3,(u-s)*dir)*ease(-15,-4,(u-s)*dir)
     const d=src.d-Math.sign(src.d)*(1.1+phase*(1.8+6*gust+3.5*drift))+.74*cos(t*1.86+angle)+wake*1.1*sin(t*4+angle)
     const height=(src.h+src.scale*(3.6+drift))*(1-phase)+.04+wake*.8
     obj.position.set(...at(u,d,height))
     obj.rotation.set(phase*18+angle,angle+t*3.51,wake*2+phase*28)
-    const scale=(.045+.011*cos(angle))*ease(0,.15,phase)*ease(1,.88,phase)*ease(48,23,u-s)*ease(-19,-12,u-s)
+    const scale=(.045+.011*cos(angle))*ease(0,.15,phase)*ease(1,.88,phase)*ease(48,23,(u-s)*dir)*ease(-19,-12,(u-s)*dir)
     obj.scale.set(scale*.73,.005,scale*1.13)
     obj.updateMatrix();petals.setMatrixAt(count++,obj.matrix)
    }

@@ -17,12 +17,23 @@ def plaza(s,d=0):
  out=0
  for c,r,sign in plazas:out=np.maximum(out,ease(r+19,r+2,abs(s-c))*((sign*np.sign(d))>=0))
  return out
+import os
+overnight = os.environ.get('HR_OVERNIGHT')=='1'
 def drawing():
  s=S
  a=.46*sin(s/97)+.273*sin(s/45+.3)+.124*sin(s/22+2)+.266*sin(s/202+3.88)
  a+=.285*sin(s/39+1.15)*win(s,3000,5820,220)+.19*sin(s/25+.56)*win(s,11800,16100,230)
  g=np.interp(s,[-120,510,1600,2400,3050,3780,4700,5260,5900,6100,6770,8680,9660,9900,10500,11900,13000,13900,14650,15200,16400,17000,17850,18600,18880,19100,19500,20400,20900],[.015,.035,.067,.074,.025,.079,-.029,.067,.03,-.032,-.096,-.084,-.052,-.007,.018,.03,-.016,.066,-.052,.081,-.023,.031,.071,.038,.02,.075,.093,.067,.015])
  g+=.019*sin(s/48)+.015*cos(s/29)+.012*sin(.009*s)
+ if overnight:
+  # Keep the same settlements, approach the hairpins on fresh curves.
+  # Long swings high on the Kinnaur hillside, then two new riverbank
+  # sweeps and a higher ridge crossing above the orchards.
+  a=.42*sin(s/86+2.8)+.296*sin(s/51+1.7)+.155*sin(s/24-.7)+.257*cos(s/207+.75)
+  a+=.18*sin(s/32)*win(s,3100,5750,150)+.16*sin(s/29+1)*win(s,11000,15900,190)
+  g+=.022*sin(s/157)+.015*cos(s/93)-.014*cos(s/29)
+  g+=.014*win(s,3100,5050,160)-.015*win(s,6000,6800,60)
+  g=np.clip(g,-.107,.109)
  for c,r,side in plazas:
   a*=1-.83*win(s,c-r,c+r,52)
   g*=1-.865*win(s,c-r,c+r,45)
@@ -30,6 +41,7 @@ def drawing():
   ramp=blur(np.clip((s-l)/113+.5,0,1)-np.clip((s-r)/113+.5,0,1),19)
   mid=win(s,l+100,r-100,64)
   cur=sg*(ramp*pi-.11*mid+.105*sin(s/35)*mid+.14*sin((s-l)/37)*(1-ramp))
+  if overnight:cur+=sg*(.135*sin((s-l)/51)-.08)*mid
   f=win(s,l-282,r+215,121);a=a*(1-f)+cur*f
   g=g*(1-f)+sg*(.081+.013*cos(s/44)-.026*(np.exp(-((s-l)/55)**2)+np.exp(-((s-r)/54)**2)))*f
  for c,w,sign in bridges:

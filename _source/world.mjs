@@ -3,10 +3,11 @@ import {rockfall} from './slides.mjs'
 import {forestEdge} from './forest.mjs'
 import * as T from 'three'
 import {Batch,solid,decal,surface} from './mesh.mjs'
-import {data,at,route,clamp,rng,ease,unpack} from './drive.mjs'
+import {data,at,route,clamp,rng,ease,unpack,selectTerrain} from './drive.mjs'
 import {roadside} from './roadside.mjs'
 import {lightWorld} from './atmosphere.mjs'
-import {damU} from './road.mjs'
+import {canopyMap} from './forest.mjs'
+import {nightLife} from './return-life.mjs'
 const {sin,cos,PI}=Math
 async function texture(name){
  let t=await new T.TextureLoader().loadAsync('data:image/webp;base64,'+ASSETS[name])
@@ -14,11 +15,27 @@ async function texture(name){
 }
 const windows=new T.MeshLambertMaterial({vertexColors:true})
 windows.defines={GLASS_LIGHT:1}
-export async function world(scene,small,renderer){
+export async function world(main,small,renderer,progress=()=>{}){
  const [pine,rock,sky,apple,packed]=await Promise.all(['pine','rock','sky','apple'].map(texture).concat(unpack()))
- forestEdge(packed)
+ progress('Planting the valley…',.47)
+ await new Promise(r=>setTimeout(r,15))
  const clock={value:0},coach={value:new T.Vector4()}
- const {bind,update}=lightWorld(scene,renderer,small,sky,clock,coach)
+ const {bind,update,switchLight}=lightWorld(main,renderer,small,sky,clock,coach)
+ main.traverse(bind)
+ const layouts=[]
+ let active
+ // Keep one shader/light rig. Construct the second corridor only on demand.
+ function choose(night){
+  selectTerrain(night)
+  if(active===layouts[+night]&&active)return
+  if(active)main.remove(active.scene)
+  active=layouts[+night]??=build(night)
+  main.add(active.scene);switchLight(active.crown,night)
+ }
+ function build(night){
+ const scene=new T.Group()
+ forestEdge(night?dataBank:packed)
+ const crown=canopyMap(night)
  const g=new T.BufferGeometry(),position=data('land'),idx=data('tri')
  g.setAttribute('position',new T.BufferAttribute(position,3))
  g.setAttribute('shade',new T.BufferAttribute(data('shade'),1,true))
@@ -151,8 +168,9 @@ export async function world(scene,small,renderer){
  }
  function attach(o){o.traverse(bind);scene.add(o);return o}
  function drop(o){scene.remove(o);o.traverse(x=>x.geometry?.dispose())}
- const road=roadside(scene,rock,clock,coach,attach,drop,small,apple)
+ const road=roadside(scene,rock,clock,coach,attach,drop,small,apple,night)
  const drift=petals(scene,small,road.flowering),slide=rockfall(scene,rock)
+ const evening=night?nightLife(scene):null
  const birds=[]
  for(let i=0;i<7;i++){
   const geo=new T.BufferGeometry();
@@ -162,8 +180,8 @@ export async function world(scene,small,renderer){
  }
  scene.traverse(bind)
  let last=-5000,visible=[],lastRoad=-5000
- return (time,body,bearing,s,run)=>{
-  drift(s,time,run?.v||0);slide(run)
+ return {scene,crown,draw(time,body,bearing,s,run){
+  drift(s,time,run?.v||0,night?-1:1);slide(run)
   coach.value.set(body.x,body.y,body.z,bearing)
   clock.value=time
   if(Math.abs(s-last)>21){
@@ -194,13 +212,30 @@ export async function world(scene,small,renderer){
    last=s
   }
   if(Math.abs(s-lastRoad)>12){visible=road.load(s,body);lastRoad=s}
-  const dusk=update(s,visible)
+  const dusk=update(s,visible,night)
+  evening?.(s,time,dusk)
   road.tick(s,time,dusk,run)
   birds.forEach((o,i)=>{
    let a=.103*time+i*5;o.scale.setScalar(.89)
-   let p=route(s+109+i*27)
+   let p=route(s+(night?-1:1)*(109+i*27))
    o.position.set(p.x-54+cos(a)*(49+i*4),p.h+27+sin(a*3)*4+i*7,p.z-61*cos(i*3)+73*sin(a))
-   o.visible=s<17200;o.rotation.set(-.09,Math.PI-a,.19+.25*sin(a*2))
+   o.visible=night?s<5870:s<17200;o.rotation.set(-.09,Math.PI-a,.19+.25*sin(a*2))
   })
+ }}
+ }
+ let dataBank=null
+ choose(false)
+ progress('Warming up the engine…',.83)
+ return {
+  ready:night=>!!layouts[+night],
+  async prepareNight(){
+   dataBank=await unpack(true)
+   progress('Lighting the villages…',.57)
+   await new Promise(r=>setTimeout(r,24))
+   choose(true)
+   progress('Starting the night service…',.89)
+  },
+  choose,
+  draw(...args){active.draw(...args)}
  }
 }

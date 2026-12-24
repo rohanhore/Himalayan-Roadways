@@ -1,4 +1,5 @@
 import {entry,share,cash,extraFare,accept} from './contest.mjs'
+import {outbound,homeward,returnStarts} from './journey.mjs'
 import {briefings} from './brief.mjs'
 import {raceMenu,raceHud,raceSheet} from './wars-ui.mjs'
 import {Resolution} from './adaptive.mjs'
@@ -22,31 +23,34 @@ let radio,hornClip,engine,acc=0,showTill=0,loadOk=false,reverse=0,offset=0,follo
 const labels=['Scenic chase','Driver’s seat','Valley view','Road view'];
 const cab=$('cab'),view=$('view');
 const pos=new T.Vector3(),target=new T.Vector3(),up=new T.Vector3(0,1,0);
-const unit=(s,d,h)=>new T.Vector3().fromArray(at(s,d,h))
+const fixed=(s,d,h)=>new T.Vector3().fromArray(at(s,d,h))
 let feel=0,startAt=0;
 const stops=[[0,'Shimla'],[497,'Blossom road'],[796,'Hill school'],[1023,'First gravel'],[1414,'Roadside shrine'],[1810,'Kufri hairpins'],[2497,'Cricket ground'],[2880,'Kufri approach'],[3000,'Kufri'],[3500,'Deodar forest'],[3640,'Mist on the ridge'],[3900,'Forest temple'],[4040,'Sunlit bend'],[4370,'Cloud bank'],[6000,'Narkanda'],[6164,'Apple orchards'],[6815,'First descent'],[8060,'Sutlej bends'],[9134,'River lookout'],[9870,'Rampur bazaar'],[10000,'Rampur'],[10411,'Sutlej bridge'],[11876,'River road'],[12856,'Jeori approach'],[13000,'Jeori'],[13685,'Cliff tunnel'],[14240,'Taranda Mata'],[14620,'Gravel works'],[15056,'Cascade'],[15391,'Rock gallery'],[16000,'Karcham'],[16354,'Karcham bridge'],[17501,'Blue hour'],[19000,'Reckong Peo'],[19373,'Night climb'],[20563,'Kalpa village'],[20820,'Bus stand']]
 let water,gravel,engineGain=.24,hornGain=.68,lastBell=-100
 
 function arrange(dt){
- const home=mode==='menu',r=run,s=home?9167:r.s,d=home?-1.93:r.d,p=route(s);
+ const home=mode==='menu',r=run,s=home?9167:r.s,d=home?-1.93:r.d;
+ const path=r.path,{dir,physical,night}=path,x=physical(s),bearing=route(x).a+(night?PI:0)
+ const unit=(u,v,h)=>fixed(physical(u),v*dir,h)
+ const move=(u,v,turn,brake,signal=false,roll=0,pitch=0)=>hero.move(physical(u),dir*v,turn+(night?PI:0),brake,signal,roll,pitch,night)
  const lookBack=!!keys.back&&!home&&!r.fall;
  let speed=Math.abs(r.v),fov=53,tilt=0,pitch=0,yaw=0
  const damp=dt<0?1:1-Math.exp(-dt*4.7)
- const rough=roadKind(s),rattle=clamp(speed/16)*surfaceInfo[rough][2]
- let crossing=openSide(s);
- for(let c of [...bends,10530,16470])if(abs(s-c)<32)crossing=lerp(openSide(c-38),openSide(c+38),ease(c-32,c+32,s))
- const close=Math.max(...caves.map(([a,b])=>band(s,a-8,b+31,35)))
- const overhead=Math.max(close,...bridges.map(([c,w])=>band(s,c-w/2-15,c+w/2+30,47)))
+ const rough=roadKind(x),rattle=clamp(speed/16)*surfaceInfo[rough][2]
+ let crossing=dir*openSide(x);
+ for(let c of [...bends,10530,16470])if(abs(x-c)<32)crossing=dir*lerp(openSide(c-38),openSide(c+38),ease(c-32,c+32,x))
+ const close=Math.max(...caves.map(([a,b])=>band(x,a-(night?31:8),b+(night?8:31),35)))
+ const overhead=Math.max(close,...bridges.map(([c,w])=>band(x,c-w/2-(night?30:15),c+w/2+(night?15:30),47)))
  const look=(u,h)=>{const w=unit(u,0,h);return w}
- follow=lerp(follow,clamp((route(s+32).a-p.a),-.61,.61),damp);
+ follow=lerp(follow,clamp((route(x+32*dir).a-route(x).a),-.61,.61),damp);
  offset=lerp(offset,d,damp)
  const back=clamp(r.v*.09,-.33,2.25);
  const speedLift=clamp(speed/23);
- const focus=reveal(s)
+ const focus=reveal(x)
  const rise=(cam===0?((r.auto?.753:.2)*focus):cam===2?1:0)*(1-overhead);
  feel=lerp(feel,rise,dt<0?1:1-Math.exp(-dt*2.6))
  const roll=home?0:r.roll,bodySpin=home?0:r.heading
- hero.move(s,d,bodySpin,home?false:r.brake,false,roll,home?0:r.pitch)
+ move(s,d,bodySpin,home?false:r.brake,false,roll,home?0:r.pitch)
  hero.group.visible=home||(!lookBack&&cam!==1&&cam!==3)
  if(!home){
   hero.group.position.y+=r.jolt
@@ -59,11 +63,11 @@ function arrange(dt){
     const angle=PI/2*(rollTime**1.8)-.16*abs(sin(10*rebound))*Math.exp(-4*rebound)
     const u=s+v*.58*(2*t-t*t)
     const lateral=d+side*(1.25*(1-cos(angle))+.29*ease(.9,1.4,age))
-    hero.move(u,lateral,bodySpin,true,false,0,0)
+    move(u,lateral,bodySpin,true,false,0,0)
     hero.group.position.y+=1.25*sin(angle)+.13*sin(PI*clamp(age/.5))
     hero.group.rotation.z-=side*angle
    }else{
-    hero.group.position.set(...at(s+age*v*.62,d+side*age*7.4,.04-6*age*age))
+    hero.group.position.copy(unit(s+age*v*.62,d+side*age*7.4,.04-6*age*age))
     hero.group.rotation.z-=side*age*1.8;hero.group.rotation.x-=age*.9
    }
    hero.group.visible=true
@@ -71,11 +75,11 @@ function arrange(dt){
  }
  other.move(r,home||r.parked)
  if(r.parked&&!home){
-  const dhaba=inns[r.stage][0]
-  hero.move(dhaba-1.7,-6.31,0,true)
+  const dhaba=path.inns[r.stage][0]
+  hero.move(dhaba-1.7,-6.31,night?PI:0,true,false,0,0,night)
   hero.group.visible=true
-  pos.copy(unit(dhaba+10.5,4.72,3.39))
-  target.copy(unit(dhaba+.5,-7.14,camera.aspect>.99?1.42:-.9))
+  pos.copy(fixed(dhaba+10.5,4.72,3.39))
+  target.copy(fixed(dhaba+.5,-7.14,camera.aspect>.99?1.42:-.9))
   fov=camera.aspect>.99?49:68
   if(camera.aspect>=1.16)yaw=-Math.atan(Math.tan(fov*PI/360)*camera.aspect*.30)
  }else if(!home&&r.fall?.topple){
@@ -127,12 +131,12 @@ function arrange(dt){
   yaw+=shock*.024*cos(61*time)
   pitch+=shock*.018*sin(40*time)
  }
- const dir=target.sub(pos);
- camera.position.copy(pos);camera.rotation.set(atan2(dir.y,Math.hypot(dir.x,dir.z))+pitch,-atan2(dir.x,-dir.z)-yaw,tilt,'YXZ')
+ const viewDir=target.sub(pos);
+ camera.position.copy(pos);camera.rotation.set(atan2(viewDir.y,Math.hypot(viewDir.x,viewDir.z))+pitch,-atan2(viewDir.x,-viewDir.z)-yaw,tilt,'YXZ')
  camera.fov=fov;camera.updateProjectionMatrix()
  document.body.classList.toggle('inside',cam===1&&!home&&!lookBack&&!r.fall&&!r.parked)
- if(cam===1&&!home&&!lookBack&&!r.fall&&!r.parked)cockpit(cab,cab.width,cab.height,r.steer,gear(),Math.round(speed*3.6),radio?.display()||'KALPA  •  '+stampAt(s),time)
- animate(time,hero.group.position,p.a+bodySpin,s,home?null:r);
+ if(cam===1&&!home&&!lookBack&&!r.fall&&!r.parked)cockpit(cab,cab.width,cab.height,r.steer,gear(),Math.round(speed*3.6),radio?.display()||path.towns[7]+'  •  '+path.stamp(s),time)
+ animate.draw(time,hero.group.position,bearing+bodySpin,r.parked&&!home?path.inns[r.stage][0]:x,home?null:r);
  renderer.render(scene,camera)
 }
 function resize(){
@@ -226,7 +230,7 @@ function clock(seconds){
  return Math.floor(n/60)+':'+String(n%60).padStart(2,'0')
 }
 function advisory(){
- const r=run,s=r.s
+ const r=run,s=r.s,{gaps,frail,bends,dir}=r.path,x=r.u
  if(r.fall||r.waiting)return ''
  if(r.auto)return ''
  if(r.hazard){
@@ -254,26 +258,26 @@ function advisory(){
  const weak=frail.find(([a,b])=>a-s<69&&s<b)
  if(weak)return 'Weak rail on the '+(weak[2]<0?'left':'right')+'  ·  Slow down'
  if(bends.some(c=>c-s>57&&c-s<130))return 'Hairpin ahead  ·  Slow down'
- if(tunnel(s,43)&&!tunnel(s))return 'Tunnel  ·  Automatic lights'
- if(roadKind(s+42)===2&&roadKind(s)!==2)return run.cup?'Gravel ahead  ·  Brake to 45 km/h':'Gravel ahead  ·  Brake early'
- if(roadKind(s+42)===5&&roadKind(s)!==5)return 'Ruts ahead  ·  Slow down'
+ if(tunnel(x,43)&&!tunnel(x))return 'Tunnel  ·  Automatic lights'
+ if(roadKind(x+dir*42)===2&&roadKind(x)!==2)return run.cup?'Gravel ahead  ·  Brake to 45 km/h':'Gravel ahead  ·  Brake early'
+ if(roadKind(x+dir*42)===5&&roadKind(x)!==5)return 'Ruts ahead  ·  Slow down'
  if(r.rail)return 'Steer away from the roadside'
  if(r.started&&r.fleet.some(c=>c.dir===1&&c.s-s>11&&c.s-s<60&&!c.yieldFor&&r.d<-.45))return 'H  ·  Sound the horn to ask for room'
  return ''
 }
 function hud(){
- let {s,v,auto}=run;
+ let {s,v,auto,path:{sight,stamp:stampAt,towns},u}=run;
  $('stretch').textContent=sight(s)
  $('distance').textContent=(s/1000).toFixed(2)+' km'
- $('meta').textContent=stampAt(s)+'   ·   '+roadNames[roadKind(s)]+'   ·   '+Math.ceil((END-s)/100)/10+' km left'
+ $('meta').textContent=stampAt(s)+'   ·   '+roadNames[roadKind(u)]+'   ·   '+Math.ceil((END-s)/100)/10+' km left'
  $('fill').style.width=s/210+'%'
- if([1480,3972,14320,20641].some(x=>abs(x-s)<28))bell()
+ if([1480,3972,14320,20641].some(x=>abs(x-u)<28))bell()
  if(gravel&&context.state==='running'){
-   gravel.gain.setTargetAtTime(muted?0:clamp(abs(v)/18)*surfaceInfo[roadKind(s)][3],context.currentTime,.16)
-   water.gain.setTargetAtTime(muted?0:.042*band(s,9740,16480,1200)+.143*band(s,15108,15125,58),context.currentTime,.35)
+   gravel.gain.setTargetAtTime(muted?0:clamp(abs(v)/18)*surfaceInfo[roadKind(u)][3],context.currentTime,.16)
+   water.gain.setTargetAtTime(muted?0:.042*band(u,9740,16480,1200)+.143*band(u,15108,15125,58),context.currentTime,.35)
  }
- if(echoOut&&context.state==='running')echoOut.gain.setTargetAtTime(tunnel(s)?.85:0,context.currentTime,.16)
- engine.volume=clamp(engineGain*(tunnel(s)?1.15:1))
+ if(echoOut&&context.state==='running')echoOut.gain.setTargetAtTime(tunnel(u)?.85:0,context.currentTime,.16)
+ engine.volume=clamp(engineGain*(tunnel(u)?1.15:1))
  $('velocity').textContent=loose(run.hazard)&&abs(v)*3.6>slideLimit?Math.ceil(abs(v)*3.6):Math.round(abs(v)*3.6);$('gear').textContent=gear();
  $('take').hidden=!auto;document.body.classList.toggle('auto',auto)
  $('tip').hidden=auto||run.started
@@ -303,7 +307,7 @@ function hud(){
 }
 function page(next){
  quality.reset();keys={};mode=next;document.body.dataset.page=next;showTill=0
- const r=run,done=next==='done',check=next==='checkpoint',pause=next==='pause'
+ const r=run,{towns,stamp:stampAt,sight,inns,night}=r.path,done=next==='done',check=next==='checkpoint',pause=next==='pause'
  document.body.classList.toggle('wars',!!r.cup)
  $('overlay').hidden=!['done','pause','checkpoint'].includes(mode)
  if(!$('overlay').hidden){
@@ -319,8 +323,8 @@ function page(next){
   $('tripHealth').textContent=r.hp+' HP'
   $('tripPass').textContent=r.passes
   $('tripHits').textContent=r.hits
-  $('stage').value=stops.findLast(t=>t[0]<=r.s)[0]
-  $('chapter').textContent=(r.auto?'Watch the drive':r.timed?'Beat the Clock':'Scenic drive')+'  /  Leg '+(r.stage+1)+' of 7'
+  $('stage').value=(night?returnStarts:stops).findLast(t=>t[0]<=r.s)[0]
+  $('chapter').textContent=(r.auto?'Watch the drive':r.timed?'Beat the Clock':night?'Overnight · Kalpa to Shimla':'Scenic drive')+'  /  Leg '+(r.stage+1)+' of 7'
   let title='Paused',desc=sight(r.s)+' · '+stampAt(r.s)+' · '+(r.s/1000).toFixed(2)+' of 21 km'
   let action='Resume'
   if(pause&&r.timed)desc=towns[r.stage+1]+' in '+((r.next-r.s)/1000).toFixed(2)+' km · '+clock(r.clock)+' left · '+r.hp+' HP'
@@ -342,7 +346,7 @@ function page(next){
    action='Continue  ↵'
   }
   if(done){
-   title=({arrived:r.cup?.format==='trial'?'Kufri practice complete':'Welcome to Kalpa',late:'Time’s up',broken:'Bus breakdown',toppled:'Bus overturned',fell:'Over the edge'})[r.result]
+   title=({arrived:r.cup?.format==='trial'?'Kufri practice complete':night?'Good morning, Shimla':'Welcome to Kalpa',late:'Time’s up',broken:'Bus breakdown',toppled:'Bus overturned',fell:'Over the edge'})[r.result]
    const remaining=clock(r.clock)+' to spare'
    desc=won?((END-startAt)/1000).toFixed(2)+' km from your departure · '+(r.timed?remaining:stampAt(END)):
     ({late:'You ran out of time before '+towns[r.stage+1]+'. A clean pass earns 2 seconds.',broken:'The bus has no health left. Repair at a checkpoint to restore 100 HP.',toppled:'You crossed the landslide at '+Math.ceil(abs(r.fall?.v||0)*3.6)+' km/h. Slow to 45 km/h or less before the loose rocks.',fell:r.fall?.rail?'The rusty rail gave way. Brake before weak sections and leave a little space at the edge.':'The bus went through a gap in the barrier. Watch for the striped posts.'})[r.result]
@@ -359,15 +363,50 @@ function page(next){
  if(mode==='play')hud()
  arrange(-1);stamp=performance.now();if(!raf&&mode==='play')raf=requestAnimationFrame(frame)
 }
-function begin(auto=false,start=Number($('start').value),timed=false){
- change(timed?3:0);startAt=start;run=new Run(start,auto,timed);page('play')
+function departures(id,night){
+ const path=night?homeward:outbound,node=$(id)
+ node.replaceChildren()
+ for(const [s,name] of night?returnStarts:stops)node.add(new Option(name+'  ·  '+path.stamp(s),s))
+}
+function tripUI(){
+ const {night,km}=run.path
+ departures('stage',night)
+ $('watch').hidden=night
+ $('move').style.gridColumn=night?'1 / -1':''
+ $('bar').querySelectorAll('i').forEach((marker,i)=>marker.style.left=km[i+1]/210+'%')
+ $('view').setAttribute('aria-label','Three-dimensional drive from '+run.path.towns[0]+' to '+run.path.towns[7])
+}
+async function begin(auto=false,start=Number($('start').value),timed=false,night=false){
+ if(loading)return
+ night=!!night&&!auto&&!timed
+ const first=night&&!animate.ready(true)
+ if(first){
+  clearTimeout(fadeTimer);loading=true;keys={}
+  $('loader').classList.remove('revealed');$('loader').style.pointerEvents='';$('loader').hidden=false
+  $('loader').classList.add('midnight')
+  progress('Opening the overnight route…',.14)
+  try{
+   await new Promise(r=>setTimeout(r,70))
+   await animate.prepareNight()
+  }catch(e){
+   console.error(e);animate.choose(false);loading=false
+   $('loader').hidden=true;$('loader').classList.remove('midnight')
+   home();$('drive').click()
+   $('routeDetail').textContent='Could not open the overnight drive. '+e.message
+   return
+  }
+ }
+ animate.choose(night)
+ startAt=start;run=new Run(start,auto,timed,null,undefined,null,night)
+ tripUI();change(timed?1:0);page('play')
+ if(first)revealHome()
 }
 function startCup(format){
- change(0);const cup=entry(format);startAt=cup.legs[0][0]
- run=new Run(startAt,false,false,null,undefined,cup)
+ animate.choose(false);change(0);const cup=entry(format);startAt=cup.legs[0][0]
+ run=new Run(startAt,false,false,null,undefined,cup);tripUI()
  page('play')
 }
-function home(){run=new Run();page('menu')}
+function home(){animate.choose(false);run=new Run();page('menu')}
 function retry(){
  run=run.retry();radio.rewind(run);page(run.pending?'checkpoint':'play')
 }
@@ -384,7 +423,7 @@ function toggle(){
  else if(mode==='checkpoint')order('skip')
  else if(mode==='done'){
   if(run.result==='arrived'&&run.cup)startCup(run.cup.format)
-  else if(run.result==='arrived')begin(run.auto,startAt,run.timed)
+  else if(run.result==='arrived')begin(run.auto,startAt,run.timed,run.path.night)
   else retry()
  }
  else if(mode==='menu')$('race').click()
@@ -431,7 +470,7 @@ function step(dt){
    }
    if(e.kind==='pass')status('Clean pass'+(run.timed?'  ·  +2 s':''),1.7)
    if(e.kind==='checkpoint')log.record(run)
-   if(e.kind==='checkpoint'&&run.auto)status(towns[run.stage]+'  ·  Checkpoint',2.8)
+   if(e.kind==='checkpoint'&&run.auto)status(run.path.towns[run.stage]+'  ·  Checkpoint',2.8)
   }
   run.events.length=0
   if(run.result){if(run.result==='arrived')log.record(run);page('done');return true}
@@ -441,7 +480,7 @@ function step(dt){
 }
 function frame(now){
  raf=0;if(mode!=='play')return
- log.sample(now,showForest(),run.s)
+ log.sample(now,showForest(),run.u)
  const dt=clamp((now-stamp)*.001,0,.12);stamp=Math.max(stamp,now);
  if(!setting&&quality.tick(dt))resize()
  if(step(dt))return;
@@ -466,20 +505,16 @@ function wire(){
   resume(){if(mode==='pause')page('play')},
   listen(){muted=false;sound()}
  }))
- for(let [dist,label] of stops){
-  for(let el of ['start','stage']){
-   let opt=new Option(label+'  ·  '+stampAt(dist),dist)
-   $(el).add(opt)
-  }
- }
+ departures('start',false)
+ departures('stage',false)
  for(let d of km.slice(1,-1)){
    let i=document.createElement('i');i.style.left=d/210+'%';$('bar').append(i)
  }
- $('move').onclick=()=>begin(false,+$('stage').value)
+ $('move').onclick=()=>begin(false,+$('stage').value,false,run.path.night)
  $('watch').onclick=()=>begin(true,+$('stage').value)
  
  raceMenu($,startCup,radio)
- briefings($,begin)
+ briefings($,begin,departures)
 
  $('forestSwitch').onchange=e=>mist(e.target.checked)
  for(const id of ['repair','meal','chai','both'])$(id).onclick=()=>order(id)
@@ -502,7 +537,7 @@ function wire(){
  })
  const map={KeyW:'up',KeyS:'down',KeyA:'left',KeyD:'right',ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',Space:'space',KeyB:'back',KeyH:'horn'}
  window.addEventListener('keydown',e=>{
-  if(e.altKey||e.ctrlKey||e.metaKey||$('info').open||$('musicBox').open||$('dispatch').open||$('brief').open)return
+  if(loading||e.altKey||e.ctrlKey||e.metaKey||$('info').open||$('musicBox').open||$('dispatch').open||$('brief').open)return
   const k=e.code
   if(e.target===$('dial')&&k!=='Tab')$('dial').blur()
   if(['INPUT','SELECT'].includes(e.target.tagName)&&e.target!==$('dial')&&k!=='Escape')return;
@@ -538,7 +573,24 @@ function wire(){
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='play')page('pause')})
  window.addEventListener('resize',resize)
 }
+let loading=true,fadeTimer
+function progress(message,k){
+ $('loadStatus').textContent=message
+ $('loader').style.setProperty('--loaded',k)
+}
+function revealHome(){
+ const el=$('loader')
+ progress(el.classList.contains('midnight')?'Next stop · '+run.path.towns[run.stage+1]:'Ready to depart',1)
+ el.classList.add('revealed')
+ el.style.pointerEvents='none';loading=false
+ fadeTimer=setTimeout(()=>{
+  if(loading)return
+  el.hidden=true;el.classList.remove('revealed','midnight');el.style.pointerEvents=''
+ },540)
+}
 async function init(){
+ progress('Plotting the first bends…',.12)
+ await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))
  await Promise.allSettled([document.fonts.load('700 72px Title'),document.fonts.load('italic 700 72px Title'),document.fonts.load('700 86px Shop','सतलुज'),document.fonts.ready])
  renderer=new T.WebGLRenderer({canvas:view,alpha:false,antialias:true,powerPreference:'high-performance'})
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;
@@ -547,14 +599,15 @@ async function init(){
  if(small)quality.value=.84;
  resize();
  hero=vehicle('bus',0,true);other=traffic(scene);
- scene.add(hero.group);animate=await world(scene,small,renderer);
+ scene.add(hero.group);progress('Drawing the mountain pass…',.26);animate=await world(scene,small,renderer,progress);
  engine=new Audio('data:audio/mpeg;base64,'+ASSETS.engine);
  engine.loop=true;engine.preservesPitch=false;
  hornClip=new Audio('data:audio/mpeg;base64,'+ASSETS.horn);
- loadOk=true;wire();page('menu');$('loader').hidden=true
- if(__TEST__)import('./film.mjs').then(m=>m.tests({startCup,begin,change,run:()=>run,step,page,render:(s,t,w,h,c)=>{
+ loadOk=true;wire();page('menu');revealHome()
+ if(__TEST__)import('./film.mjs').then(m=>m.tests({startCup,begin,change,run:()=>run,step,page,render:(s,t,w,h,c,night=false)=>{
+  animate.choose(night)
   mode='play';if(raf){cancelAnimationFrame(raf);raf=0};$('overlay').hidden=true;document.body.dataset.page='play';
-  cam=c;time=t;run=new Run(s,true);run.v=13;run.roll=curvature(s)*.7
+  cam=c;time=t;run=new Run(s,true,false,null,42,null,night);run.v=13;run.roll=run.curve(s)*.7
   if(view.width!==w||view.height!==h){renderer.setPixelRatio(1);renderer.setSize(w,h,false);camera.aspect=w/h}
   arrange(-1);hud();return view
  }}))

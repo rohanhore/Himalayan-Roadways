@@ -29,7 +29,7 @@ export function forestEdge(assets){
 // Each position on the sun's path through a deodar projects onto the same
 // point of a common horizontal plane. Bake a soft canopy-transmission field
 // from the actual trees once, then sample it along short camera rays.
-export function canopyMap(){
+export function canopyMap(night=false){
  const W=768,H=3840,scale=1.5
  const image=new Uint8Array(W*H).fill(255)
  const trees=data('trees'),roll=rng(2571)
@@ -44,7 +44,7 @@ export function canopyMap(){
   if(road===undefined||x>road+2||x<road-81)continue
   for(let l=0;l<=15;l++){
    const f=l/15,dy=y+h*(.08+.85*f)-170
-   const u=(x+dy*(.84/.37)+128)*scale, v=(-z-dy*(.50/.37)-2100)*scale
+   const u=(x+dy*(night?1.25:.84/.37)+128)*scale, v=(-z+dy*(night?3.4:-.50/.37)-2100)*scale
    const r=(.86+.3*roll())*(.255*h*(1-f)+.52)*scale+1.25
    for(let b=Math.max(0,Math.floor(v-r));b<=Math.min(H-1,v+r);b++){
     for(let a=Math.max(0,Math.floor(u-r));a<=Math.min(W-1,u+r);a++){
@@ -70,7 +70,7 @@ export const forestShader=`
 uniform sampler2D crown;
 uniform vec3 forest;
 float sunOpening(vec3 p){
- vec2 k=p.xz+(p.y-170.)*vec2(.84,.50)/.37;
+ vec2 k=p.xz+(p.y-170.)*(homebound>.5?vec2(1.25,-3.4):vec2(.84,.50)/.37);
  k+=vec2(.54,.37)*sin(k.y*.341+hazeTime*.58)+vec2(.31,.46)*sin(k.x*.63-hazeTime*.87);
  vec2 st=vec2((k.x+128.)/512.,(-k.y-2100.)/2560.);
  return textureLod(crown,st,1.15).r;
@@ -86,6 +86,7 @@ vec3 forestAir(vec3 col,vec3 ray,float dist){
  float sunFacing=max(dot(ray,sunAxis),0.);
  float glint=pow(sunFacing,5.);
  vec3 tint=mix(vec3(.676,.759,.774),vec3(1.,.882,.653),.12+.72*glint);
+ if(homebound>.5)tint=mix(mix(vec3(.79,.714,.748),vec3(1.,.763,.55),.12+.78*glint),vec3(.26,.304,.46),weather.y);
  float lengthToMist=min(dist,176.);
  vec3 mid=cameraPosition+ray*(lengthToMist*.48);
  float wet=.6*moisture(mid)+.4*moisture(cameraPosition+ray*lengthToMist*.86);
