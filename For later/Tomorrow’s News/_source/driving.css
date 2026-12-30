@@ -1,0 +1,35 @@
+/* One moving strip, with the vehicle heading under the fixed notch. */
+.tomorrow #motionOption{display:none}
+#schedule{padding-block:5px}
+#headingTape{--unit:44px;position:relative;width:130px;height:44px;flex:none;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 24% 76%,transparent)}
+#cardinals{position:absolute;left:50%;display:flex;top:0;height:100%;width:max-content;will-change:transform}
+#cardinals b{width:var(--unit);position:relative;text-align:center;font:700 14px/31px Title;color:#c8d6e3;letter-spacing:.04em;transition:color .12s}
+#cardinals b.lit{color:#ffad90;font-size:20px}
+#cardinals b:before,#cardinals b:after{content:"";position:absolute;bottom:8px;height:4px;left:0;right:0;background:repeating-linear-gradient(90deg,#cbd6dfaa 0 1px,transparent 1px 25%)}
+#cardinals b:after{left:50%;height:8px;width:1px;background:#fff5dc}
+#headingTape:after{content:"";position:absolute;left:50%;bottom:0;transform:translateX(-50%);border:5px solid transparent;border-bottom:7px solid #ff9372}
+#hush{color:#ffbc9b;border-left:1px solid #ffffff47;padding-left:7px;min-width:47px;white-space:nowrap}
+@media(max-width:1150px),(max-height:620px){#headingTape{--unit:38px;width:92px}}
+@media(max-width:760px){#headingTape{--unit:34px;width:68px}#schedule{padding-block:3px}}
+@media(max-width:480px){#headingTape{width:58px}#deadline:not([hidden])+#headingTape{width:41px}#schedule #deadline svg{display:none}}
+.sheet #motionSwitch{width:18px;height:18px}
+@media(max-width:1000px) and (min-width:761px){
+ body:not(.tomorrow):not(.errands) #schedule{left:50%;padding-inline:10px}
+ body:not(.tomorrow):not(.errands):not(.wars) #progress{max-width:calc(46vw - 140px)}
+}
+@media(max-width:480px){
+ body:not(.tomorrow):not(.errands):not(.wars) #progress{width:calc(94vw - 207px)}
+ body:not(.tomorrow) #schedule{max-width:204px}
+ body:not(.tomorrow) #nextName{font-size:13px;letter-spacing:.035em}
+ body:not(.tomorrow) #progress strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ body:not(.tomorrow):not(.wars) #meta{font-size:10px;white-space:normal}
+}
+@media(max-width:390px){
+ body:not(.tomorrow) #deadline{padding-right:4px}
+ body:not(.tomorrow) #clock{font-size:22px}
+ #headingTape{width:47px}
+ body:not(.tomorrow):not(.errands):not(.wars) #progress{width:calc(94vw - 190px)}
+ body:not(.tomorrow) #nextName{font-size:12px;letter-spacing:0}
+ body:not(.tomorrow) #remaining{letter-spacing:0}
+ body:not(.tomorrow) #schedule{padding-inline:5px;gap:4px}
+}

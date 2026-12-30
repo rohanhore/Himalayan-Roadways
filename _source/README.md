@@ -1,4 +1,4 @@
-# Himalayan Roadways V7.5 source
+# Himalayan Roadways V8.5 source
 
 The playable game is in the repository root. `about.mjs` builds the story list from the route buttons and opens the same briefing pages. Disabled entries have no story or launch action. Edit the files in this directory to change the game.
 
@@ -13,6 +13,13 @@ npm test
 ```
 
 The first command downloads the build dependencies. Run `python3 verify.py` to validate the release assets. The build writes `../index.html`. This file contains all scripts, fonts, scenery, sound effects and the home theme. Keep `../music/tracks/` and `../places/` alongside the page for on-demand media. Use `npm run offline` followed by `python3 verify.py --offline` for a single-file edition with all 14 built-in tracks and the photo gallery embedded. Open it locally in a recent browser with WebGL 2 and gzip decompression support. Hourly voice recordings are optional and load separately. My Music also works offline. Run `python3 preview.py` here to test the release via localhost.
+
+## Pahaadi Grand Prix
+
+- `grand-prix.mjs` seeds six starting slots and controls five independent rivals, the civilian traffic, drafting, contacts and scoring. It uses metres from Kalpa. The sprint ends at 4,900 m and the full course at 21,000 m. The camera freezes at the finish while a copy of the remaining field runs to the line. Results and personal bests use separate settings keys.
+- `gp-world.mjs` adds start lights, road markings, a finish gantry, competitor models and a pool of civilian vehicles. `gp-ui.mjs` and `grand-prix.css` handle configuration, race timing, notifications and results.
+- `node test-grand-prix.mjs` covers grid release, traffic choices, collision rules, cliff gaps, police, retries, records and scripted races. `test-driving.mjs` covers the regular modes. The horn score starts at 20. The third blast in eight seconds warns the driver and subsequent blasts take two points each. At zero the police end the attempt.
+- `../For later/Tomorrow’s News/RESTORE.md` explains how to rebuild the earlier story. The active bundle has no dependency on the archive.
 
 ## A glimpse of Himachal
 
@@ -36,13 +43,22 @@ The first command downloads the build dependencies. Run `python3 verify.py` to v
 - `world.mjs` prepares the second terrain on the first homeward departure and switches the active scene. `return-life.mjs` animates the ropeway and roadside activity. `atmosphere.mjs` controls the light from before dawn through noon.
 - `morning-road.mjs` reads the new return terrain profile. `morning-places.mjs` builds the Luhri bridge, farms, mill, nursery and camp. The `night` flag and `overnight/` directory select this terrain for compatibility. `returnTime()` controls the light and radio independently of the terrain name.
 - `riverside.mjs` builds the crop beds, market and Twin Falls. `morning-life.mjs` animates kayaks, cyclists and market deliveries. The `deliveries` list in `morning-road.mjs` sets the four market locations. Rendering, traffic and collision checks share those locations. `tunnels.mjs` closes each mountain portal against the surrounding ground.
-- `stations.mjs` schedules hourly broadcasts on both drives. `stereo.mjs` requests `1200.mp3` at 20,220 m on the final approach to Shimla and looks in `music/rj/return/<language>/`. If cue names change, update `preview.py` as well.
+- `stations.mjs` schedules hourly broadcasts on both drives. `stereo.mjs` requests `1200.mp3` at 20,220 m on the final approach to Shimla and looks in `music/rj/tara/<language>/`. If cue names change, update `preview.py` as well.
 - `loading.mjs` embeds two rendered 3D game views at build time. Its animation and reduced-motion rules are in `style.css`.
 - `node test-return.mjs` checks all 40 return starts and retries, verifies the market blockage and drives all seven legs using simulated controls. `node geometry.mjs --overnight` checks road coverage and tyre contact. `node test-tours.mjs` checks all 77 departure options, takeover, analog steering, market clearances and landslide placement. All run as part of `npm test`.
 
 ## Check race balance
 
 Run `node test-wars.mjs --balance` for 18 scripted races covering three formats, three pickup strategies and two route seeds. The test reports reputation, passengers collected on the road, disruption counts, traffic overlaps and the percentage of moving distance above 50 km/h. Human win rates will differ.
+
+## Driving effects and road incidents
+
+- `speed.mjs` sets the field of view and wind level. `app.mjs` controls camera position and saves the Speed effect setting. `driving.css` handles the moving compass strip. `drive.mjs` applies speed-dependent resistance and tracks repeated horn calls in an eight-second window.
+- `mud.mjs` defines the route intervals, resistance and target speeds. `wash.mjs` shades the road surface and emits spray from the rear tyres. Travel distances always increase from the starting town. The return terrain mesh uses the opposite coordinate direction.
+- `drive.mjs` selects five fixed groups and up to two extras per full challenge. `test-driving.mjs` checks every surveyed site, both routes, retries, approach speeds, mud and clearance from other hazards.
+- `driving.mjs` holds the shared speeds for ride comfort, the oncoming horn response, the braking calculation for an approaching coach and the pace over rubble. `drive.mjs` handles lane priority and the player’s warning. `contest.mjs` scores Star’s own actions.
+- `cuts.mjs` records cross sections at the selected sites in metres along the two journeys. The side is relative to the terrain. `rockslide.mjs` interpolates elevations during descent, then applies bounce and lateral runout. `slides.mjs` retains the separate Karcham sequence, equipment and roadblocks.
+- `node test-driving.mjs` checks matched passes with and without the horn, late requests, repeated taps, both routes, approaching vehicles, queue release, 500 seeded departures, the warning sequence and scoring for both buses.
 
 ## Edit the drive
 
@@ -82,3 +98,5 @@ python verify.py
 ```
 
 The optional `alternate.py` step regenerates only the return terrain in `overnight/` using the morning profile of `route.py`. It can also run independently. Distances are horizontal road metres. The terrain is triangulated with tighter sampling at the road and river. The smoothing pass preserves the road shelf. Run it once per terrain build. The terrace pass flattens the cricket ground and clears the waterfall channel. The generated geometry can vary slightly between scientific library versions. If you move a bridge, tunnel, temple or hairpin, check the matching scenery and camera logic in the JavaScript files.
+
+The in-drive player uses player.css and stereo.mjs. The ten-band display reads the current position in each FM recording. The cached levels in meters.json ship with the source. If the recordings change, refresh the cache with `python3 meters.py` (FFmpeg and NumPy), then build normally. Local tracks and RJ clips use a playback indicator. No audio processing runs in the driving loop.

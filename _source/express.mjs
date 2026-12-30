@@ -3,8 +3,8 @@ import {decal} from './mesh.mjs'
 
 // Panoramic glass coach on the same chassis as the player's bus. Positive
 // z is the rear, so the graphics on the two sides need opposite sweeps.
-export function express({shell,b,soft,box,lens,lamp,brakeMat,indicators,art,banner}){
- const red=0xe5253b,night=0x101c29,silver=0xe3edf2,trim=0x313e4a
+export function express({team,shell,b,soft,box,lens,lamp,brakeMat,indicators,art,banner}){
+ const red=team?parseInt(team.paint.slice(1),16):0xe5253b,night=0x101c29,silver=0xe3edf2,trim=0x313e4a
  soft(1.81,0,2.5,2.85,9.2,red,.25)
  soft(2.54,0,2.508,1.64,9.2,night,.215)
  soft(3.34,0,2.39,.15,8.99,silver,.074)
@@ -40,15 +40,16 @@ export function express({shell,b,soft,box,lens,lamp,brakeMat,indicators,art,bann
   decal(shell,window,8.77,1.43,1.26*d,2.526,0,angle)
   const wrap=art(1600,240,({g,w,h,rect,txt,shape})=>{
    const grad=g.createLinearGradient(0,0,0,h)
-   grad.addColorStop(0,'#f53041');grad.addColorStop(1,'#a00929')
+   grad.addColorStop(0,team?.paint||'#f53041');grad.addColorStop(1,team?.dark||'#a00929')
    rect(0,0,w,h,grad)
    g.save()
    if(d>0){g.translate(w,0);g.scale(-1,1)}
-   shape('#71112c',[0,178],[908,177],[1600,0],[1600,240],[0,240])
+   shape(team?.dark||'#71112c',[0,178],[908,177],[1600,0],[1600,240],[0,240])
    shape('#fff6de',[0,173],[792,170],[1430,0],[1596,0],[824,202],[0,199])
-   shape('#ffbe44',[0,210],[845,210],[1600,16],[1600,58],[901,222],[0,222])
+   shape(team?.trim||'#ffbe44',[0,210],[845,210],[1600,16],[1600,58],[901,222],[0,222])
    g.restore()
-   txt(d>0?900:700,125,121,'SULTAJ STAR','#ffffff',730)
+   if(team)txt(d>0?270:1330,162,170,team.number,team.trim,230)
+   txt(d>0?900:700,125,121,team?.name.toUpperCase()||'SULTAJ STAR','#ffffff',730)
   })
   decal(shell,wrap,8.79,1.245,1.257*d,1.236,0,angle)
   box(1.26*d,1.867,0,.025,.034,8.79,silver)
@@ -70,7 +71,7 @@ export function express({shell,b,soft,box,lens,lamp,brakeMat,indicators,art,bann
  }
  const display=art(640,102,({rect,txt})=>{
   rect(0,0,640,102,'#080e19')
-  txt(320,81,86,'11   KALPA   EXPRESS','#ffbf49',596,'700 ')
+  txt(320,81,86,team?team.number+'   PAHAADI GP':'11   KALPA   EXPRESS','#ffbf49',596,'700 ')
   for(let y=0;y<102;y+=6)rect(0,y,640,1.5,'#12121b77')
   for(let x=0;x<640;x+=6)rect(x,0,1,102,'#12121b66')
  })
@@ -103,8 +104,14 @@ export function express({shell,b,soft,box,lens,lamp,brakeMat,indicators,art,bann
    const a=i*Math.PI/5-Math.PI/2,r=i%2?35:85
    pts.push([384+Math.cos(a)*r,222+Math.sin(a)*r])
   }
-  shape('#ffbf3b',...pts)
-  txt(384,420,123,'SULTAJ STAR','#fff',670)
+  if(team){
+   txt(384,296,235,team.number,team.trim,410,'italic 700 ')
+   for(const sign of [-1,1])for(let k=0;k<3;k++){
+    const x=384+sign*(242+k*37)
+    shape(k===2?team.trim:team.paint,[x-21,278],[x+12,146],[x+39,146],[x+6,278])
+   }
+  }else shape('#ffbf3b',...pts)
+  txt(384,420,123,team?.name.toUpperCase()||'SULTAJ STAR','#fff',670)
  })
  decal(shell,rear,2.08,1.346,0,2.48,4.612)
  decal(shell,display,1.73,.271,0,2.995,4.628)
@@ -112,7 +119,7 @@ export function express({shell,b,soft,box,lens,lamp,brakeMat,indicators,art,bann
  lens(0,1.69,4.62,2.21,.064,brakeMat)
  lens(0,3.274,4.557,1.62,.059,brakeMat)
  for(let j=0;j<5;j++)box(0,1.035+j*.095,4.604,1.58,.05,.038,night)
- decal(shell,banner('HP  25  X  1111','#ffcd48','#2c1b10'),.716,.163,0,.785,4.627)
+ decal(shell,banner(team?'HP 25 GP '+team.number:'HP  25  X  1111','#ffcd48','#2c1b10'),.716,.163,0,.785,4.627)
  box(0,.52,4.562,2.12,.055,.071,silver)
  for(let d of [-1,1]){
   box(1.022*d,1.18,4.592,.277,.943,.073,night)

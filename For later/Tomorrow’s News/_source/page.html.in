@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Shimla to Kalpa &amp; back · Himalayan Roadways</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>/*STYLE*/</style></head>
+<body data-page="menu">
+<canvas id="view" aria-label="Mountain drive between Shimla and Kalpa"></canvas>
+<canvas id="cab"></canvas>
+<div id="lens"></div>
+<main>
+<header>
+ <div class="brand"><svg viewBox="0 0 66 32"><path d="m1 27 15-17 6 6L35 2l11 12 5-4 14 17M13 27l14-16m-7 16L35 9l6 7 4-3M35 9l-2 9 8 1-1 3 10 5M13 27h17m25 0h8"/></svg>Himalayan Roadways</div>
+ <div id="actions">
+ <button id="openMusic" aria-label="Pahaadi FM" title="Pahaadi FM (J)"><svg><use href="#radioIcon"/></svg><span>Pahaadi FM</span></button>
+ <button id="sound" aria-label="Turn sound off" title="Sound (M)"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="wave" d="M16 8q4 4 0 8m3-11q7 7 0 14"/><path class="off" d="m16 9 6 6m0-6-6 6"/></svg></button>
+ <button id="cam" title="Change camera (C)" aria-label="Change camera"><svg viewBox="0 0 24 24"><path d="M2 6h5l2-3h6l2 3h5v14H2Z"/><circle cx="12" cy="13" r="4"/></svg></button>
+ <button id="full" title="Fullscreen" aria-label="Toggle full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
+ <button id="pause" title="Pause (Esc)" aria-label="Pause"><svg viewBox="0 0 24 24" style="stroke-width:4"><path d="M8 5v14m8-14v14"/></svg></button>
+ </div>
+</header>
+<section id="home">
+ <div class="eyebrow"><i></i> Himachal Pradesh &nbsp; / &nbsp; NH 05 <i></i></div>
+ <h1>Choose your journey</h1>
+ <div id="routes">
+  <section class="departure" aria-label="Shimla to Kalpa">
+   <div class="routeHead"><svg viewBox="0 0 32 32"><path d="M2 20h28M5 24h22m-17 4h12M9 20a7 7 0 1 1 14 0M16 4v4M5 9l3 3m19-3-3 3M2 15l3 1m25-1-3 1"/></svg><div><h2>Shimla <span>→</span> Kalpa</h2><small>3:00 PM – 8:15 PM</small></div></div>
+   <button id="drive"><svg viewBox="0 0 24 24"><path d="m1 20 7-12 4 5 4-8 7 15zM6 12l2 2 2-3"/><circle cx="5" cy="4" r="2"/></svg><span>Scenic Drive</span><i aria-hidden="true">›</i></button><button id="race"><svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="8.5"/><path d="M9 2h6m-3 0v3m0 9 4-4m2-2 2-2"/></svg><span>Beat the Clock</span><i aria-hidden="true">›</i></button><button id="wars"><svg viewBox="0 0 24 24"><path d="M5 22V3m0 1c6-5 8 4 15 0v11c-7 4-9-5-15 0"/></svg><span>Sawaari Wars</span><i aria-hidden="true">›</i></button><button id="ride"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m10 8 6 4-6 4Z" fill="currentColor"/></svg><span>Watch the Drive</span><i aria-hidden="true">›</i></button>
+  </section>
+  <section class="departure sunrise" aria-label="Kalpa to Shimla">
+   <div class="routeHead"><svg viewBox="0 0 32 32"><path d="M2 24h28M6 28h20M9 24a7 7 0 1 1 14 0M16 13V3m-4 4 4-4 4 4M5 12l3 3m19-3-3 3M2 19l3 1m25-1-3 1"/></svg><div><h2>Kalpa <span>→</span> Shimla</h2><small>4:45 AM – 12:15 PM</small></div></div>
+   <button id="driveBack"><svg viewBox="0 0 24 24"><path d="m1 20 7-12 4 5 4-8 7 15zM6 12l2 2 2-3"/><circle cx="5" cy="4" r="2"/></svg><span>Scenic Drive</span><i aria-hidden="true">›</i></button><button id="errands"><svg viewBox="0 0 24 24"><path d="M2 10h20l-2 10H4ZM6 10l4-7m8 7-4-7M9 14v3m6-3v3"/></svg><span>Morning Errands</span><i aria-hidden="true">›</i></button><button id="news"><svg viewBox="0 0 24 24"><path d="M5 5V3h16v16a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7h3v12M9 7h8M9 11h3v3H9zM15 11h2m-2 3h2M9 17h8"/></svg><span>Tomorrow’s News</span><i aria-hidden="true">›</i></button><button id="rideBack"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m10 8 6 4-6 4Z" fill="currentColor"/></svg><span>Watch the Drive</span><i aria-hidden="true">›</i></button>
+  </section>
+ </div>
+ <div class="byline">Made using GPT 6.3 Astra</div>
+</section>
+<div id="legend"><span><kbd>↑</kbd> <kbd>↓</kbd> Speed</span><span><kbd>←</kbd> <kbd>→</kbd> Steer</span><span><kbd>C</kbd> Camera</span><span><kbd>H</kbd> Horn</span></div>
+<button id="about">About this game</button>
+<div id="newsLight" hidden></div><section id="newsDesk" aria-label="Tomorrow’s News" hidden></section>
+<div id="inGame">
+ <div id="newsHud" hidden><button id="newsNotes" title="Read the pamphlet (N)"></button><div id="newsTask"><div id="newsCopy"></div><button id="newsDo" hidden></button></div></div>
+ <div id="progress"><strong id="stretch">River road</strong><small id="distance"></small><div id="bar"><b id="fill"></b></div><div id="meta"></div></div>
+ <div id="raceBoard" hidden>
+  <div><span class="us">You <b id="yourCount"></b><em id="yourRep"></em></span><span class="foe">Star <b id="starCount"></b><em id="starRep"></em></span></div>
+  <div id="warTarget"></div><div id="rivalInfo"><span id="warGap"></span><span id="starSpeed"></span></div>
+ </div>
+ <div id="boarding" hidden></div>
+ <button id="pickup" hidden><b id="pickAction"></b><small id="pickInfo"></small></button>
+ <div id="manifest" hidden></div>
+ <div id="schedule">
+  <div id="deadline"><svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="8.2"/><path d="M10 2h4m-2 0v3m0 9 3-4m3-3 2-2"/></svg><strong id="clock"></strong></div>
+  <div id="headingTape" role="img" aria-label="Compass"><div id="cardinals" aria-hidden="true"></div></div>
+  <div><span id="nextName"></span><small id="remaining"></small></div>
+ </div>
+ <div id="condition"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="16" rx="3"/><path d="M5 12h14M8 7h8m-8 8h1m6 0h1M8 19v2m8-2v2"/></svg><div id="health"><i></i></div><b id="hp"></b><span id="hush" hidden></span><span id="stamina" title="Driver energy"><svg viewBox="0 0 24 24"><path d="M4 7h13v6a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6Zm13 1h1a3 3 0 0 1 0 6h-1M6 3l1 1m3-2 1 2m3-1 1 1M3 21h16"/></svg><b id="energy"></b></span></div>
+ <div id="impact"></div>
+ 
+ <div id="speed"><strong id="velocity">0</strong><span>KM/H<br><b id="gear">N</b></span></div>
+ <div id="roadAlert" hidden></div>
+ <div id="hint" role="status"></div>
+ <button id="take" aria-label="Take control" aria-keyshortcuts="Enter"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2.5 10q9.5-5 19 0M2.5 11q8 1 8 10M21.5 11q-8 1-8 10"/><circle cx="12" cy="12" r="1.8"/></svg> Take control <kbd>Enter</kbd></button>
+ <div id="tip">↑ to start · Steer through bends · Keep left</div>
+ <div id="touch">
+  <div id="steerPad" aria-label="Drag sideways to steer">
+   <svg id="rim" viewBox="0 0 100 100" aria-hidden="true">
+    <circle cx="50" cy="50" r="45" stroke-width="6"/>
+    <path d="M6 40Q50 30 94 40L94 50Q59 42 56 94H44Q41 42 6 50Z" fill="currentColor"/>
+    <circle cx="50" cy="48" r="15" fill="#223452" stroke-width="3"/><path d="M41 51l7-8 4 5 3-3 5 6" stroke-width="2.4"/>
+    <path d="M50 5v6" stroke="#ff9e91" stroke-width="5"/>
+   </svg><span>Drag to steer</span>
+  </div>
+  <div id="pedals">
+   <div id="aux"><button data-input="horn" aria-label="Sound the horn"><svg viewBox="0 0 24 24"><path d="M2 10h6l8-6v16l-8-6H2zM20 9l2-2m-2 5h3m-3 3 2 2"/></svg>Horn</button>
+    <button data-input="space" aria-label="Handbrake">Stop</button></div>
+   <button data-input="down" aria-label="Brake or hold to reverse"><i></i>Brake</button>
+   <button data-input="up" aria-label="Accelerate"><i></i>Drive</button>
+  </div>
+ </div>
+</div>
+<section id="overlay" hidden>
+ <div class="sheet">
+ <div class="eyebrow"><i></i><span id="chapter">Shimla / Kalpa</span></div>
+ <h2 id="title">Paused</h2><p id="desc"></p><button id="skipFarewell" hidden>Stop announcement</button><div id="ticket" hidden></div><div id="receipt" hidden></div>
+ <div id="stats"><div><b id="tripTime"></b>Journey</div><div><b id="tripHealth"></b>Health</div><div><b id="tripPass"></b>Passes</div><div><b id="tripHits"></b>Impacts</div></div>
+ <div id="settings">
+ <div class="opt"><label for="camera">Camera</label><select id="camera"><option>Scenic chase</option><option>Driver’s seat</option><option>Valley view</option><option>Road view</option></select></div>
+ <div class="opt"><label for="quality">Graphics</label><select id="quality"><option>Automatic</option><option>Performance</option><option>High detail</option></select></div>
+ <div class="opt"><label for="forestSwitch">Forest mist &amp; light</label><input type="checkbox" id="forestSwitch" checked></div>
+ <div class="opt" id="motionOption"><label for="motionSwitch">Speed effect</label><input type="checkbox" id="motionSwitch"></div>
+ <div class="opt"><label for="engineLevel">Engine</label><input id="engineLevel" type="range" min="0" max="100" value="24"></div>
+ <div class="opt"><label for="hornLevel">Horn</label><input id="hornLevel" type="range" min="0" max="100" value="68"></div>
+ <div class="opt"><span>Pahaadi FM</span><button id="pauseMusic">Music &amp; announcements</button></div>
+ <div id="scenes"><div class="opt"><label for="stage">Jump to</label><select id="stage"></select></div>
+ <div id="jump"><button id="move">Drive from here</button><button id="watch">Watch from here</button></div></div>
+ <p class="instructions">Arrows or WASD to drive. Hold ↓ to reverse. Space brakes hard. Press H to sound the horn and ask for room.<span id="hornTip"> Sound it in sight of traffic. Repeated calls are ignored and can cost reputation.</span> C changes view. Hold B to look back. R retries the leg. F toggles forest mist. J opens Pahaadi FM. K pauses music, [ and ] change songs. Watch for rusty rails and falling rocks.</p>
+ </div>
+ <div id="service" hidden>
+  <div id="serveInfo"></div>
+  <div id="healthRow"><b id="driver"></b><b id="busHp"></b></div>
+  <button id="chai"><kbd>T</kbd><span>Chai<small>+35 energy</small></span><strong>5 s</strong></button>
+  <button id="meal"><kbd>F</kbd><span><span id="order"></span><small>Full energy</small></span><strong>12 s</strong></button>
+  <button id="repair"><kbd>E</kbd><span>Repair bus</span><strong>10 s</strong></button>
+  <button id="both"><kbd>B</kbd><span>Meal &amp; repair</span><strong>18 s</strong></button>
+  <p id="serviceHint"></p>
+ </div>
+ <details id="journeyLog" hidden><summary>Trip log</summary><div id="splitTable"></div><div id="forestRate"></div><button id="clearRuns">Clear saved first arrivals</button></details>
+ <button id="retry" hidden>Retry checkpoint</button>
+ <div id="buttons"><button id="resume" class="primary">Resume</button><button id="menu">Home page</button></div>
+ </div>
+</section>
+<svg id="fmSymbols" aria-hidden="true" width="0" height="0" xmlns="http://www.w3.org/2000/svg">
+ <defs>
+ <symbol id="radioIcon" viewBox="0 0 24 24"><path d="m3 8 16-6"/><rect x="2" y="8" width="20" height="13" rx="2.5"/><circle cx="8.5" cy="14.5" r="3.3"/><path d="M15 13h4m-4 3h4"/></symbol>
+ <symbol id="nowPlay" viewBox="0 0 24 24"><path d="m6.5 4 13 8-13 8Z" fill="currentColor"/></symbol>
+ <symbol id="nowPause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke="currentColor" stroke-width="4"/></symbol>
+ <symbol id="nextSong" viewBox="0 0 24 24"><path d="m5 5 11 7-11 7Z" fill="currentColor"/><path d="M19 5v14" stroke="currentColor" stroke-width="2.3"/></symbol>
+ </defs>
+</svg>
+<aside id="radio" aria-label="Now playing" hidden>
+ <label id="dashKnob" title="Slide left or right to change volume">
+  <input type="range" min="0" max="100" step="1" id="dashLevel" aria-label="Radio volume">
+  <i aria-hidden="true"></i><small id="dashVol">VOL</small>
+ </label>
+ <button id="fmChip" title="Open player (J)" aria-label="Open player">
+  <svg id="album" viewBox="0 0 60 60" aria-hidden="true">
+   <defs>
+    <linearGradient id="fmSky" x2="0" y2="1"><stop stop-color="var(--zenith)"/><stop offset=".59" stop-color="var(--horizon)"/></linearGradient>
+    <path id="fmFir" d="M0 0l-3 8h1.6l-3 6h2l-3 6H6l-3-6h2L2 8h1z"/>
+   </defs>
+   <path fill="url(#fmSky)" d="M0 0h60v60H0z"/>
+   <circle fill="#fff1c8" cx="40" cy="19" r="9"/>
+   <path fill="#8d7ea2" d="M0 42V27l11-10 20 19 20-15 9 5v18"/>
+   <path fill="#51517d" d="M0 46V35L24 9l14 17 5-3 17 14v14"/>
+   <path fill="#fff1e6" d="m13 21 11-12 11 14-9-7 2 6-5-4-6 7 3-8z"/>
+   <path fill="#313962" d="M0 28q10 1 28 13L60 28v32H0z"/>
+   <path fill="#f9ad83" d="M35 36q-16 5 1 7c17 3 11 7-2 17H13c9-11 42-13 17-16q-15-3 5-8"/>
+   <g fill="#151e3a"><path d="M0 39q19 3 32 21H0zm60-2q-7 12-31 23h31z"/>
+    <use href="#fmFir" transform="translate(7 21) scale(1.35)"/><use href="#fmFir" transform="translate(15 32)"/>
+    <use href="#fmFir" transform="translate(53 26) scale(1.27)"/><use href="#fmFir" transform="translate(45 36)"/>
+   </g>
+  </svg>
+  <span id="lcd">
+   <span id="fmLine"><b id="chipBand"></b><span id="chipStatus"></span></span>
+   <strong id="chipTrack"></strong>
+   <span id="chipDetail"></span>
+   <span id="fmScale" aria-hidden="true"><i></i></span>
+  </span>
+  <span id="visual" aria-hidden="true">
+   <span id="chipMeter"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+   <small id="chipTime"></small>
+  </span>
+ </button>
+ <div id="miniKeys">
+  <button id="chipPrev" title="Previous track ([)" aria-label="Previous track"><svg><use href="#nextSong"/></svg></button>
+  <button id="chipToggle" title="Play or pause (K)" aria-label="Pause music"><svg><use id="chipIcon" href="#nowPause"/></svg></button>
+  <button id="chipNext" title="Next track (])" aria-label="Next track"><svg><use href="#nextSong"/></svg></button>
+ </div>
+ <span id="miniTimeline" aria-hidden="true"><i></i></span>
+</aside>
+<dialog id="musicBox" aria-labelledby="musicTitle">
+ <button class="cross" id="musicBack" aria-label="Close radio">×</button>
+ <div class="eyebrow"><i></i> Himalayan Roadways</div>
+ <h2 id="musicTitle">Pahaadi FM</h2>
+ <div id="display"><div class="freq"><i></i></div><small id="bandName"></small><div class="nowSong"><strong id="track"></strong><span id="playingRaga" class="raga" hidden></span></div><span id="singer"></span></div>
+ <div id="transport"><button id="musicPrev" aria-label="Previous song"><svg style="transform:rotate(180deg)"><use href="#nextSong"/></svg></button><button id="musicToggle" aria-label="Play or pause"><svg><use id="playIcon" href="#nowPlay"/></svg></button><button id="musicNext" aria-label="Next song"><svg><use href="#nextSong"/></svg></button><input type="range" min="0" max="1000" value="0" id="dial" aria-label="Song position"><small id="fmTime">0:00</small></div>
+ <div id="musicSources"><button id="originals">Pahaadi FM</button><button id="myMusic">My Music</button></div>
+ <div class="sourceRow"><button id="folderButton">Choose folder</button><button id="fileButton">Add files</button></div>
+ <input id="pickFolder" hidden type="file" webkitdirectory directory multiple>
+ <input id="pickFiles" hidden type="file" multiple accept="audio/*,.mp3,.flac,.m4a,.ogg,.opus,.wav,.aac">
+ <p id="fmHelp" role="status">Choose a folder to play your music on this device.</p>
+ <div id="songs" aria-label="Playlist" hidden></div>
+ <div class="mix"><label for="musicLevel">Volume</label><input type="range" min="0" max="100" value="28" id="musicLevel"><label><input type="checkbox" id="shuffle"> Shuffle</label></div>
+ <div class="voiceLine"><label for="rjLanguage">Radio &amp; road signs</label><select id="rjLanguage"><option value="hindi">Hindi first</option><option value="english">English first</option></select></div>
+ <label class="rjOption"><input type="checkbox" id="rjEnabled" checked> RJ announcements <span id="rjLabel">RJ Meera</span></label>
+ <details id="voiceCheck">
+  <summary>Check announcements</summary>
+  <div class="voiceLine"><label for="clipTrip">Preview route</label><select id="clipTrip"><option value="outward">Shimla → Kalpa</option><option value="return">Kalpa → Shimla</option></select></div>
+  <p id="clipInfo" role="status"></p>
+  <div class="testStrip"><select id="clipTime" aria-label="Announcement">
+  <option value="1500">3 PM</option><option value="1600">4 PM</option><option value="1700">5 PM</option><option value="1800">6 PM</option><option value="1900">7 PM</option><option value="2000">8 PM</option></select>
+  <button id="clipTest">Listen</button><button id="chooseClips">Load MP3s</button></div>
+  <input type="file" id="localClips" hidden multiple accept=".mp3,audio/mpeg">
+  <small>Load MP3s for this language for the current session. Both routes use distinct filenames. Your drive picks its route automatically.</small>
+ </details>
+ <div class="tunerFoot"><button id="fmOff">Radio off</button><button id="tunePlay" class="primary">Done</button></div>
+</dialog>
+<dialog class="guide" id="brief" aria-labelledby="briefTitle">
+ <div class="guideTop"><div><div class="eyebrow"><i></i> Himalayan Roadways &nbsp; / &nbsp; Himachal</div>
+ <h2 id="briefTitle"></h2></div><div class="tripSettings">
+ <div class="langGroup" role="group" aria-label="Radio and road signs"><small>Radio &amp; road signs</small>
+ <div><button id="tripHindi" aria-pressed="true">Hindi</button><button id="tripEnglish" aria-pressed="false">English</button></div></div>
+ <label class="rjOption"><input type="checkbox" id="tripRJ" checked> RJ announcements</label>
+ </div><button class="cross" id="briefClose" aria-label="Close introduction">×</button></div>
+ <div id="directions" role="group" aria-label="Journey direction" hidden>
+   <button id="outward" aria-pressed="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg><span>Shimla → Kalpa<small>3 PM to 8:15 PM</small></span></button>
+   <button id="returnTrip" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M20 15A9 9 0 0 1 9 3a9 9 0 1 0 11 12Z"/><path d="M17 2v6m-3-3h6"/></svg><span>Kalpa → Shimla<small>4:45 AM to 12:15 PM</small></span></button>
+ </div>
+ <div id="aboutMode" class="panels"></div>
+ <div class="depart"><div id="choose"><label for="start">Depart from</label><select id="start"></select></div>
+ <div id="routeDetail"></div><button id="beginMode" class="primary" autofocus></button></div>
+</dialog>
+<dialog class="guide" id="dispatch" aria-labelledby="warTitle">
+ <div class="raceArt" id="raceArt" aria-hidden="true">
+  <svg viewBox="0 0 620 150" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
+   <defs>
+    <linearGradient id="dawn" x2="0" y2="1"><stop stop-color="#af6392"/><stop offset="1" stop-color="#ffbaa7"/></linearGradient>
+    <g id="fir"><path d="m0 0-7 16 4-2-8 13 5-2-9 14 13-3v8h4v-8l13 3-9-14 5 2-8-13 4 2Z"/></g>
+    <g id="warCoach">
+     <path fill="#0d2931" d="M6 23V8H91V6H10v17zm11-4V8h3v11zm64 0V8h3v11zm-58-9V3h27v7zm31 0V0h21v10z"/>
+     <path fill="#fff4da" d="M0 85V24q0-11 13-11h115q13 0 16 9l8 30v33Z"/>
+     <path fill="currentColor" d="M0 54h152v31H0zm0-33h141l-4-4H3z"/>
+     <path fill="#143b45" d="M5 25h13v23H5zm16 0h13v23H21zm16 0h13v23H37zm16 0h13v23H53zm16 0h13v23H69zm16 0h13v23H85zm17 0h15v53h-15zm19 0h19l6 23h-25z"/>
+     <path fill="#40616b" d="m121 25 23 23h-23zM6 26l11 13v6H6zm32 0 11 13v6H38zm32 0 11 13v6H70z"/>
+     <path fill="#ff927e" d="M0 59h57L98 48v4L57 63H0zm122-2h29v3h-29z"/>
+     <path fill="#fff4da" d="M0 69h57l41-14v4L57 73H0zm142-2h10v7h-10z"/>
+     <path fill="#132e34" d="M0 79h155v6H0z"/>
+     <circle cx="26" cy="83" r="11" fill="#102733"/><circle cx="126" cy="83" r="11" fill="#102733"/>
+     <circle cx="26" cy="83" r="5" fill="#e6d2ae"/><circle cx="126" cy="83" r="5" fill="#e6d2ae"/>
+    </g>
+   </defs>
+   <path fill="url(#dawn)" d="M0 0H620V150H0Z"/><circle cx="310" cy="61" r="47" fill="#ffece1"/>
+   <path fill="#975c89" d="m0 18 90 40 41-12 47 14 43-24 37 28 37-10 43 21 98-55 92 42 43-34 49 37v85H0Z"/>
+   <path fill="#ffe2a8" d="m390 46 46-26 51 23-29-8-1 6-21-13-6 14-4-9zM192 53l29-17 25 19-26-12-3 7-4-4z"/>
+   <path fill="#404b79" d="m0 30 135 55 75-19 52 19 36-1 96-25 40 10 32-5 91-37 63 3v120H0Z"/>
+   <g fill="#252f58"><use href="#fir" transform="translate(248 57) scale(1.6)"/><use href="#fir" transform="translate(266 73)"/><use href="#fir" transform="translate(369 44) scale(1.6)"/><use href="#fir" transform="translate(342 62)"/><use href="#fir" transform="translate(39 11) scale(2.8)"/><use href="#fir" transform="translate(568 12) scale(2.3)"/><use href="#fir" transform="translate(599 0) scale(3)"/></g>
+   <path fill="#232c4c" d="M0 89q108-19 210 8t183-10q140-34 227 0v63H0Z"/>
+   <path fill="#141c36" d="M0 126q310-30 620 0v24H0Z"/>
+   <use href="#warCoach" transform="translate(74 22) scale(1.11)" color="#01877c"/>
+   <g transform="translate(551 22) scale(-1.11 1.11)">
+    <path fill="#bfcdd3" d="M43 15Q46 8 51 8h64q6 0 10 7Z"/>
+    <path fill="#edf6f6" d="M0 75V27Q0 12 14 12h115q19 0 26 21l7 30v12z"/>
+    <path fill="#132638" d="M0 56V28Q0 16 14 16h116q17 0 22 18l7 22Z"/>
+    <path fill="#27516a" d="M5 48V29q0-8 9-8h103v27zm119-27h7q12 0 17 14l4 13h-28z"/>
+    <path fill="#547d91" d="M5 23h43L22 48H5zm78-2h21L77 48H56zm46 0q14 0 18 13l4 12z"/>
+    <path fill="#132638" d="M22 19h2v31h-2zm25 0h2v31h-2zm25 0h2v31h-2zm24 0h2v31h-2z"/>
+    <path fill="#e7273f" d="M0 51h158l5 14v13q0 7-7 7H7q-7 0-7-7Z"/>
+    <path fill="#a81233" d="M0 51h58l40 27h60v6H5q-5 0-5-5Z"/>
+    <path fill="#ffd451" d="M3 56l76 18h72v3H79Z"/>
+    <path fill="#fff6db" d="M3 51h31l46 17h74v4H80z"/>
+    <path fill="#142739" d="M0 78h163l-3 7H3zm117-49h17v40h-17zM0 49h5v22H0z"/>
+    <path fill="#d8eff6" d="M148 60h14v5h-8zm-66-7 2 5 6 1-5 3 1 6-4-4-5 4 1-6-5-3 6-1z"/>
+    <g fill="#102231"><circle cx="29" cy="83" r="12"/><circle cx="134" cy="83" r="12"/></g>
+    <g fill="#d5e5ec"><circle cx="29" cy="83" r="6"/><circle cx="134" cy="83" r="6"/></g>
+    <g fill="#375469"><circle cx="29" cy="83" r="3"/><circle cx="134" cy="83" r="3"/></g>
+   </g>
+   <path d="M72 135h476" stroke="#ff988c" stroke-width="2" stroke-dasharray="19 16" opacity=".55"/>
+  </svg>
+ </div>
+
+ <div class="guideTop"><div><div class="eyebrow"><i></i>Himalayan Roadways &nbsp; vs &nbsp; Sultaj Star</div>
+ <h2 id="warTitle">Sawaari Wars <span>Express</span></h2></div>
+ <div class="tripSettings">
+ <div class="langGroup" role="group" aria-label="Radio and road signs"><small>Radio &amp; road signs</small>
+ <div><button id="warHindi" aria-pressed="true">Hindi</button><button id="warEnglish" aria-pressed="false">English</button></div></div>
+ <label class="rjOption"><input type="checkbox" id="warRJ" checked> RJ announcements</label>
+ </div><button class="cross" id="closeDispatch" aria-label="Close race setup">×</button></div>
+ <div class="panels" id="warPanels"></div>
+ <div class="routeBox">
+  <div id="formats" role="group" aria-label="Route">
+   <button data-format="trial" aria-pressed="false"><span>1</span><b>Kufri practice<small>One stand · No traps</small></b><em>400 m</em></button>
+   <button data-format="sprint" aria-pressed="true"><span>2</span><b>Three-stop sprint<small>Kufri · Rampur · Kalpa</small></b><em>1.57 km</em></button>
+   <button data-format="full" aria-pressed="false"><span>3</span><b>Full route<small>Shimla to Kalpa · Seven stops</small></b><em>21 km</em></button>
+  </div>
+  <div class="depart"><div id="warBrief" aria-live="polite"><b id="headStart"></b><span id="rivalPlan"></span></div>
+  <button id="goWars" class="primary" autofocus>Start race <svg viewBox="0 0 22 22"><path d="M3 11h16m-7-7 7 7-7 7"/></svg></button></div>
+ </div>
+</dialog>
+<dialog id="info" aria-labelledby="aboutTitle">
+ <div id="aboutVista">
+  <div class="eyebrow">About this game</div>
+  <h2 id="aboutTitle">Himalayan Roadways</h2>
+  <button class="cross" id="close" aria-label="Close about this game" autofocus>×</button>
+ </div>
+ <div class="aboutCopy">
+  <p>Welcome aboard! Take the afternoon bus from Shimla to Kalpa, or catch the first one back. Each 21 km journey reimagines a stretch of the Indian Himalayas, from apple orchards and roadside dhabas to the hairpins high above the Sutlej. There’s a window seat for you, too.</p>
+  <p>When I first saw <a href="https://stradapassosera.com/" target="_blank" rel="noopener noreferrer">Strada Passo Sera</a>, a drive from the Alps to the coast, I wondered what it would feel like to take a local bus through Himachal instead. I built the road, then started wondering who was waiting at the next stop. A farmer with a delivery? A rival after your passengers? That’s how one scenic drive grew into several ways to play.</p>
+  <section aria-labelledby="placesHeading" id="places">
+   <div class="storyHeading"><h3 id="placesHeading">A glimpse of Himachal</h3><span>Tap to compare with the game</span></div>
+   <div id="postcards"></div>
+  </section>
+  <div class="storyHeading"><h3>Pick a story</h3><span>Tap a mode to explore</span></div>
+  <div id="storyList"></div>
+  <section id="basics">
+   <h3>Driving basics</h3>
+   <p>Keep left. Use the arrow keys or <b>WASD</b> to accelerate, brake and steer. Hold <b>↓</b> or <b>S</b> at a stop to reverse. On a phone, drag the wheel and hold a pedal.</p>
+   <ul><li><b>H</b> Sound the horn early to ask for room</li><li><b>Space</b> Handbrake</li><li><b>C</b> Change camera</li><li><b>J</b> Pahaadi FM</li><li><b>R</b> Retry this leg</li><li><b>Esc</b> Pause or resume</li></ul>
+  </section>
+ </div>
+</dialog>
+<dialog id="photoAlbum" aria-labelledby="placeHeading" aria-describedby="placeStory">
+ <header class="albumHead">
+  <div id="albumCount"></div>
+  <h2 id="placeHeading"></h2>
+  <button id="closeAlbum" aria-label="Close photos" autofocus>×</button>
+ </header>
+ <div id="photoPair">
+  <figure><button class="expandPhoto" aria-pressed="false" aria-label="Enlarge photograph"><img id="placePhoto" alt=""><span>Photograph</span></button>
+   <figcaption id="photoCaption"></figcaption></figure>
+  <figure><button class="expandPhoto" aria-pressed="false" aria-label="Enlarge game view"><img id="placeGame" alt=""><span>In the game</span></button>
+   <figcaption id="gameCaption"></figcaption></figure>
+ </div>
+ <p id="placeStory"></p>
+ <div id="photoCredit"><a id="photographer" target="_blank" rel="noopener noreferrer"></a> · <a id="photoLicence" target="_blank" rel="noopener noreferrer"></a> · Reduced for display</div>
+ <div class="albumFoot">
+  <button id="prevPlace" aria-label="Previous place"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l-7 7 7 7"/></svg></button>
+  <div id="photoSteps" aria-label="Choose a place"></div>
+  <button id="nextPlace" aria-label="Next place"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5l7 7-7 7"/></svg></button>
+ </div>
+ <span class="albumLive" id="photoStatus" role="status"></span>
+</dialog>
+<dialog id="storyDisc" aria-labelledby="storyName" aria-describedby="storyText">
+ <div id="storyVista" aria-hidden="true"></div>
+ <div class="discInner">
+  <div id="storyBadge" aria-hidden="true"></div>
+  <div id="storyDirection"></div>
+  <h2 id="storyName"></h2>
+  <p id="storyText"></p>
+  <button class="primary" id="storyTry">Wanna try? <span aria-hidden="true">→</span></button>
+  <button id="storyBack">Back to stories</button>
+ </div>
+</dialog>
+</main>
+<!--LOADER-->
+<!--CREDITS-->
+<script>/*JS*/</script></body></html>

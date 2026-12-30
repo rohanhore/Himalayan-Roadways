@@ -1,5 +1,61 @@
 # Himalayan Roadways follow-up
 
+## Completed in V8.5
+
+- [x] Archive Tomorrow’s News with a restore script and a standalone prologue.
+- [x] Race five buses in Pahaadi Grand Prix, with two distances, three skill levels and optional civilian traffic.
+- [x] Organise Pahaadi FM clips by Mira or Tara, then Hindi or English.
+- [x] Add lateral motion to rough surfaces and a police stop at zero out of 20 driver reputation.
+
+## Completed in V8.4
+
+- [x] Use 18% steering assist in all manual modes and require a timely horn for an oncoming driver to wait. Track repeated horn use and reputation.
+- [x] Leave the first Monday unprompted. Replay the station each morning. Separate old saves and make starting a new mystery explicit.
+- [x] Connect the school departure to the earlier delay. Add the timed pickup, signal reply, changing headlines and local retries.
+- [x] Stage the 06:16 rockfall on the hillside before the bridge. Test the timed golden road against six layouts.
+
+## Completed in V8.3
+
+- [x] Use a horizontal compass strip and give challenge drivers time to recover between horn requests.
+- [x] Make sustained speed sensitive to road quality, bends and grade.
+- [x] Replay the full station sequence on each Monday and give the driver a changing carbon copy.
+- [x] Add roadside close-ups and guided stops, show the consequences of each decision, and let players retry the final bend or light gates.
+
+## Completed in V8.2
+
+- [x] Keep oncoming drivers moving during unannounced passes in challenge modes. Allow one short stop per driver when H or Horn is used early.
+- [x] Show the response with headlight flashes, braking and a warning when the gap is too short.
+- [x] Bring up wind at speed and lower it during radio announcements.
+
+## Completed in V8.1
+
+- [x] Pick five to seven rockfalls on each full challenge route, with an early warning on the first leg and two one-lane closures.
+- [x] Replace motion blur with a sharper camera and wind that builds with speed.
+- [x] Add four muddy stretches each way and slow the player, traffic and Sultaj Star on them.
+- [x] Keep Scenic Drive, Watch the Drive and Tomorrow’s News free of these additional road events.
+
+## Completed in V8.0
+
+- [x] Add speed-dependent peripheral blur, a closer chase camera and a pause-menu switch.
+- [x] Use a larger compass with upright labels and a single pointer.
+- [x] Have oncoming traffic brake, make room and resume after an overtake.
+- [x] Apply reputation losses to both operators for their own driving.
+- [x] Stage rockfalls on exposed slopes and slow traffic on both approaches.
+- [x] Keep the original Tomorrow’s News story and driving experience.
+
+## Completed in V7.9
+
+- [x] Rotate the heading compass beside the destination and distance.
+- [x] Remove random landslides from Scenic Drive and Watch the Drive in both directions.
+- [x] Give advance notice of the 45 km/h limit at traversable landslides. Keep the scripted Karcham event separate.
+- [x] Add a pendulum, lower chimes, the drivers’ register, more local stories and lit boarding steps.
+- [x] Start with an ordinary drive. Introduce the pamphlet after the rewind, then unlock two more batches as the story changes.
+- [x] Vary the school delay, duties, observations and signal code by edition. Let drivers revisit missed stops and carry forward earlier actions.
+
+## Completed in V7.8
+
+- [x] Open Tomorrow’s News with the two-interaction Kalpa bus stand prologue.
+
 ## Next ideas for Kalpa to Shimla
 
 These concepts are parked for separate modes. Keep Scenic Drive available in clear weather.
@@ -19,9 +75,9 @@ These concepts are parked for separate modes. Keep Scenic Drive available in cle
 - [ ] Show an early, safe example of how to recognise a duplicate. Repeat each essential clue in the diary and on the road. Make the player’s immediate objective clear even with the radio off.
 - [ ] Prototype a single leg before committing to a full story.
 
-### 3. Break Check
+## Completed in V7.7
 
-- [ ] Explore a separate return journey challenge after the mountain hairpins. Keep this idea for a future version.
+- [x] Add Tomorrow’s News on the Kalpa to Shimla route with a newspaper, field notes, a repeating morning, rescue and escape endings.
 
 ## Completed in V7.5
 
@@ -34,7 +90,7 @@ These concepts are parked for separate modes. Keep Scenic Drive available in cle
 - [x] Reserve driving speed prompts for Morning Errands.
 - [x] Give each journey four raga-inspired tracks and show the raga names in coral.
 - [x] Move the morning drive to 4:45 AM–12:15 PM and play the noon broadcast before Shimla.
-- [x] Add story previews with links to the playable modes, update the credit and mark Break Check as coming soon.
+- [x] Add story previews with links to the playable modes, update the credit and add a preview slot on the return route.
 
 ## Completed in V7.3
 

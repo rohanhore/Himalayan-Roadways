@@ -1,19 +1,29 @@
+import {setupRace} from './gp-ui.mjs'
 import {touchDevice} from './touch.mjs'
 import {km,section,towns,legSeconds,carryMax,END} from './road.mjs'
 import {homeward,outbound} from './journey.mjs'
 import {allowance} from './drive.mjs'
 import {formats,entry,preference} from './contest.mjs'
 
-const horn='Press [H] to sound the horn and ask traffic ahead to make room. Pass on the right when it’s clear.'
+const horn='Press [H] once to sound the horn when the other driver is in sight. Give heavy vehicles space to brake. Repeated calls are ignored. A third blast in eight seconds earns a warning. Each further blast costs 2 of 20 points. At zero the police stop you.'
+const passing=horn
 const controls='Keep left. Hold [↑] to accelerate, press [↓] to brake and tap [←] [→] to steer.'
 const rocks='Slow to *45 km/h or less* before a landslide. Go faster and the bus tips over.'
+const wash='Mud slows everyone down. Keep a steady throttle through the wet tracks.'
 const guides={
+ grandPrix:{
+  title:'Pahaadi Grand Prix',action:'Join the grid',
+  story:['Kalpa, 04:45. Five rival drivers have lined up outside the depot. Sultaj Star is already revving. Your old Himalayan Roadways bus has one last race in it.'],
+  objective:['Cross the chequered line first. Choose a sprint to *Karcham* or take the full road to *Shimla*.','Follow a rival closely for a slipstream boost. Pull out before you reach its bumper.'],
+  guide:[controls,'Hold the throttle through the countdown. Press [B] to look behind.','[H] sounds the horn. Rivals ignore it. Repeated blasts cost reputation. At zero the police stop you.'],
+  rules:['No stops, landslides or HP loss. Contact costs speed. Mud slows everyone down.','Steer clear of rail gaps and rusted sections. A fall ends your race.']
+ },
  drive:{
   title:'Scenic Drive',action:'Start driving',
   story:['Your conductor hands you a flask of chai as the afternoon bus pulls out of Shimla.','The road winds past apple orchards, drops to the Sutlej and climbs again. By the time you reach Kalpa, the stars will be out.'],
   objective:['Bring the bus to *Kalpa* in one piece. There’s no deadline.','Start in Shimla for the whole trip, or pick a stretch of road below. Try Reckong Peo for a night drive.'],
   guide:[controls,horn,'You start in Scenic Chase. Press [C] twice for a wide, cinematic Valley View.'],
-  rules:[rocks,'HP shows bus health. At zero you break down. Repair at a checkpoint café before that happens.','A meal restores driver energy. Press [R] to retry a stretch.']
+  rules:['HP shows bus health. At zero you break down. Repair at a checkpoint café before that happens.','A meal restores driver energy. Press [R] to retry a stretch.']
  },
  night:{
   title:'Scenic Drive',action:'Drive to Shimla',
@@ -22,14 +32,14 @@ const guides={
   objective:['Bring everyone to *Shimla* for lunch. You’ll pull into the stand at *12:15 PM*. The clock follows the road.',
    'Start in Kalpa for all seven legs. For a shorter run, try *Sunrise crossing* or *Lake lookout*.'],
   guide:[controls,horn,'Press [C] twice for Valley View. Headlights come on automatically.'],
-  rules:[rocks,'At markets, slow down, let traffic clear and pass the lorry on the right. Eat and repair at dhabas.',
+  rules:['At markets, slow down, let traffic clear and pass the lorry on the right. Eat and repair at dhabas.',
    'Press [R] to retry a leg or [Esc] to jump to another stretch.']
  },
  race:{
   title:'Beat the Clock',action:'Deliver the apples',
   story:['The orchard truck broke down. You’ve got the last crates of apples on your bus and a missed call from the market.','The trader in Kalpa is waiting by the shutters. This is your last chance to get the fruit there today.'],
   objective:['Reach *each checkpoint* before its countdown hits zero. The first timer starts when you accelerate or brake.','Each stop gives you a new timer. Carry up to *'+carryMax+' seconds* forward. The smaller clock shows local time.'],
-  guide:['You start in the driver’s seat. '+controls,horn,rocks],
+  guide:['You start in the driver’s seat. '+controls,passing,rocks,wash],
   rules:['A clean overtake adds *2 seconds*. A hit costs *3 seconds* and 5 or 10 health points (HP).','At a checkpoint, repairs take 10 seconds from the next leg and restore all HP. Zero HP ends the run.','Press [R] to retry the current leg.']
  },
  ride:{
@@ -42,8 +52,8 @@ const guides={
  wars:{
   story:['Your family has run this bus for three generations. Today your regulars are lining up for Sultaj Star’s shiny new coach.','Star’s local backers play dirty. Watch for roadblocks and passengers paid to start a fight.'],
   objective:['Finish with *more reputation* than Star. Each rider adds *5 points*. Cash breaks a tie.','Arrive within '+preference+' second of Star and most riders choose the newer bus. Pick up people between stops to catch up.'],
-  guide:[controls,'Press [H] to sound the horn and ask traffic to make room.','At a stand, slow to *12 km/h or less* in the yellow lane on the left. Boarding is automatic.'],
-  rules:['Press [P] or tap an offer to pick up roadside riders. Bags are a good sign. A planted rider can cost *30 seconds*.','Each rider pays ₹100 at a stand or ₹150 roadside. A crash costs 10 bus health points (HP) and 5 reputation. Pay only for repairs.','Keep to 45 km/h on gravel and 35 on landslides or lose 3 points. Above 45 on a landslide, you tip over.']
+  guide:[controls,passing,'At a stand, slow to *12 km/h or less* in the yellow lane on the left. Boarding is automatic.','On the full route, mud slows both buses. Keep a steady throttle.'],
+  rules:['Press [P] or tap an offer to pick up roadside riders. Bags are a good sign. A planted rider can cost *30 seconds*.','Each rider pays ₹100 at a stand or ₹150 roadside. A crash costs 10 HP and 5 reputation for each bus involved. Pay only for repairs.','Both buses lose 3 rep above these speeds in km/h. Landslides *35*, gravel *45*, ruts *55*, patches *65*. Above 45 on a slide, you tip over.']
  }
 }
 guides.rideBack={...guides.ride,action:'Ride to Shimla',
@@ -58,7 +68,7 @@ guides.errands={
  'By the time you leave town, the phone is ringing again. A vegetable seller needs a lift for his produce. There’s a school run in Jeori. And someone’s wedding flowers still haven’t left Luhri.'],
  objective:['Reach *Shimla* with an average of *3.70 stars* across five errands. Bring the vegetables to Karcham and the children to school in Rampur.',
  'Leave the apples in Sunni. Collect the bakery order there and take it to Shimla with the marigolds. Pickups and drop-offs happen automatically.'],
- guide:[controls,horn,'*On board* shows condition and time left. A + on the clock means you’re late. *Delivered* shows your stars. Follow the speed alert. Keep to *45 km/h* on gravel, ruts and speed breakers, *50* on patched tarmac.',rocks],
+ guide:[controls,passing,'*On board* shows condition and time left. A + on the clock means you’re late. *Delivered* shows your stars. Follow the speed alert. Keep to *45 km/h* on gravel, ruts and speed breakers, *50* on patched tarmac.',rocks,wash],
  rules:['Hard braking, fast bends, rough roads and impacts cost stars. The school values comfort, the florist wants intact garlands and the vegetable seller cares most about time.',
  'Late deliveries still count. Meals and repairs use time. Optional jobs take *8 seconds* to load. Each one rated 4 stars or better adds *0.10* to your average, up to 5 stars.']
 }
@@ -74,7 +84,7 @@ function postcard(mode){
  const node=document.createElement('div')
  node.className='raceArt'
  node.setAttribute('aria-hidden','true')
- const dusk=mode==='errands'||mode==='ride'||mode==='night'||mode==='rideBack',apples=mode==='race'
+ const dusk=mode==='grandPrix'||mode==='errands'||mode==='ride'||mode==='night'||mode==='rideBack',apples=mode==='race'
  const tree=(x,y,s)=>'<path transform="translate('+x+' '+y+') scale('+s+')" fill="#182345" d="M0 0l-14 25 8-4-14 21 10-3-15 24 21-6v15h8V57l21 6-15-24 10 3-14-21 8 4Z"/>'
  const light=dusk?'#fff4db':'#fff3cd'
  const scene=dusk?'<circle cx="409" cy="27" r="26" fill="#66689d"/>':
@@ -112,12 +122,13 @@ function panels(parent,mode){
   for(const row of rows){
    const p=document.createElement('p')
    const line=touchDevice()?row.replace(controls,'Keep left. Slide your left thumb sideways to steer. Hold *Drive* or *Brake* with your right thumb.')
-    .replace('Press [H] to sound the horn','Tap *Horn*').replace('Press [J]','Tap the radio').replace('Press [C] twice','Tap the camera twice')
+    .replace('Press [B] to look behind.','Hold *Rear view* to look behind.').replace('[H] sounds the horn.','Tap *Horn* to ask civilian drivers for room.')
+    .replace('Press [H] once to sound the horn','Tap *Horn* once').replace('Press [E] or tap a prompt','Tap a prompt').replace('Press [Esc] to pause','Tap pause at the top right').replace('Press [J]','Tap the radio').replace('Press [C] twice','Tap the camera twice')
     .replace('Press [C] to change cameras. Two presses','Tap the camera to switch views. Two taps')
     .replace('Press [R] to retry a leg or [Esc] to jump to another stretch.', 'Pause to retry a leg or jump to another stretch.')
     .replace(/Press .R. to retry/,'Pause to retry').replace('with [Esc]', 'at the top right')
     .replace(/Click .Take control.*/,'Tap *Take control* to drive from here. Drag left or right on the wheel and hold *Drive* to accelerate.')
-    .replace('Press [P] or tap','Tap'):row
+    .replace(' or press [E] to drink',' to drink').replace('Press [P] or tap','Tap').replace(' or press [N]',''):row
    p.innerHTML=line.replace(/\[([^\]]+)\]/g,'<kbd>$1</kbd>').replace(/\*([^*]+)\*/g,'<strong>$1</strong>')
    panel.append(p)
   }
@@ -136,7 +147,9 @@ export function briefings($,begin,departures){
  panels($('warPanels'),'wars')
  let active,night=false
  const saved=[0,0]
+ const raceSettings=setupRace($)
  function describe(){
+  if(active==='grandPrix'){raceSettings();return}
   if(active==='errands'){$('routeDetail').textContent='Kalpa to Shimla · 21 km · Five errands';return}
   const {km,towns,section}=night?homeward:outbound
   const s=Number($('start').value),i=section(s),left=km[i+1]-s
@@ -147,12 +160,14 @@ export function briefings($,begin,departures){
  $('start').onchange=describe
  function setDirection(back){
   night=back
-  const key=active==='errands'?'errands':night?(active==='ride'?'rideBack':'night'):active,guide=guides[key]
+  const key=active==='grandPrix'?'grandPrix':active==='errands'?'errands':night?(active==='ride'?'rideBack':'night'):active,guide=guides[key]
   $('directions').hidden=true
-  $('choose').hidden=active==='errands'
+  $('choose').hidden=active==='errands'||active==='grandPrix'
   $('outward').setAttribute('aria-pressed',String(!night))
   $('returnTrip').setAttribute('aria-pressed',String(night))
   departures('start',night);$('start').value=saved[+night]
+  $('gpConfig').hidden=active!=='grandPrix'
+  d.classList.toggle('gpMenu',active==='grandPrix')
   $('briefTitle').textContent=guide.title
   panels($('aboutMode'),key)
   describe()
@@ -160,13 +175,13 @@ export function briefings($,begin,departures){
  }
  $('outward').onclick=()=>setDirection(false)
  $('returnTrip').onclick=()=>setDirection(true)
- for(const [id,key,back] of [['race','race',false],['drive','drive',false],['ride','ride',false],['driveBack','drive',true],['rideBack','ride',true],['errands','errands',true]])$(id).onclick=()=>{
+ for(const [id,key,back] of [['race','race',false],['drive','drive',false],['ride','ride',false],['driveBack','drive',true],['rideBack','ride',true],['errands','errands',true],['grandPrix','grandPrix',true]])$(id).onclick=()=>{
   active=key;setDirection(back)
   d.showModal();d.scrollTop=0
   $('beginMode').focus({preventScroll:true})
  }
  $('briefClose').onclick=()=>d.close()
- $('beginMode').onclick=()=>{d.close();begin(active==='ride',active==='errands'?0:undefined,active==='race',night,active==='errands')}
+ $('beginMode').onclick=()=>{d.close();begin(active==='ride',active==='errands'?0:undefined,active==='race',night,active==='errands',active==='grandPrix'?raceSettings():null)}
  for(const box of [d,$('dispatch'),$('info'),$('musicBox'),$('storyDisc')])box.addEventListener('click',e=>{
   if(e.target!==box)return
   const rect=box.getBoundingClientRect()

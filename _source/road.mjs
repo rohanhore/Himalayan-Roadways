@@ -37,7 +37,8 @@ export const repairs=[
 export const surfaceInfo=[
  ['Asphalt',1,.005,.012,25],['Worn asphalt',.94,.016,.025,25],
  ['Loose gravel',.72,.048,.069,10.8],['Bridge deck',1,.005,.03,25],
- ['Patched tarmac',.89,.023,.037,15.3],['Rutted earth',.80,.035,.054,12.8]
+ ['Patched tarmac',.89,.023,.037,15.3],['Rutted earth',.80,.035,.054,12.8],
+ ['Muddy road',.86,.018,.077,12.1]
 ]
 export function roadKind(s){
  if(bridge(s))return 3;

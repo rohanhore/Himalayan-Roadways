@@ -9,6 +9,9 @@ for(const night of [false,true]){
  await unpack(night)
  for(let k=0;k<630;k++){
   const r=new Run(0,true,false,null,8473609*k,null,night),path=r.path
+  assert(r.slides.every(h=>h.kind==='market'||h.kind==='works'))
+  const scenic=new Run(0,false,false,null,8473609*k,null,night)
+  assert(scenic.slides.every(h=>h.kind==='market'||h.kind==='works'))
   for(const h of r.slides.filter(h=>h.kind!=='market')){
    const s=path.physical(h.s)
    assert(!path.road.bridge(s,60)&&!path.road.tunnel(s,55))
@@ -40,7 +43,7 @@ for(const night of [false,true]){
  assert(left.d<right.d&&left.wheel<-.6&&right.wheel>.6)
  for(let j=0;j<60;j++)right.tick({down:true},1/60)
  assert(Math.abs(right.wheel)<.01&&right.v<.1)
- console.log(options.length,'tour starts and takeovers plus 630 rockfall patterns and analog inputs verified',night?'Kalpa to Shimla':'Shimla to Kalpa')
+ console.log(options.length,'tour starts and takeovers plus 630 scenic departures without landslides and analog inputs verified',night?'Kalpa to Shimla':'Shimla to Kalpa')
 }
 for(const {u,name} of deliveries){
  for(const d of [-2,2]){

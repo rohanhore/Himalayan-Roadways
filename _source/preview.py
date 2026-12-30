@@ -13,7 +13,7 @@ class GamePage(BaseHTTPRequestHandler):
         path = self.path.split('?')[0]
         if path in ('/', '/index.html'):
             file = game
-        elif re.fullmatch(r'/music/rj/((hindi|english)/(1[5-9]00|2000)|return/(hindi|english)/(0[5-9]00|1[0-2]00))\.mp3', path):
+        elif re.fullmatch(r'/music/rj/(mira/(hindi|english)/(1[5-9]00|2000)|tara/(hindi|english)/(0[5-9]00|1[0-2]00))\.mp3', path):
             file = game.parent / path[1:]
         elif re.fullmatch(r'/(music/tracks/[A-Za-z-]+\.mp3|places/[a-z-]+\.(jpg|webp))', path):
             file = game.parent / path[1:]

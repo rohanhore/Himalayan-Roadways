@@ -7,10 +7,20 @@ export function touchControls($,press,release,turn){
  let steering=null,x=0,travel=64
  function show(){
   document.body.classList.add('touchDrive')
-  document.querySelector('.instructions').textContent='Slide your left thumb sideways to steer. Hold Drive to accelerate. Hold Brake at a stop to reverse. Stop brakes hard. Tap Horn to ask for room.'
  }
  if(touchDevice())show()
+ // A held pedal or a final horn tap can open a results dialog before
+ // pointerup. Its compatibility click must not activate a new menu button.
+ let fromControls=false
+ window.addEventListener('click',e=>{
+  if(fromControls&&e.detail>0){
+   e.preventDefault();e.stopImmediatePropagation()
+  }
+  fromControls=false
+ },true)
+ $('touch').addEventListener('touchstart',e=>e.preventDefault(),{passive:false})
  window.addEventListener('pointerdown',e=>{
+  fromControls=!!e.target.closest?.('#touch')
   if(e.pointerType==='touch'&&!document.body.classList.contains('touchDrive'))show()
  },true)
  const move=e=>{

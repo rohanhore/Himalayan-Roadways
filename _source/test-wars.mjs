@@ -250,7 +250,7 @@ for(const [format,speedBase,roomBase,win,seed=42] of cases){
    const left=r.next-r.s
    if(dist>64||left<55)passing=false
    const room=cautious&&lead?.id===-1?roomBase+19:roomBase
-   if(left>88&&dist<(cautious?59:58)&&dist>9&&(oppDist>room)&&(r.v>(cautious?9:7))){r.horn();passing=true}
+   if(left>88&&dist<(cautious?59:58)&&dist>9&&(oppDist>room)&&(r.v>(cautious?9:7))){if(r.elapsed-r.lastTap>=11)r.horn();passing=true}
    if(dist<-10||lead?.id===-1&&(oppDist<60||oppDist<93&&dist>9))passing=false
    const slide=r.hazard&&r.hazard.kind!=='gravel'?r.hazard.s-r.s:Infinity
    const bypass=slide<83&&slide> -19
@@ -259,7 +259,7 @@ for(const [format,speedBase,roomBase,win,seed=42] of cases){
    const lane=bypass?1.89:counter?-2.12:passing?(lead?.id===-1?1.24:.29):-1.85
    const speed=Math.max(12,Math.min(25,28-430*Math.abs(curvature(r.s+10))))
    let target=bypass?14:dist<27&&dist>0&&!passing&&(!counter||lead?.id!==-1)?Math.min(speed,lead.v+(dist-(cautious?17:15))*.56):speed
-   if(!passing&&dist<55&&dist>8&&lead?.id!==-1&&oppDist>100&&r.v>10){r.horn()}
+   if(!passing&&dist<55&&dist>8&&lead?.id!==-1&&oppDist>100&&r.v>10){if(r.elapsed-r.lastTap>=11)r.horn()}
    if(loose(r.hazard)&&r.hazard.s-r.s> -7&&r.hazard.s-r.s<56)target=Math.min(10.9,target)
    const yaw=clamp((lane-r.d)/Math.max(7,r.v*.41),-.15,.15)
    const desiredSteer=(yaw-r.heading)*7.5+.82*curvature(r.s+.14*r.v)*r.v
@@ -275,8 +275,11 @@ for(const [format,speedBase,roomBase,win,seed=42] of cases){
    const bypass=slide<92&&slide> -17
    const curve=Math.max(...[1,12,24].map(k=>Math.abs(curvature(r.s+k))))
    let target=Math.min(speedBase, Math.max(11.5,28-495*curve))
-   let lane=0
-   if(dist<76)r.horn()
+   // Return to the left between passes instead of straddling the centre line.
+   let lane=dist>62?-1.76:0
+   // Ask for room when the rival is in front as well as when
+   // passing a slower local. The driver still has to judge the gap.
+   if(r.elapsed-r.lastTap>=8&&(dist<52||oppDist<121&&(r.d>-.94||gap>0&&gap<31)))r.horn()
    const near=gap<46&&gap>-12&&!x.arrived&&!x.standby
    if(near){
     if(gap>9&&x.defend>0&&gap<24&&dist>27)counter=true

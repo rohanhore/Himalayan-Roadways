@@ -43,7 +43,7 @@ export function raceHud($,r){
  $('starCount').textContent=cash(star.net)
  $('yourRep').textContent=you.rep+' rep'
  $('starRep').textContent=star.rep+' rep'
- $('starSpeed').textContent=x.arrived||x.hold>0||x.standby||r.boarding?'':'Star '+Math.round(x.v*3.6)+' km/h'
+ $('starSpeed').textContent=x.until>x.time?'Star '+x.notice:x.arrived||x.hold>0||x.standby||r.boarding?'':'Star '+Math.round(x.v*3.6)+' km/h'
  $('warTarget').textContent=towns[x.stop]+' · '+(left>=1000?(left/1000).toFixed(2)+' km':left+' m')+' · '+waiting+' waiting'
  $('warGap').textContent=rivalLabel(r)
  $('warGap').classList.toggle('duel',!x.arrived&&(x.defend>0||x.attack||Math.abs(x.s-r.s)<9))

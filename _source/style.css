@@ -338,7 +338,7 @@ body.wars[data-page=checkpoint] .sheet{width:min(394px,92vw)}
  #starSpeed:not(:empty)::before{content:none}
  #raceBoard .us b,#raceBoard .foe b{font-size:17px}
  #raceBoard .us,#raceBoard .foe{gap:2px;flex-direction:column;padding:3px}
- body.wars #condition,body.wars.inside.hasRadio[data-page=play] #condition{top:calc(3.8vh + 123px)}
+ body.wars #condition{top:calc(3.8vh + 123px)}
  body.wars #hint{top:calc(3.8vh + 160px)}
  #ticket .leg{padding-inline:7px;font-size:12px}
  #ticket .leg.net b{font-size:17px}
@@ -401,15 +401,6 @@ body[data-page=menu] #home{left:50%;top:50%;text-align:center;transform:translat
 #formats b{font-size:15px}
 #dispatch #formats button:hover{border-color:var(--accent)}
 /* Dash-mounted tuner */
-#radio{z-index:2;display:flex;position:absolute;bottom:4.7vh;left:50%;transform:translateX(-50%);padding:6px 10px;align-items:center;gap:1px;max-width:86vw;width:318px;background:#141d39ee;border:1px solid #f8fae435;border-radius:12px;box-shadow:0 3px 15px #08171844}
-#radio button:not(#fmChip){width:33px;height:33px;flex:none;font:24px Arial}
-#radio #chipToggle{font-size:15px!important}
-#fmChip{flex:1;min-width:0;text-align:left;display:block;padding:0 6px}
-#fmChip>*{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#chipBand{font:700 13px Title;letter-spacing:.075em;text-transform:uppercase;color:var(--accent)}
-#chipTrack{font-size:12px}
-body:not([data-page=play]) #radio,body:has(#pickup:not([hidden]),#boarding:not([hidden]),#tip:not([hidden])) #radio{display:none}
-body.auto #radio{bottom:calc(5vh + 54px)}
 #musicBox{width:min(421px,95vw);padding:clamp(17px,3.2vh,26px);font-size:14px}
 #musicBox .eyebrow{font-size:12px}
 #musicTitle{font-size:37px;margin:10px 0 17px}
@@ -452,7 +443,7 @@ body.auto #radio{bottom:calc(5vh + 54px)}
 #pickup.dispute{background:#71212d;border-color:#efb199}
 #pickInfo{font-size:12px}
 @media(max-width:1000px){#raceBoard .us,#raceBoard .foe{gap:4px;padding-inline:3px}#raceBoard em{font-size:13px}}
-@media(pointer:coarse),(max-width:830px){#pickup,#radio{bottom:calc(5vh + 62px)}#radio{width:276px}}
+@media(pointer:coarse),(max-width:830px){#pickup{bottom:calc(5vh + 62px)}}
 @media(max-width:670px){
  #actions #openMusic{padding:0;width:36px}#openMusic span{display:none}
  #actions{gap:5px}#actions button{width:36px;height:36px}
@@ -476,9 +467,9 @@ body.auto #radio{bottom:calc(5vh + 54px)}
  #home .eyebrow{font-size:11px}
  body[data-page=menu] header{top:3vh}
  #dispatch #goWars{position:static}
- #radio{bottom:4vh}
+
 }
-@media(max-height:440px){#home .eyebrow,.facts,#radio{display:none}#actions #openMusic{padding:0;width:36px}#openMusic span{display:none}}
+@media(max-height:440px){#home .eyebrow,.facts{display:none}#actions #openMusic{padding:0;width:36px}#openMusic span{display:none}}
 @media(max-width:390px){.brand{letter-spacing:.035em!important}.brand svg{display:none}#actions #openMusic{width:30px!important}#musicBox .mix{gap:6px}}
 
 /* Midnight blue, alpine sky and coral */
@@ -665,7 +656,7 @@ body[data-page=menu] main{background:radial-gradient(ellipse at center,#0e133b94
 #take{height:46px;gap:12px;box-shadow:0 4px 24px #12162e52;border:1px solid #ffe2d650;border-radius:12px}
 #take svg{width:23px;height:23px}
 body.touchDrive #take{min-width:0;padding-inline:17px;justify-content:center;bottom:max(4vh,env(safe-area-inset-bottom))}
-body.touchDrive :is(#take kbd,#tip,#radio){display:none!important}
+body.touchDrive :is(#take kbd,#tip){display:none!important}
 body.touchDrive.auto #speed{left:auto;right:3.3vw;bottom:4.6vh;transform:none;font-size:clamp(27px,6vw,49px)}
 body.touchDrive[data-page=play]:not(.auto) #touch{
  display:block!important;position:absolute;inset:0;pointer-events:none;--offset:max(14px,3.6vh,env(safe-area-inset-bottom));
@@ -913,7 +904,7 @@ body.wars.roadAlertOn #hint{top:calc(3.8vh + 153px)}
  .deliveries span:not(:last-child){display:none}
  .deliveries{display:flex;gap:0;margin-top:2px}
  .deliveryHead{padding-top:4px;margin-top:4px}
- body.roadAlertOn :is(#tip,#radio){display:none!important}
+ body.roadAlertOn #tip{display:none!important}
  body.wars:has(#pickup:not([hidden]),#boarding:not([hidden])) #roadAlert{display:none}
 }
 /* Leave the horn and the driving wheel clear on compact landscape phones. */
@@ -1021,8 +1012,7 @@ body.wars.roadAlertOn #hint{top:calc(3.8vh + 153px)}
 #songs [aria-current=true] .raga{color:var(--accent)}
 #songs button:hover .raga{color:#ffd9cd}
 #songs .raga{font-size:12px}
-#chipTrack:has(.raga){white-space:normal;display:flex;flex-wrap:wrap;gap:2px 6px;line-height:1.25}
-#chipTrack .raga{font-size:11px}
+
 @media(max-height:780px){
  #musicBox{padding:17px 21px}
  #musicTitle{margin:7px 0 12px}

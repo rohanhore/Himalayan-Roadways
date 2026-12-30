@@ -3,7 +3,7 @@ import fs from 'node:fs'
 import {build} from 'esbuild'
 const qa=process.argv.includes('--qa'),offline=qa||process.argv.includes('--offline')
 const read=p=>fs.readFileSync(p,'utf8'),assets='assets/';
-let css=read('style.css')
+let css=read('style.css')+'\n'+read('player.css')+'\n'+read('grand-prix.css')+'\n'+read('driving.css')
 const b64=n=>fs.readFileSync(n).toString('base64')
 for(let [name,file,style] of [['Title','BoldBarlowCondensed','normal'],['Title','Bold_ItalicBarlowCondensed','italic'],['Body','RegularDMSans','normal'],['Shop','Hills','normal'],['Display','display','normal']]){
  let h=file==='display'||file==='Hills',fmt='woff'
@@ -24,12 +24,13 @@ let license=read(assets+'LICENSES.txt')+'\n\n'+read(assets+'Fraunces-OFL.txt')+r
 let code=(await build({entryPoints:['app.mjs'],bundle:true,format:'iife',minify:true,target:'es2020',write:false,define:{__TEST__:JSON.stringify(qa)}})).outputFiles[0].text
 // Pages streams tracks and photos on demand. The separate offline build embeds the same files.
 const locationFor=(name,mime)=>offline?'data:'+mime+';base64,'+b64('../'+name):name
-art.fm=JSON.parse(read('songs.json')).map(({file,...metadata})=>({...metadata,src:locationFor('music/tracks/'+file+'.mp3','audio/mpeg')}))
+const meters=JSON.parse(read('meters.json'))
+art.fm=JSON.parse(read('songs.json')).map(({file,...metadata})=>({...metadata,meter:meters[file],src:locationFor('music/tracks/'+file+'.mp3','audio/mpeg')}))
 art.places=JSON.parse(read('places.json')).map(p=>({...p,
  photo:locationFor('places/'+p.id+'.jpg','image/jpeg'),
  game:locationFor('places/'+p.id+'-drive.webp','image/webp')
 }))
 let src=read('page.html.in').replace('<!--LOADER-->',loadingScene).replace('/*STYLE*/',()=>css).replace('/*JS*/',()=>('const ASSETS='+JSON.stringify(art)+';\n'+code).replace(/<\/script/gi,'<\\/script'))
 src=src.replace('<!--CREDITS-->',()=>'<template>'+license.replaceAll('&','&amp;').replaceAll('<','&lt;')+'</template>')
-fs.writeFileSync(qa?'qa-preview.html':offline?'../Himalayan-Roadways-V7.5.html':'../index.html',src)
+fs.writeFileSync(qa?'qa-preview.html':offline?'../Himalayan-Roadways-V8.5.html':'../index.html',src)
 console.log('HTML bytes',Buffer.byteLength(src))

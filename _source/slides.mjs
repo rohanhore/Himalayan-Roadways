@@ -1,9 +1,11 @@
+import {debris} from './rockslide.mjs'
 import * as T from 'three'
 import {at,route,rng,clamp,ease} from './drive.mjs'
 import {openSide} from './road.mjs'
 import {Batch,surface,decal} from './mesh.mjs'
 const {sin,cos,PI,abs}=Math
-export function rockfall(scene,rock){
+export function rockfall(scene,rock,night){
+ const falls=debris(scene,rock,night)
  const group=new T.Group(),random=rng(7223),dummy=new T.Object3D()
  const stones=new T.InstancedMesh(new T.DodecahedronGeometry(1,0),new T.MeshLambertMaterial({map:rock,color:0xd5b896}),55)
  stones.frustumCulled=false;stones.castShadow=true;group.add(stones)
@@ -81,10 +83,11 @@ export function rockfall(scene,rock){
  }
  ridge.add(shale);group.add(shale)
  return run=>{
+  if(falls(run)){group.visible=false;return}
   const h=run?.hazard
   group.visible=!!h&&h.kind!=='market'&&!run.parked
   if(!group.visible)return
-  const {dir,physical}=run.path,s=physical(h.s),age=h.age,side=-run.path.road.openSide(s),light=h.kind==='gravel',major=h.kind==='works'
+  const {dir,physical}=run.path,s=physical(h.s),age=h.kind==='works'?12:h.age,side=-run.path.road.openSide(s),light=h.kind==='gravel',major=h.kind==='works'
   const ambush=h.kind==='barricade'
   gate.visible=ambush;stones.visible=!ambush
   for(const sprite of dust)sprite.visible=!ambush

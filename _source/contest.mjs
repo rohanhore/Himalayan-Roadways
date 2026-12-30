@@ -1,5 +1,7 @@
 // One run consists of timed dispatches. Both buses board at the next
 // stand before the following departure. Tickets and condition carry forward.
+import {mudPace} from './mud.mjs'
+import {surfaceShock,comfort,slidePace} from './driving.mjs'
 import {km,roadKind,tunnel,bridge,town,clamp,brokenRail,weakAt} from './road.mjs'
 import {curvature,size,rng} from './drive.mjs'
 export const bay=42, boardingSpeed=12/3.6
@@ -64,7 +66,7 @@ export function dispatch(run,delay=0,rivalDelay=0){
  run.slides=run.slides.filter(h=>h.kind!=='barricade')
  run.resetFleet()
  run.pickups=groups(run,start,stop)
- run.pickup=null;run.troubleAt=null;run.waiting=null;run.gravelHit=false;run.shockMark=-1
+ run.pickup=null;run.troubleAt=null;run.waiting=null;run.surface=0;run.warned=false;run.shockMark=-1
  run.before=w.road;run.leadChange=false
  // Locals and inbound coaches arrive in packs, leaving passing gaps.
  const departures=w.format==='trial'?[315,408,506,600,684,772,856,933,1013,1096,1192]:
@@ -110,6 +112,7 @@ export function sabotage(r){
  const x=r.rival
  if(!x?.ambush||x.arrived||x.standby||(!x.retaliate&&r.s-x.s<x.trigger)||x.s>r.s+34||r.s<x.start+85||r.next-r.s<267)return
  const s=r.s+148
+ if(r.mud?.some(([a,b])=>s>a-184&&s<b+184))return
  if(r.pickups.some(g=>Math.abs(g.s-s)<195)||r.slides.some(h=>Math.abs(h.s-s)<325)||tunnel(s,98)||bridge(s,98)||town(s))return
  for(let u=s-78;u<=s+45;u+=9)if(abs(curvature(u))>.012)return
  if(r.fleet.some(c=>c.dir>0&&abs(c.s-s)<26))return
@@ -120,7 +123,7 @@ export function sabotage(r){
 // at the stand. The player never waits for the simulation clock to catch up.
 function arrival(r){
  const ghost=Object.assign(Object.create(Object.getPrototypeOf(r)),r,{
-  rival:{...r.rival},fleet:r.fleet.map(c=>({...c})),events:[],d:-8,v:0,hazard:null
+  rival:{...r.rival},cup:{...r.cup},fleet:r.fleet.map(c=>({...c})),events:[],d:-8,v:0,hazard:null
  })
  const x=ghost.rival
  let blocked=0
@@ -130,6 +133,9 @@ function arrival(r){
   blocked=x.s-previous<.005&&x.hold<=0?blocked+.05:0
  }
  // If a queue is gridlocked, estimate the remaining journey at 50 km/h.
+ // Only this final projection settles the leg. Apply its new penalties
+ // once, without letting a hypothetical future change the live race.
+ r.cup.starLoss=ghost.cup.starLoss;r.cup.starHP=ghost.cup.starHP
  return x.arrival??(x.time+max(0,x.final-bay-x.s)/13.89)
 }
 export function settle(r,dt){
@@ -172,8 +178,13 @@ export function award(r,miss){
  r.savePoint()
  r.events.push({kind:'checkpoint'})
 }
-// Look ahead for the next lane constraint and adjust speed while still
-// following the same bends, surfaces and work sites as the player.
+function starIncident(r,collision){
+ const x=r.rival
+ r.cup.starLoss+=collision?5:3
+ if(collision)r.cup.starHP=max(0,r.cup.starHP-10)
+ x.notice=collision?'Crash −5 rep':'Jolt −3 rep'
+ x.until=x.time+2.65
+}
 export function moveStar(r,dt){
  const x=r.rival
  x.time+=dt
@@ -207,11 +218,12 @@ export function moveStar(r,dt){
  const restriction=road===2?2.65:road===5?1.95:road===4?1.45:0
  const local=(tunnel(x.s,24)||bridge(x.s,20)||town(x.s+16))?1.45:0
  let target=max(14.1,cruise-restriction-local-curve*112)
+ // On the long service Star lifts into the bends once clear of the player.
+ if(r.cup.format==='full'&&lead>10)target=max(13.9,target-1.25-curve*40)
  if(curve>.012)target=min(target,22-(curve-.012)*420)
  target=min(70/3.6,target+(chase?2.15:0))
  const a=x.s
- const slide=r.slides.find(h=>h.kind==='gravel'&&h.s-a<62&&h.s-a> -10)
- if(slide)target=min(target,sqrt(11.7**2+max(0,slide.s-a-11)*10))
+ const slide=r.slides.find(h=>(h.kind==='gravel'||h.kind==='block')&&h.s-a<102&&h.s-a> -40)
  const block=r.slides.find(h=>h.kind!=='gravel'&&h.s-a<112&&h.s-a> -48)
  // Rejoin the left lane when the back bumper clears the rocks or cones.
  // Waiting longer can trap the express beside the stopped oncoming queue.
@@ -313,12 +325,25 @@ export function moveStar(r,dt){
    lane=min(lane,edge)
   }
  }
+ // Defensive passes can cost Star goodwill. On a clear road it
+ // anticipates rough surfaces and lifts before reaching the seam.
+ const pushing=chase||x.attack||x.defend>0||x.passing!==null
+ if(!pushing){
+  for(const look of [0,12,24,36]){
+   const safe=comfort[roadKind(a+look)]
+   if(safe)target=min(target,sqrt((safe/3.6-.48)**2+max(0,look-12)*7))
+  }
+ }
+ const crossing=slide?.kind==='block'?8.9:pushing?11.1:9.35
+ if(slide)target=min(target,slidePace(a-slide.s,crossing))
+ if(r.mud)target=min(target,mudPace(r.mud,a,1,12.3))
  if(left<=bay+10&&lane>-.5)target=min(target,6)
  target=min(target,sqrt(max(4,(toBay+4)*5.05)))
  if(toBay<0)target=min(target,2.8)
  x.signal=x.defend>2.56?1:abs(lane-x.d)>.46?sign(lane-x.d):0
  const prev=x.v,oldD=x.d
  x.v=max(0,prev+clamp((target-prev)*3.8,-9.5,4.65)*dt)
+ if(slide&&abs(a-slide.s)<=11)x.v=min(x.v,crossing)
  if(x.v<.1&&target<.1)x.v=0
  x.brake=x.v<prev-.43*dt
  x.d+=clamp((lane-x.d)*2.85,-3.1,3.1)*dt*clamp(x.v/4,x.passing!==null?.46:0,1)
@@ -333,6 +358,20 @@ export function moveStar(r,dt){
   const stop=c.s-(9.2+size[c.kind][1])*.5-.12
   if(stop>=a&&x.s>stop){x.s=stop;x.v=min(x.v,c.v);x.brake=true}
  }
+ if(surfaceShock(x,roadKind(a),prev))starIncident(r,false)
+ if(slide&&x.shockMark!==slide.s&&abs(slide.s-x.s)<=3.58&&x.v>35/3.6){
+  x.shockMark=slide.s;starIncident(r,false)
+ }
+ // Never charge an emergency stop. Count a physical overlap with local
+ // traffic only on entry, even when contact lasts for several frames.
+ let touching=false
+ for(const c of r.fleet){
+  if(abs(x.s-c.s)>=(9.2+size[c.kind][1])*.5-.05||abs(x.d-c.d)>=(2.5+size[c.kind][0])*.5-.04)continue
+  touching=true
+  if(!x.trafficContact){starIncident(r,true);x.v*=.48;x.brake=true}
+  break
+ }
+ x.trafficContact=touching
  if(x.s>=x.final-bay&&x.v<=boardingSpeed&&x.d<=-.5){
   x.arrived=true;x.arrival=x.time;x.v=0;x.brake=true;x.signal=0
   r.events.push({kind:'starArrived'})
@@ -344,9 +383,9 @@ export function rivalContact(r){
  const diff=x.s-r.s,sep=r.d+clamp(diff,-4.35,4.35)*Math.sin(r.heading)-x.d
  if(abs(diff)>10.7||abs(sep)>3.35)x.contact=false
  if(abs(diff)>=9.15||abs(sep)>=2.47)return
- const bump=diff>0?r.v>x.v+.15:r.v<-.1||r.heading*sep<-.08
+ const bump=(diff>0?r.v>x.v+.15:x.v>r.v+.15||r.v<-.1)||r.heading*sep<-.08||x.turn*sep>.08
  if(!x.contact&&bump){
-  r.cup.starHP=max(0,r.cup.starHP-10);r.cup.starLoss+=5
+  starIncident(r,true)
   r.hit(10);r.wheel=0
   if(r.result)return
  }
@@ -387,7 +426,7 @@ function groups(r,start,stop){
   for(let k=0;k<(short?14:90);k++){
    const s=origin+(k%2?1:-1)*Math.ceil(k/2)*6
    if(s-start<145||km[stop]-s<156||bridge(s,65)||tunnel(s,90)||town(s)||weakAt(s)||brokenRail(s)||
-    r.slides.some(h=>abs(s-h.s)<218)||list.some(g=>abs(g.s-s)<405))continue
+    r.mud?.some(([a,b])=>s>a-70&&s<b+95)||r.slides.some(h=>abs(s-h.s)<218)||list.some(g=>abs(g.s-s)<405))continue
    if([s-64,s-25,s,s+11].some(u=>abs(curvature(u))>.014))continue
    const suspect=r.cup.format!=='trial'&&(short?stop===3:random()<.34)
    const trap=r.cup.format!=='trial'&&random()<(suspect?.68:.05)

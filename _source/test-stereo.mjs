@@ -21,9 +21,9 @@ const frames=Buffer.concat([tagFrame('TIT2','पहाड़ी सफ़र'),t
 const audio=fs.readFileSync('../music/effects/tune.mp3')
 const mp3=audio.subarray(audio.toString('ascii',0,3)==='ID3'?10+audio.subarray(6,10).reduce((n,x)=>n*128+x,0):0)
 const tagged=new File([Buffer.from('ID3'),new Uint8Array([4,0,0,0,0,0,frames.length]),frames,mp3],'02.mp3',{type:'audio/mpeg'})
-const plain=new File([mp3],'10 Meera - Take Two.mp3',{type:'audio/mpeg'})
+const plain=new File([mp3],'10 Mira - Take Two.mp3',{type:'audio/mpeg'})
 assert.deepEqual(await tags(tagged,fileInfo(tagged.name)),{title:'पहाड़ी सफ़र',artist:'Test Singer'})
-assert.deepEqual(await tags(plain,fileInfo(plain.name)),{title:'Take Two',artist:'Meera'})
+assert.deepEqual(await tags(plain,fileInfo(plain.name)),{title:'Take Two',artist:'Mira'})
 assert.deepEqual(tracks([plain,new File(['ignore'],'cover.png'),tagged],{}).map(x=>x.file),[tagged,plain])
 const clips=[],listeners={},ui={},$=id=>ui[id]??=new Element()
 class Element{
@@ -39,7 +39,7 @@ class Element{
 }
 class Audio{
  constructor(src){this.src=src;this.paused=true;clips.push(this)}
- load(){this.error=null}
+ load(){this.error=null;this.paused=true}
  pause(){this.paused=true}
  async play(){this.paused=false;this.onplaying?.()}
  removeAttribute(k){delete this[k]}
@@ -47,6 +47,9 @@ class Audio{
 Object.assign(globalThis,{location:{protocol:'file:'},Audio,
  window:{addEventListener(k,fn){listeners[k]=fn}},document:{createElement:()=>new Element(),addEventListener(){}},
  ASSETS:{homeTheme:'welcome',fm:JSON.parse(fs.readFileSync('songs.json')).map(({file,...track})=>({...track,src:'music/tracks/'+file+'.mp3'})),tune:'tune'}})
+const cache=JSON.parse(fs.readFileSync('meters.json'))
+for(const song of ASSETS.fm)song.meter=cache[song.src.split('/').pop().slice(0,-4)]
+$('chipMeter').children=Array.from({length:10},()=>new Element())
 const state={mode:'menu',muted:false,listen(){this.muted=false},pauseIfDriving(){this.mode='pause'},resume(){this.mode='play'}}
 const player=stereo($,()=>state)
 const [music]=clips
@@ -62,14 +65,31 @@ assert.equal($('track').textContent,'Shaam in Shimla')
 assert.equal($('songs').children.length,7)
 assert.equal($('playingRaga').textContent,'Raga Marwa')
 const level=music.volume
+assert.equal($('radio').hidden,false)
+assert.equal($('chipBand').textContent,'Pahaadi FM')
+assert.equal($('chipDetail').textContent,'Raga Marwa')
+assert.equal($('chipTrack').textContent,'Shaam in Shimla')
+assert.equal($('chipStatus').textContent,'Now playing')
+music.duration=110;music.currentTime=17.3;player.visual()
+assert.equal($('chipTime').textContent,'0:17')
+assert($('chipMeter').children.some(c=>parseFloat(c.style.height)>10))
+$('chipToggle').click();assert(music.paused)
+assert.equal($('chipStatus').textContent,'Paused')
+assert.equal($('radio').dataset.active,'false')
+$('chipToggle').click();assert(!music.paused)
+$('dashLevel').oninput({target:{value:31}});assert.equal($('musicLevel').value,31)
+$('dashLevel').oninput({target:{value:Math.round(level*100)}})
 player.tick(r)
 const voice=()=>clips.at(-1)
-const plays=(file,lang='hindi')=>assert.equal(voice().src,'music/rj/'+lang+'/'+file+'.mp3')
+const plays=(file,lang='hindi')=>assert.equal(voice().src,'music/rj/mira/'+lang+'/'+file+'.mp3')
 const end=()=>voice().onended()
+assert.equal($('chipTrack').textContent,'RJ Mira')
+assert.equal($('chipStatus').textContent,'On air')
 plays('1500');assert.equal(music.volume,level*.12);assert(voice().volume>.85&&!music.paused)
 state.mode='pause';player.page(r);player.sync();assert(voice().paused)
 state.mode='play';player.page(r);player.sync();assert(!voice().paused)
 end();assert.equal(music.volume,level)
+assert.equal($('chipTrack').textContent,'Shaam in Shimla')
 const count=clips.length
 r.s=2500;player.tick(r);assert.equal(clips.length,count)
 r.s=4001;player.tick(r);plays('1600');end()
@@ -96,13 +116,15 @@ function finish(r,s,result){
 }
 const loop=start(0)
 plays('1500','english');player.rewind(loop);player.page(loop);player.tick(loop);plays('1500','english');end()
-const morningPlay=(key,lang='english')=>assert.equal(voice().src,'music/rj/return/'+lang+'/'+key+'.mp3')
+const morningPlay=(key,lang='english')=>assert.equal(voice().src,'music/rj/tara/'+lang+'/'+key+'.mp3')
 const night={s:0,stage:0,path:{night:true},started:true}
 const opening=clips.length;player.page(night);player.tick(night);assert.equal(clips.length,opening);assert.equal($('track').textContent,'Kinnaur First Light')
 assert.equal($('songs').children.length,7)
 assert.equal($('playingRaga').textContent,'Raga Ahir Bhairav')
 for(const [s,key] of [[634,'0500'],[3400,'0600'],[6239,'0700'],[8943,'0800'],[11575,'0900'],[14060,'1000'],[17100,'1100'],[20220,'1200']]){
- night.s=s;player.tick(night);morningPlay(key);end()
+ night.s=s;player.tick(night);morningPlay(key)
+ assert.equal($('chipTrack').textContent,'RJ Tara')
+ end()
 }
 let heardNoon=clips.length
 finish(night,21000,'arrived')
@@ -198,7 +220,7 @@ assert.equal($('track').textContent,'पहाड़ी सफ़र')
 assert.equal($('singer').textContent,'Test Singer')
 assert(music.src.startsWith('blob:'))
 player.advance()
-assert.equal($('track').textContent,'Take Two');assert.equal($('singer').textContent,'Meera')
+assert.equal($('track').textContent,'Take Two');assert.equal($('singer').textContent,'Mira')
 const oldSource=music.src
 $('pickFiles').onchange({target:{files:[new File([mp3],'03 - Snow.mp3',{type:'audio/mpeg'})]}})
 assert.equal(music.src,oldSource)
@@ -222,4 +244,9 @@ assert.equal(clips.length,offCount);assert.equal(music.volume,level)
 player.toggle();assert(music.paused)
 player.toggle();assert(!music.paused)
 state.muted=true;player.sync();assert(music.paused)
-console.log('Folder, ID3, Unicode, untagged audio, playback, controls, missing tracks and hourly radio in both languages passed')
+assert.equal($('chipStatus').textContent,'Muted')
+assert.equal($('chipBand').textContent,'My Music')
+assert.equal($('chipTrack').textContent,$('track').textContent)
+$('fmOff').click();assert($('radio').hidden)
+$('fmOff').click();assert(!$('radio').hidden)
+console.log('Now playing, cabin dial, meter, folder, ID3, Unicode, untagged audio, playback, controls, missing tracks and hourly radio in both languages passed')

@@ -1,4 +1,8 @@
-import {touchControls} from './touch.mjs'
+import {lensGain,airSpeed} from './speed.mjs'
+import {grid} from './grand-prix.mjs'
+import {raceDisplay,finishDisplay,lights} from './gp-ui.mjs'
+import {approaching,holdLimit,reaction,pullingOut} from './driving.mjs'
+import {touchControls,touchDevice} from './touch.mjs'
 let clearTouches=()=>{}
 import {entry,share,cash,extraFare,accept} from './contest.mjs'
 import {outbound,homeward,returnStarts} from './journey.mjs'
@@ -24,6 +28,8 @@ const log=tripLog($)
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(52,1,.13,4300);
 let renderer,hero,other,animate,run=new Run(),cam=0,mode='menu',keys={},time=0,stamp=0,raf=0,muted=false,setting=0;
 const quality=new Resolution()
+let breeze,boost=0,enabled=!matchMedia('(prefers-reduced-motion: reduce)').matches
+try{const value=localStorage.getItem('hr.speedEffect');if(value!==null)enabled=value==='1'}catch{}
 let radio,hornClip,engine,acc=0,showTill=0,loadOk=false,reverse=0,offset=0,follow=0;
 const labels=['Scenic chase','Driver’s seat','Valley view','Road view'];
 const cab=$('cab'),view=$('view');
@@ -42,7 +48,7 @@ function arrange(dt){
  const lookBack=!!keys.back&&!home&&!r.fall;
  let speed=Math.abs(r.v),fov=53,tilt=0,pitch=0,yaw=0
  const damp=dt<0?1:1-Math.exp(-dt*4.7)
- const rough=roadKind(x),rattle=clamp(speed/16)*surfaceInfo[rough][2]
+ const rough=home?roadKind(x):r.ground,rattle=clamp(speed/16)*surfaceInfo[rough][2]
  let crossing=dir*openSide(x);
  for(let c of [...bends,...bridges.map(b=>b[0])])if(abs(x-c)<32)crossing=dir*lerp(openSide(c-38),openSide(c+38),ease(c-32,c+32,x))
  const close=Math.max(...caves.map(([a,b])=>band(x,a-(night?31:8),b+(night?8:31),35)))
@@ -51,7 +57,11 @@ function arrange(dt){
  follow=lerp(follow,clamp((route(x+32*dir).a-route(x).a),-.61,.61),damp);
  offset=lerp(offset,d,damp)
  const back=clamp(r.v*.09,-.33,2.25);
- const speedLift=clamp(speed/23);
+ const speedLift=clamp(speed/23)
+ const accelerate=enabled&&mode==='play'&&!lookBack&&!r.fall&&!r.parked
+ boost=accelerate?lerp(boost,ease(7,23,r.v),damp):0
+ const rush=boost*(1-.7*feel)
+ const pace=r.mud?rush:0
  const focus=reveal(x)
  const rise=(cam===0?((r.auto?.753:.2)*focus):cam===2?1:0)*(1-overhead);
  feel=lerp(feel,rise,dt<0?1:1-Math.exp(-dt*2.6))
@@ -113,9 +123,9 @@ function arrange(dt){
   target.copy(unit(s+31,d*.81+bodySpin*8,cam===1?.38:.71))
   fov=(cam===1?73:67)+speedLift*3.8;tilt=roll*.64;pitch=r.pitch*.68;
  }else{
-  const span=16.85+back+feel*4.2+speedLift*.82
+  const span=16.85+back+feel*4.2+speedLift*.82-rush*3.25-pace*.64
   const arm=lerp(clamp(offset*.76+crossing*.34-follow*2.2,-3.15,3.13),-crossing*3.64,feel);
-  pos.copy(unit(s-span,arm,6.99+speedLift*.79+feel*32.7-close*2.41-overhead*.425))
+  pos.copy(unit(s-span,arm,6.99+speedLift*.79-rush*.94-pace*.42*(1-overhead)+feel*32.7-close*2.41-overhead*.425))
   let subject=unit(s,d,2.09),ahead=unit(s+23,d*.35,1.5);
   let lead=atan2(ahead.x-pos.x,pos.z-ahead.z)-atan2(subject.x-pos.x,pos.z-subject.z);
   lead=atan2(sin(lead),cos(lead))
@@ -137,11 +147,23 @@ function arrange(dt){
   yaw+=shock*.024*cos(61*time)
   pitch+=shock*.018*sin(40*time)
  }
+ if(!home&&enabled&&!r.fall&&r.wobble){
+  const swing=r.wobble*(cam===2?.24:cam===0?.81:1.06)
+  pos.x+=cos(bearing)*swing;pos.z+=sin(bearing)*swing
+  yaw+=swing*.02;tilt+=swing*.029
+ }
+ if(r.gp?.count>0&&cam===0&&!r.fall){
+  // Pull back from the grid, then settle behind the chosen bus before green.
+  const t=ease(.24,3.45,r.gp.count)
+  pos.lerp(unit(-21,-3.6+5.8*t,12.85),t)
+  target.lerp(unit(20,0,1.56),t)
+  fov=lerp(fov,49,t)
+ }
  const viewDir=target.sub(pos);
  camera.position.copy(pos);camera.rotation.set(atan2(viewDir.y,Math.hypot(viewDir.x,viewDir.z))+pitch,-atan2(viewDir.x,-viewDir.z)-yaw,tilt,'YXZ')
- camera.fov=fov;camera.updateProjectionMatrix()
+ camera.fov=fov+lensGain(cam,rush,!!r.mud);camera.updateProjectionMatrix()
  document.body.classList.toggle('inside',cam===1&&!home&&!lookBack&&!r.fall&&!r.parked)
- if(cam===1&&!home&&!lookBack&&!r.fall&&!r.parked)cockpit(cab,cab.width,cab.height,r.steer,gear(),Math.round(speed*3.6),radio?.display()||path.towns[7]+'  •  '+path.stamp(s),time)
+ if(cam===1&&!home&&!lookBack&&!r.fall&&!r.parked)cockpit(cab,cab.width,cab.height,r.steer,gear(),Math.round(speed*3.6),time)
  animate.draw(time,hero.group.position,bearing+bodySpin,r.parked&&!home?path.inns[r.stage][0]:x,home?null:r);
  renderer.render(scene,camera)
 }
@@ -168,7 +190,7 @@ function ambience(on){
     n.connect(f).connect(gain).connect(context.destination);n.start()
     return gain
    }
-   water=stream(1640);gravel=stream(545)
+   water=stream(1640);gravel=stream(545);breeze=stream(1420)
    // Short, filtered reflections on the engine and horn inside the bores.
    echoSend=context.createGain();echoOut=context.createGain();echoOut.gain.value=0
    for(const clip of [engine,hornClip]){
@@ -223,7 +245,9 @@ function thump(amount){
 }
 function honk(){
  if(mode!=='play'||run.fall)return
- if(run.horn()&&!run.auto)status('Moving left  ·  Check for oncoming traffic',2.2)
+ if(run.auto||run.gp?.count||run.result)return
+ const moves=run.horn()
+ if(moves&&!run.auto&&!(run.manualPass&&approaching(run)?.hornAge===0))status('Moving left  ·  Check for oncoming traffic',2.2)
  if(muted)return;
  if(hornGain>0)radio.duck();hornClip.currentTime=0;hornClip.volume=hornGain;hornClip.play().catch(()=>{})}
 function status(txt,length=2,hurt=false){
@@ -239,16 +263,17 @@ function advisory(){
  const r=run,s=r.s,{gaps,frail,bends,dir,road:{tunnel,roadKind}}=r.path,x=r.u
  if(r.fall||r.waiting)return ''
  if(r.auto)return ''
+ if(r.gp?.count)return ""
  if(r.hazard){
   const h=r.hazard,left=h.s-s
   if(left> -12){
    const metres=left>6?' · '+Math.round(left)+' m':''
    if(loose(h)){
-    const target=r.cup?35:slideLimit
-    const speed=(abs(r.v)*3.6>target?'Brake to ':'Hold ≤ ')+target+' km/h'
-    const lane=h.kind==='block'?' · Pass right':''
-    if(h.hit&&r.d<.6)return 'Blocked · Reverse, then pass right'+(r.errands?' · ≤ 45 km/h':'')
-    return 'Landslide'+metres+(r.errands?' · '+speed:'')+lane
+    const wait=h.kind==='block'&&r.fleet.some(c=>c.dir<0&&c.s>s-6&&c.s<h.s+38)
+    const lane=h.kind==='block'?(wait?' · Let traffic clear':' · Pass right'):''
+    const rule=' · ≤ '+slideLimit+' km/h'+(r.cup?' · 35 for reputation':'')
+    if(h.hit&&r.d<.6&&h.kind==='block')return 'Reverse, then pass right'+rule
+    return 'Landslide'+metres+rule+lane
    }
    const label=h.kind==='market'?'Market delivery':h.kind==='barricade'?'Star’s roadblock':'Road works'
    if(h.hit&&r.d<.6)return 'Blocked · Reverse, then pass right'
@@ -257,27 +282,55 @@ function advisory(){
   }
  }
  if(keys.space)return 'Handbrake'
+ if(r.manualPass&&!r.singleLane&&r.started){
+  const c=approaching(r)
+  if(c){
+   const asked=c.hornAge!=null&&c.hornAge<holdLimit
+   const out=pullingOut(r)
+   // Warn if the gap will close before the approaching driver can stop.
+   // Acknowledgement is never permission to drive through a stopped car.
+   const delay=Math.max(0,(c.delay??reaction)-(c.hornAge||0))
+   const room=12+delay*(c.v+r.v)+c.v*(.5*c.v+Math.max(0,r.v))/(c.decel??7.8)
+   if(out&&c.s-s<room)return 'Oncoming too close  ·  Move left'
+   if(asked){
+    if(c.hornAge<(c.delay??reaction))return 'Oncoming  ·  Horn sounded'
+    if(c.v<.2)return out?'Oncoming stopped  ·  Merge back left':'Oncoming stopped  ·  Check the gap'
+    return c.committed?'Oncoming braking  ·  Check the gap':'Lights flashed  ·  Still approaching'
+   }
+   if(out){
+    if(r.ignoring||c.hornAge!=null)return 'Oncoming traffic  ·  Keep left'
+    return touchDevice()?'Oncoming  ·  Tap Horn to ask for a stop':'Oncoming  ·  Press H to ask for a stop'
+   }
+  }
+ }
  const risk=r.fleet.find(c=>c.dir<0&&c.s>s-4&&c.s<s+Math.max(47,r.v*3.6))
  if(risk&&r.d>-.53)return 'Oncoming traffic  ·  Keep left'
  const gap=gaps.find(([a,b])=>a-s<94&&s<b)
  if(gap)return 'Missing barrier on the '+(gap[2]<0?'left':'right')
  const weak=frail.find(([a,b])=>a-s<69&&s<b)
  if(weak)return 'Weak rail on the '+(weak[2]<0?'left':'right')+(r.errands?'  ·  Slow down':'')
+ if(r.mud){
+  const wash=r.mud.find(([a,b])=>s<b&&a-s<112)
+  if(wash)return wash[0]>s?'Muddy road · '+Math.ceil(wash[0]-s)+' m':'Mud · Keep a steady throttle'
+ }
  if(bends.some(c=>c-s>57&&c-s<130))return r.errands?'Hairpin ahead  ·  Slow down':'Hairpin ahead'
  if(tunnel(x,43)&&!tunnel(x))return 'Tunnel  ·  Automatic lights'
  if(r.rail)return 'Steer away from the roadside'
- if(r.started&&r.fleet.some(c=>c.dir===1&&c.s-s>11&&c.s-s<60&&!c.yieldFor&&r.d<-.45))return 'H  ·  Sound the horn to ask for room'
+ if(!r.ignoring&&r.started&&r.fleet.some(c=>c.dir===1&&c.s-s>11&&c.s-s<60&&!c.yieldFor&&r.d<-.45))return touchDevice()?'Tap Horn to ask for room':'H  ·  Sound the horn to ask for room'
  return ''
 }
 function hud(){
+ radio?.visual()
  let {s,v,auto,path:{night,sight,stamp:stampAt,towns,road:{tunnel,roadKind}},u}=run;
  $('stretch').textContent=run.errands&&innerWidth<=760?'To '+towns[run.stage+1]:sight(s)
  $('distance').textContent=(s/1000).toFixed(2)+' km'
- $('meta').textContent=stampAt(s)+'   ·   '+roadNames[roadKind(u)]+'   ·   '+Math.ceil((END-s)/100)/10+' km left'
+ $('meta').textContent=stampAt(s)+'   ·   '+roadNames[run.ground]+'   ·   '+Math.ceil((END-s)/100)/10+' km left'
  $('fill').style.width=s/210+'%'
  if((night?[3530,14320,20641]:[1480,3972,14320,20641]).some(x=>abs(x-u)<28))bell()
  if(gravel&&context.state==='running'){
-   gravel.gain.setTargetAtTime(muted?0:clamp(abs(v)/18)*surfaceInfo[roadKind(u)][3],context.currentTime,.16)
+   gravel.gain.setTargetAtTime(muted?0:clamp(abs(v)/18)*surfaceInfo[run.ground][3],context.currentTime,.16)
+   const wind=enabled&&run.mud&&!muted?airSpeed(v)*engineGain*(cam===1?.32:.51)*(radio.speaking()?.38:1):0
+   breeze.gain.setTargetAtTime(wind,context.currentTime,.38)
    water.gain.setTargetAtTime(muted?0:.042*band(u,night?3700:9740,16480,1200)+.143*(night?band(u,14103,14117,58):band(u,15108,15125,58)),context.currentTime,.35)
  }
  if(echoOut&&context.state==='running')echoOut.gain.setTargetAtTime(tunnel(u)?.85:0,context.currentTime,.16)
@@ -296,6 +349,20 @@ function hud(){
  $('deadline').hidden=!run.timed
  $('clock').textContent=clock(run.clock)
  $('schedule').classList.toggle('urgent',run.timed&&run.clock<=30)
+ const bearing=route(u).a+(night?Math.PI:0)+run.heading
+ const tape=$('cardinals'),names=['N','NE','E','SE','S','SW','W','NW']
+ if(!tape.firstChild)tape.innerHTML=Array.from({length:13},(_,i)=>'<b>'+names[(i+6)%8]+'</b>').join('')
+ const sector=((bearing*4/Math.PI)%8+8)%8
+ tape.style.transform='translate3d('+(-100*(sector+2.5)/13)+'%,0,0)'
+ const centre=Math.round(sector)+2
+ if(tape.dataset.active!=centre){
+  tape.children[tape.dataset.active]?.classList.remove('lit')
+  tape.children[centre].classList.add('lit')
+  tape.dataset.active=centre
+  $('headingTape').setAttribute('aria-label','Heading '+names[(centre-2)%8])
+ }
+ $('hush').hidden=auto||!run.noise
+ if(run.noise)$('hush').textContent='Rep '+run.reputation+'/20'
  $('nextName').textContent=towns[run.stage+1]
  const rem=Math.max(0,run.next-s)
  $('remaining').textContent=(rem>=1000?(rem/1000).toFixed(2)+' km':Math.ceil(rem)+' m')+' ahead'
@@ -307,27 +374,37 @@ function hud(){
  $('stamina').classList.toggle('tired',run.energy<25)
  const text=advisory()
  const warning=run.hazard&&run.hazard.s-s> -10&&!run.fall
- if(showTill<=time||run.fall||warning&&!run.hazard.hit||text.startsWith('Oncoming')&&run.shake<=0){
-  $('hint').classList.toggle('hurt',Boolean(warning&&(loose(run.hazard)?abs(run.v)*3.6>slideLimit:run.hazard.kind==='barricade')))
+ if(showTill<=time||run.fall||warning&&(!run.hazard.hit||loose(run.hazard))||text.startsWith('Oncoming')&&run.shake<=0){
+  $('hint').classList.toggle('hurt',text.startsWith('Oncoming too close')||Boolean(warning&&(loose(run.hazard)?abs(run.v)*3.6>slideLimit:run.hazard.kind==='barricade')))
   $('hint').hidden=!text;$('hint').textContent=text
  }
- engine.playbackRate=clamp(.78+Math.abs(v)*.022+.21*Number(!!keys.up||auto)+.14*(Math.abs(v)%4.7)/4.7,.52,1.65)
+ raceDisplay($,run,keys)
+ engine.playbackRate=clamp(.78+(run.gp?.count&&keys.up?.42+.07*sin(time*18):0)+Math.abs(v)*.022+.21*Number(!!keys.up||auto)+.14*(Math.abs(v)%4.7)/4.7,.52,1.65)
 }
 function page(next){
- clearTouches();quality.reset();keys={};mode=next;document.body.dataset.page=next;showTill=0
+ mode=next;keys={};clearTouches();quality.reset();document.body.dataset.page=next;showTill=0
  const r=run,{towns,stamp:stampAt,sight,inns,night}=r.path,done=next==='done',check=next==='checkpoint',pause=next==='pause'
+ document.body.classList.toggle('inGP',!!r.gp)
+ document.body.classList.toggle('policeStop',done&&r.result==='police')
+ $('gpEnd').hidden=true
+ $('policeNotice').hidden=!done||r.result!=='police'
+ $('newGrid').hidden=!(r.gp&&done)
  document.body.classList.toggle('errands',!!r.errands)
  document.body.classList.toggle('wars',!!r.cup)
  $('overlay').hidden=!['done','pause','checkpoint'].includes(mode)
  if(!$('overlay').hidden){
   const where=towns[r.stage],won=r.result==='arrived'
-  log.update(r)
+  if(!r.gp)log.update(r)
+  else $('journeyLog').hidden=true
   $('settings').hidden=!pause
-  $('scenes').hidden=r.timed||!!r.cup||!!r.errands
+  if($('hornTip'))$('hornTip').hidden=!r.manualPass
+  $('scenes').hidden=!!r.gp||r.timed||!!r.cup||!!r.errands
   $('stats').hidden=pause||check
   $('service').hidden=!check
   $('retry').hidden=!pause||r.auto
-  $('retry').textContent='Retry this leg  ·  R'
+  $('retryHelp').textContent=r.gp?'R restarts this grid.':'R retries the leg.'
+  $('riskHelp').textContent=r.gp?'Rivals ignore the horn. Watch for missing and weak rails.':'Watch for rusty rails and falling rocks.'
+  $('retry').textContent=r.gp?'Restart race  ·  R':'Retry this leg  ·  R'
   $('tripTime').textContent=clock(r.elapsed)
   $('tripHealth').textContent=r.hp+' HP'
   $('tripPass').textContent=r.passes
@@ -361,12 +438,30 @@ function page(next){
     ({late:'You ran out of time before '+towns[r.stage+1]+'. A clean pass earns 2 seconds.',broken:'The bus has no health left. Repair at a checkpoint to restore 100 HP.',toppled:'You crossed the landslide at '+Math.ceil(abs(r.fall?.v||0)*3.6)+' km/h. Slow to 45 km/h or less before the loose rocks.',fell:r.fall?.rail?'The rusty rail gave way. Brake before weak sections and leave a little space at the edge.':'The bus went through a gap in the barrier. Watch for the striped posts.'})[r.result]
    action=won?'Drive again':'Retry leg'
   }
-  $('title').textContent=title
-  $('desc').textContent=desc
+  if(r.gp){
+  $('chapter').textContent='Pahaadi Grand Prix  /  '+(r.gp.finish===4900?'Sprint':'Full route')
+  desc=sight(r.s)+' · '+(r.s/1000).toFixed(2)+' of '+r.gp.finish/1000+' km'
+  $('stats').hidden=true
+  if(done){
+   title=won?(r.gp.position===1?'Victory!':'P'+r.gp.position+' of 6'):'Out of the race'
+   if(!won)desc='The bus went over the edge. Watch for the striped posts at gaps and rusty rails.'
+   action='Race again'
+  }
+ }
+ $('title').textContent=title
+  $('desc').textContent=desc+((done||pause)&&!r.auto&&(!done||!r.gp)?'  ·  Driver reputation '+r.reputation+'/20':'')
   $('resume').textContent=action
   $('ticket').hidden=!r.cup
   receipt($,r,check,done,won)
   if(r.cup)raceSheet($,r,check,done,won)
+  if(r.gp&&done)finishDisplay($,r)
+  if(done&&r.result==='police'){
+   $('title').textContent='Pulled over'
+   $('chapter').textContent='Himachal Traffic Police'
+   $('desc').textContent='Excessive noise pollution. You kept sounding the horn after a warning. Your driver reputation has reached zero.'
+   $('resume').textContent=r.gp?'Restart race':'Retry leg'
+   for(const id of ['stats','gpEnd','ticket','receipt','journeyLog'])$(id).hidden=true
+  }
   $('overlay').querySelector('.sheet').scrollTop=0
  }
  document.activeElement?.blur();radio.page(r);sound()
@@ -386,7 +481,7 @@ function tripUI(){
  $('bar').querySelectorAll('i').forEach((marker,i)=>marker.style.left=km[i+1]/210+'%')
  $('view').setAttribute('aria-label','Three-dimensional drive from '+run.path.towns[0]+' to '+run.path.towns[7])
 }
-async function begin(auto=false,start=Number($('start').value),timed=false,night=false,errands=false){
+async function begin(auto=false,start=Number($('start').value),timed=false,night=false,errands=false,options=null){
  if(loading)return
  night=!!night&&!timed
  const first=night&&!animate.ready(true)
@@ -401,12 +496,18 @@ async function begin(auto=false,start=Number($('start').value),timed=false,night
   }catch(e){
    console.error(e);animate.choose(false);loading=false
    $('loader').hidden=true;$('loader').classList.remove('midnight')
-   home();$(errands?'errands':auto?'rideBack':'driveBack').click()
+   home();$(options?'grandPrix':errands?'errands':auto?'rideBack':'driveBack').click()
    $('routeDetail').textContent='Could not open the morning drive. '+e.message
    return
   }
  }
  animate.choose(night)
+ if(options){
+  startAt=0;run=grid(new Run(0,false,false,null,undefined,null,true),options)
+  tripUI();cam=0;$('camera').selectedIndex=0;page('play')
+  if(first)revealHome()
+  return
+ }
  startAt=start;run=new Run(start,auto,timed,null,undefined,null,night,errands)
  tripUI();change(timed?1:0);page('play')
  if(first)revealHome()
@@ -433,7 +534,8 @@ function toggle(){
  else if(mode==='pause')page('play')
  else if(mode==='checkpoint')order('skip')
  else if(mode==='done'){
-  if(run.result==='arrived'&&run.cup)startCup(run.cup.format)
+  if(run.gp)begin(false,0,false,true,false,run.gp.settings)
+  else if(run.result==='arrived'&&run.cup)startCup(run.cup.format)
   else if(run.result==='arrived')begin(run.auto,startAt,run.timed,run.path.night,!!run.errands)
   else retry()
  }
@@ -451,9 +553,16 @@ function change(n){
 function step(dt){
  time+=dt
  for(let q=dt;q>0;q-=1/90){
+  if(keys.horn&&!run.gp?.count&&run.manualPass){
+   keys.heldFor+=Math.min(1/90,q)
+   if(keys.heldFor>=1.25){keys.heldFor=0;run.horn()}
+  }
   run.tick(keys,Math.min(1/90,q))
   radio.tick(run)
   for(let e of run.events){
+   if(e.kind==='lights'&&!muted)lights(context,e.n)
+   if(e.kind==='bump')thump(e.hp*.72)
+   if(e.kind==='noise')status(e.warn?'Noise warning  ·  Drivers are ignoring you':e.loss?'Excessive horn  ·  −'+e.loss+' reputation':'Drivers are ignoring you',2.6,true)
    if(e.kind==='hit'){
     thump(e.hp)
     status((e.hp===10?'Collision':'Roadside impact')+'  ·  −'+e.hp+' HP'+(run.cup?'  ·  −'+(e.hp===10?5:2)+' rep':run.timed?'  ·  −3 s':''),2,true)
@@ -464,13 +573,26 @@ function step(dt){
    if(e.kind==='clear')status('Dispute settled  ·  ↑ Accelerate',2.3)
    if(e.kind==='boarded')status(e.n+' aboard  ·  +'+cash(e.n*extraFare)+'  ·  +'+(e.n*5)+' rep',2.6)
    if(e.kind==='missedGroup')status('Missed the pickup',1.7,true)
-   if(e.kind==='slide'&&e.type!=='market'&&e.type!=='barricade'&&!muted&&context?.state==='running'){
+   if(e.kind==='rumble'&&!muted&&context?.state==='running'){
     const base=context.currentTime
+    if(e.kind==='rumble'){
+     // The cliff sheds gravel first. The low impact follows the first slab.
+     const n=Math.floor(context.sampleRate*3.45)
+     const sound=context.createBuffer(1,n,context.sampleRate),wave=sound.getChannelData(0)
+     let bass=0
+     for(let i=0;i<n;i++){
+      const t=i/context.sampleRate,noise=Math.random()*2-1
+      bass=bass*.979+noise*.021
+      const level=ease(0,.54,t)*ease(3.45,1.82,t)*(.55+.19*sin(11*t)+.18*sin(17*t))
+      wave[i]=level*(bass*1.52+noise*.025)
+     }
+     const roll=context.createBufferSource();roll.buffer=sound;roll.connect(context.destination);roll.start(base)
+    }
     for(let j=0;j<12;j++){
-     const t=base+j*.154,a=context.createOscillator(),g=context.createGain()
+     const t=base+j*(e.kind==='rumble'?.219:.154),a=context.createOscillator(),g=context.createGain()
      a.type='triangle';a.frequency.setValueAtTime(90+25*Math.sin(j),t)
      a.frequency.exponentialRampToValueAtTime(28,t+.4)
-     g.gain.setValueAtTime(.105,t);g.gain.exponentialRampToValueAtTime(.0001,t+.47)
+     g.gain.setValueAtTime(e.kind==='rumble'?.055:.105,t);g.gain.exponentialRampToValueAtTime(.0001,t+.47)
      a.connect(g).connect(context.destination);a.start(t);a.stop(t+.5)
     }
    }
@@ -479,12 +601,12 @@ function step(dt){
     const n=share(run,false)
     status('Star arrived  ·  '+n+' still waiting',2.7)
    }
-   if(e.kind==='pass')status('Clean pass'+(run.timed?'  ·  +2 s':''),1.7)
+   if(e.kind==='pass'&&!run.gp)status('Clean pass'+(run.timed?'  ·  +2 s':''),1.7)
    if(e.kind==='checkpoint')log.record(run)
    if(e.kind==='checkpoint'&&run.auto)status(run.path.towns[run.stage]+'  ·  Checkpoint',2.8)
   }
   run.events.length=0
-  if(run.result){if(run.result==='arrived')log.record(run);page('done');return true}
+  if(run.result){if(run.result==='arrived'&&!run.gp)log.record(run);page('done');return true}
   if(run.pending){page('checkpoint');return true}
  }
  return false
@@ -501,10 +623,10 @@ function flush(){
  if(mode!=='play')return;
  const now=performance.now(),dt=clamp((now-stamp)*.001,0,.12);stamp=now;step(dt)
 }
-function release(k){if(keys[k])flush();keys[k]=false}
+function release(k){if(keys[k])flush();keys[k]=false;}
 function input(k){
  if(mode!=='play')return;
- if(k==='horn'){honk();return}
+ if(k==='horn'){if(!keys.horn){keys.horn=true;keys.heldFor=0;honk()}return}
  flush();if(mode!=='play')return
  if(run.auto&&k!=='back')take()
  keys[k]=true
@@ -527,9 +649,15 @@ function wire(){
  raceMenu($,startCup,radio)
  briefings($,begin,departures)
 
+ $('motionSwitch').checked=enabled
+ $('motionSwitch').onchange=e=>{
+  enabled=e.target.checked
+  try{localStorage.setItem('hr.speedEffect',enabled?'1':'0')}catch{}
+ }
  $('forestSwitch').onchange=e=>mist(e.target.checked)
  for(const id of ['repair','meal','chai','both'])$(id).onclick=()=>order(id)
  $('retry').onclick=retry
+ $('newGrid').onclick=()=>{home();$('grandPrix').click()}
  $('overlay').onclick=e=>{if(mode==='pause'&&e.target===$('overlay'))page('play')}
  $('pickup').onclick=()=>{if(mode==='play'&&accept(run)){keys.down=keys.space=false;$('pickup').blur()}}
  $('take').onclick=()=>{take();$('take').blur()};$('menu').onclick=home;$('resume').onclick=$('pause').onclick=toggle;
@@ -612,6 +740,7 @@ async function init(){
  engine.loop=true;engine.preservesPitch=false;
  hornClip=new Audio('data:audio/mpeg;base64,'+ASSETS.horn);
  loadOk=true;wire();page('menu');revealHome()
+ if(__TEST__)window.pressQA={begin,run:()=>run,step,page,change,arrange,hud,mode:()=>mode}
  if(__TEST__)import('./film.mjs').then(m=>m.tests({startCup,begin,change,run:()=>run,step,page,render:(s,t,w,h,c,night=false)=>{
   animate.choose(night)
   mode='play';if(raf){cancelAnimationFrame(raf);raf=0};$('overlay').hidden=true;document.body.dataset.page='play';

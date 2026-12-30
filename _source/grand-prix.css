@@ -1,0 +1,86 @@
+/* Race briefing */
+#gpConfig{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 14px}
+#gpConfig fieldset{flex:1 1 auto;min-width:0;border:none;background:#101a32f5;border-radius:13px;padding:11px 14px;box-shadow:inset 0 0 0 1px #c7dcff33}
+#gpConfig legend{display:block;float:left;width:100%;margin-bottom:6px;font:700 13px Title;letter-spacing:.12em;text-transform:uppercase;color:#e5e9f6}
+#gpConfig fieldset>div{display:flex;gap:4px;clear:both;padding:3px;border-radius:7px;background:#080f20}
+#gpConfig label{position:relative;flex:1}
+#gpConfig input{position:absolute;opacity:0;pointer-events:none}
+#gpConfig span{display:block;text-align:center;font:600 14px Body;padding:9px 14px;border-radius:5px;white-space:nowrap;color:#c8d6e8;cursor:pointer}
+#gpConfig label:hover span{background:#263558}
+#gpConfig input:checked+span{background:#ffad96;color:#291820}
+#gpConfig input:focus-visible+span{outline:2px solid white;outline-offset:2px}
+#brief.gpMenu .guideTop{margin-bottom:14px}
+#brief.gpMenu .panels section{--edge:16px}
+#brief.gpMenu .panels p{font-size:15px;line-height:1.4}
+.gpMenu #routeDetail{font-variant-numeric:tabular-nums}
+body.inGP #bar i,body.inGP #condition,.touchHelp,body.touchDrive .keyHelp{display:none}
+body.touchDrive .touchHelp{display:inline}
+#gpRep{border-top:1px solid #ffffff30;color:#ffb79c;font:700 13px Title;letter-spacing:.04em;margin-top:4px;padding:4px 2px 0}
+#gpHud{position:absolute;inset:0;pointer-events:none;color:white}
+#gpTiming{position:absolute;top:calc(3.8vh + 98px);left:3.2vw;background:linear-gradient(115deg,#091324ed,#101d32c7);padding:11px 12px 10px;width:201px;border:1px solid #c8d8f338;border-radius:10px}
+.gpRaceTop,#gpList>div,.gpTable>div{display:flex;align-items:center;gap:7px}
+.gpRaceTop{justify-content:space-between;border-bottom:1px solid #ffffff38;padding:0 1px 7px;margin-bottom:4px}
+#gpPlace{font:italic 700 35px/.98 Title;color:#ffb59e}
+#gpPlace small{font:700 16px Title;color:#c1cbdd}
+#gpTime{font:700 22px Title;letter-spacing:.05em;font-variant-numeric:tabular-nums}
+#gpList>div,.gpTable>div{padding:4px 4px;font:500 12px Body;line-height:1.25;font-variant-numeric:tabular-nums}
+#gpList b,.gpTable b{flex:1}
+#gpList i,.gpTable i{width:20px;border-right:3px solid var(--car);font:700 15px/1 Title;text-align:left}
+#gpList span,.gpTable span{font:700 14px Title;letter-spacing:.03em;color:#dbe6fa}
+#gpList .player,.gpTable .player{border-radius:4px;background:#ffffff1f;color:#ffc0ac}
+#gpLights,#gpInfo{position:absolute;top:15%;left:50%;transform:translateX(-50%);padding:12px 25px;border:1px solid #ffe5d334;border-radius:11px;background:#060f21da;text-align:center;box-shadow:0 9px 31px #0003}
+#gpLights span,#gpInfo{font:700 15px Title;text-transform:uppercase;letter-spacing:.12em;white-space:nowrap}
+#gpLights b{display:block;font:italic 700 76px/1.05 Title;margin-bottom:8px}
+#gpLights div{display:flex;gap:9px;justify-content:center}
+#gpLights i{height:18px;width:18px;border-radius:50%;background:#64718a}
+#gpLights i.on{box-shadow:0 0 17px #ff5649;background:#ff634c}
+#gpLights[data-step="0"] i.on{background:#7ff5de;box-shadow:0 0 17px #66eadf}
+#gpInfo{top:auto;bottom:19vh;letter-spacing:.065em;padding:8px 15px;color:#abfff6}
+#gpProx span{position:absolute;top:59%;width:14px;height:26px;clip-path:polygon(100% 0,100% 100%,0 50%);background:currentColor}
+#gpLeft{left:2vw}#gpRight{right:2vw;transform:rotate(180deg)}
+#newGrid{margin:5px auto 12px;border-bottom:1px solid #fbdcda6b;padding:6px;font:600 14px Body;color:#ffbeab}
+.inGP[data-page="done"] .sheet{width:min(500px,94vw);text-align:center}
+.inGP[data-page="done"] .sheet #title{font-size:clamp(27px,4.7vh,41px);margin-bottom:6px}
+.gpTable{margin:10px 0;border-block:1px solid #8695be57;padding:6px 0}
+.gpTable>div{padding:5px 9px;text-align:left;font-size:14px}
+#gpEnd p{font-size:14px;margin-bottom:6px;color:#ffbbab}
+.gpPodium{display:flex;align-items:flex-end;justify-content:center;gap:4px;margin:14px auto 5px;width:min(320px,95%)}
+.gpPodium div{flex:1;animation:podiumRise .48s ease-out both;transform-origin:bottom}
+.gpPodium div:first-child{animation-delay:.15s}.gpPodium div:nth-child(2){animation-delay:.35s}
+.gpPodium b{display:block;margin-top:6px;font:italic 700 24px Title;border-top:4px solid var(--car);height:46px;background:linear-gradient(0deg,#fff0,#ffffff17)}
+.gpPodium div:nth-child(2) b{height:61px;color:#ffcd88}
+.gpPodium div:last-child b{height:36px}
+@keyframes podiumRise{from{opacity:0;transform:translateY(8px) scaleY(.7)}}
+#policeNotice{display:flex;align-items:center;margin:19px auto 7px;gap:12px;background:#090f1e;border-radius:6px;padding:10px;color:#ebedf9;letter-spacing:.095em;font:700 16px Title}
+#policeNotice i{height:9px;flex:1;border-radius:2px;color:#ff6255;background:currentColor;box-shadow:0 0 13px currentColor}
+#policeNotice i:last-child{color:#75b9fc}
+#rearTouch{display:none}
+.touchDrive.inGP #rearTouch{display:block;height:38px;width:auto;position:absolute;right:4vw;top:calc(4vh + 57px);padding:7px 12px;border-radius:20px;background:#101930cf;color:white;pointer-events:auto;touch-action:none;border:1px solid #fff4}
+@media(max-width:850px),(max-height:585px){
+ #gpConfig{gap:8px}#gpConfig fieldset{padding:8px}
+ #gpConfig span{font-size:13px;padding:7px}
+ #gpTiming{width:147px;top:calc(4vh + 88px);padding:7px}
+ #gpList>div{font-size:11px;gap:5px;padding:3px 2px}#gpList i{width:14px;font-size:13px}#gpList span{font-size:12px}
+ #gpPlace{font-size:24px}#gpTime{font-size:17px}#gpLights b{font-size:48px}
+ #gpLights span,#gpInfo{font-size:12px}
+ #gpInfo{bottom:25vh;padding:6px 11px}
+}
+@media(max-height:540px){
+ #gpTiming{top:calc(4vh + 83px);width:133px;padding:6px}
+ .gpRaceTop{margin-bottom:2px;padding-bottom:3px}
+ #gpList>div{padding:1px 0;font-size:10px}
+ #gpList i,#gpList span{font-size:11px}
+ #gpLights{top:26%}
+ .touchDrive.inGP #rearTouch{top:calc(4vh + 43px)}
+}
+@media(max-width:620px){
+ #gpConfig{flex-direction:column}
+ #gpTiming{top:calc(4vh + 114px);width:129px;padding:5px}
+ #gpList>div{gap:4px;padding:3px 1px;font-size:10px}
+ #gpList span{font-size:11px}#gpPlace{font-size:22px}#gpTime{font-size:15px}
+ #gpLights{left:68%;top:28%;padding:12px 15px}
+ .touchDrive.inGP #rearTouch{top:calc(4vh + 116px)}
+ .inGP #hint{max-width:63vw}
+ #gpInfo{bottom:32vh}
+}
+@media(prefers-reduced-motion:reduce){.gpPodium div{animation:none}}

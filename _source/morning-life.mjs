@@ -74,9 +74,9 @@ function watercraft(scene){
   }
  }
 }
-function bicycle(scene,i){
+export function bicycle(scene,i,bag,coat,helmet,parkedOnly=false){
  const cycle=node(scene),b=new Batch(),wheels=[]
- const color=[0xff8118,0x1ea2b9,0xc4407f,0xd1da26][i%4]
+ const color=coat??[0xff8118,0x1ea2b9,0xc4407f,0xd1da26][i%4]
  for(const e of [-1,1]){
   const spin=node(cycle),w=new Batch()
   spin.position.set(0,.36,.55*e)
@@ -89,27 +89,40 @@ function bicycle(scene,i){
  }
  for(let [a,v] of [[[.36,-.55],[.32,0]],[[.32,0],[.91,.4]],[[.36,-.55],[.9,-.17]],[[.9,-.17],[.91,.4]],[[.32,0],[.94,-.17]],[[.36,.55],[1.07,.38]]])b.beam([0,...a],[0,...v],.062,.065,color)
  b.box(0,.955,-.163,.18,.103,.26,iron);b.box(0,1.09,.39,.53,.049,.046,iron)
+ const legs=[]
+ if(!parkedOnly){
  b.beam([0,1,-.163],[0,1.42,.168],.353,.299,color)
  b.rock(0,1.039,-.15,.165,.14,.17,iron)
  b.rock(0,1.552,.224,.124,.166,.137,skin)
- b.rock(0,1.659,.232,.16,.096,.204,white)
- const legs=[]
+ b.rock(0,1.659,.232,.16,.096,.204,helmet??white)
  for(let k of [-1,1]){
   b.beam([k*.14,1.37,.17],[k*.23,1.21,.22],.11,.103,color)
   b.beam([k*.23,1.21,.22],[k*.21,1.076,.409],.091,.087,skin)
   legs.push([k,movingBeam(cycle,.142,.143,iron),movingBeam(cycle,.088,.091,skin),movingBeam(cycle,.098,.092,white)])
  }
+ if(bag){
+  b.box(0,1.34,-.22,.50,.53,.28,bag)
+  b.box(0,1.46,-.38,.5,.035,.047,0x442d28)
+  b.box(0,1.46,-.41,.1,.12,.05,0xf8c262)
+ }
+ }
  piece(cycle,b)
- return (u,t)=>{
+ return (u,t,park)=>{
   const c=i<3?14740:i<6?12280:6350,span=c===6350?46:c===14740?178:92
-  cycle.visible=abs(c-u)<span+217
+  cycle.visible=!!park||abs(c-u)<span+217
   if(!cycle.visible)return
   const length=2*span,dist=(t*4.14+i*5.86+span*.53)%length,m=c+span-dist
   const side=c===6350?-1:c===14740?1:-1
   const d=4.96*side
+  if(park){
+   cycle.position.set(...at(park.s,park.d,0))
+   cycle.rotation.set(0,-route(park.s).a+.31,-.08,'YXZ')
+   cycle.scale.setScalar(1.08)
+  }else{
   cycle.position.set(...at(m,d,-.035))
   cycle.rotation.set(-Math.atan(route(m).grade),-route(m).a,.033*sin(dist),'YXZ')
   cycle.scale.setScalar(.98*ease(0,4,Math.min(dist,length-dist)))
+  }
   wheels.forEach(w=>w.rotation.x=dist/.34)
   for(let [e,thigh,leg,shoe] of legs){
    const f=dist/1.04,foot=[e*.129,.33+.156*e*cos(f),.146*e*sin(f)]
@@ -170,9 +183,10 @@ function unloading(scene,site,index){
  man.rock(0,1.662,0,.169,.218,.179,skin);man.rock(0,1.83,0,.186,.102,.209,0x266153)
  for(let e of [-1,1])man.beam([.208*e,1.418,0],[.42*e,1.029,.338],.13,.13,skin)
  load(cargo,0,1.125,.414,1)
- piece(group,truck);piece(group,stand);piece(walker,man);piece(basket,cargo)
+ const delivery=node(group);piece(delivery,truck);piece(group,stand);piece(walker,man);piece(basket,cargo)
  const legs=[-1,1].map(k=>[k,movingBeam(walker,.159,.174,0x243445),movingBeam(walker,.143,.142,0x323344)])
- return (u,t)=>{
+ return (u,t,race)=>{
+  walker.visible=delivery.visible=!race
   group.visible=abs(u-bay)<417
   if(!group.visible)return
   const f=(t*.149+index*.217)%1,r=ease(.04,.405,f)-ease(.535,.908,f),step=sin(t*8.4)
@@ -187,5 +201,5 @@ function unloading(scene,site,index){
 }
 export function morningLife(scene){
  const update=[watercraft(scene),...deliveries.map((site,i)=>unloading(scene,site,i)),...Array.from({length:8},(_,i)=>bicycle(scene,i))]
- return (u,t)=>{for(let fn of update)fn(u,t)}
+ return (u,t,race)=>{for(let i=0;i<update.length;i++)update[i](u,t,i>0&&i<=deliveries.length?race:undefined)}
 }

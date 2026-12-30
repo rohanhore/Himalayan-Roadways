@@ -74,7 +74,7 @@ const test=(topSpeed,careful)=>{
    const opp=r.fleet.filter(c=>c.dir<0&&c.s>=r.s-9).sort((a,b)=>a.s-b.s)[0]
    let dist=lead?lead.s-r.s:Infinity,oppDist=opp?opp.s-r.s:Infinity
    if(dist>60)passing=false
-   if(dist<45&&dist>9&&oppDist>165&&r.v>9){r.horn();passing=true}
+   if(dist<45&&dist>9&&oppDist>165&&r.v>9){if(r.elapsed-r.lastTap>=9)r.horn();passing=true}
    if(dist<-10)passing=false
    const slide=r.hazard&&r.hazard.kind!=='gravel'?r.hazard.s-r.s:Infinity
    const bypass=slide<83&&slide> -19

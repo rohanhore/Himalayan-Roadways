@@ -29,7 +29,7 @@
   </section>
   <section class="departure sunrise" aria-label="Kalpa to Shimla">
    <div class="routeHead"><svg viewBox="0 0 32 32"><path d="M2 24h28M6 28h20M9 24a7 7 0 1 1 14 0M16 13V3m-4 4 4-4 4 4M5 12l3 3m19-3-3 3M2 19l3 1m25-1-3 1"/></svg><div><h2>Kalpa <span>→</span> Shimla</h2><small>4:45 AM – 12:15 PM</small></div></div>
-   <button id="driveBack"><svg viewBox="0 0 24 24"><path d="m1 20 7-12 4 5 4-8 7 15zM6 12l2 2 2-3"/><circle cx="5" cy="4" r="2"/></svg><span>Scenic Drive</span><i aria-hidden="true">›</i></button><button id="errands"><svg viewBox="0 0 24 24"><path d="M2 10h20l-2 10H4ZM6 10l4-7m8 7-4-7M9 14v3m6-3v3"/></svg><span>Morning Errands</span><i aria-hidden="true">›</i></button><button id="breakCheck" class="soon" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.4"/><path d="M12 8v5m0 3v.1M5 4Q-2 12 5 20M19 4q7 8 0 16"/></svg><span>Break Check</span><small>Coming soon</small></button><button id="rideBack"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m10 8 6 4-6 4Z" fill="currentColor"/></svg><span>Watch the Drive</span><i aria-hidden="true">›</i></button>
+   <button id="driveBack"><svg viewBox="0 0 24 24"><path d="m1 20 7-12 4 5 4-8 7 15zM6 12l2 2 2-3"/><circle cx="5" cy="4" r="2"/></svg><span>Scenic Drive</span><i aria-hidden="true">›</i></button><button id="errands"><svg viewBox="0 0 24 24"><path d="M2 10h20l-2 10H4ZM6 10l4-7m8 7-4-7M9 14v3m6-3v3"/></svg><span>Morning Errands</span><i aria-hidden="true">›</i></button><button id="grandPrix"><svg viewBox="0 0 24 24"><path d="M4 22V3M4 4c6-5 10 5 17 0v11c-7 5-11-5-17 0M12 4v11M4 9c6-5 10 5 17 0"/></svg><span>Pahaadi Grand Prix</span><i aria-hidden="true">›</i></button><button id="rideBack"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m10 8 6 4-6 4Z" fill="currentColor"/></svg><span>Watch the Drive</span><i aria-hidden="true">›</i></button>
   </section>
  </div>
  <div class="byline">Made using GPT 6.3 Astra</div>
@@ -37,6 +37,11 @@
 <div id="legend"><span><kbd>↑</kbd> <kbd>↓</kbd> Speed</span><span><kbd>←</kbd> <kbd>→</kbd> Steer</span><span><kbd>C</kbd> Camera</span><span><kbd>H</kbd> Horn</span></div>
 <button id="about">About this game</button>
 <div id="inGame">
+ <div id="gpHud" hidden>
+  <section id="gpTiming"><div class="gpRaceTop"><span id="gpPlace"></span><span id="gpTime"></span></div><div id="gpList"></div><div id="gpRep" hidden></div></section>
+  <div id="gpLights" hidden></div><div id="gpInfo" hidden></div>
+  <div id="gpProx"><span id="gpLeft"></span><span id="gpRight"></span></div>
+ </div>
  <div id="progress"><strong id="stretch">River road</strong><small id="distance"></small><div id="bar"><b id="fill"></b></div><div id="meta"></div></div>
  <div id="raceBoard" hidden>
   <div><span class="us">You <b id="yourCount"></b><em id="yourRep"></em></span><span class="foe">Star <b id="starCount"></b><em id="starRep"></em></span></div>
@@ -47,9 +52,10 @@
  <div id="manifest" hidden></div>
  <div id="schedule">
   <div id="deadline"><svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="8.2"/><path d="M10 2h4m-2 0v3m0 9 3-4m3-3 2-2"/></svg><strong id="clock"></strong></div>
+  <div id="headingTape" role="img" aria-label="Compass"><div id="cardinals" aria-hidden="true"></div></div>
   <div><span id="nextName"></span><small id="remaining"></small></div>
  </div>
- <div id="condition"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="16" rx="3"/><path d="M5 12h14M8 7h8m-8 8h1m6 0h1M8 19v2m8-2v2"/></svg><div id="health"><i></i></div><b id="hp"></b><span id="stamina" title="Driver energy"><svg viewBox="0 0 24 24"><path d="M4 7h13v6a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6Zm13 1h1a3 3 0 0 1 0 6h-1M6 3l1 1m3-2 1 2m3-1 1 1M3 21h16"/></svg><b id="energy"></b></span></div>
+ <div id="condition"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="16" rx="3"/><path d="M5 12h14M8 7h8m-8 8h1m6 0h1M8 19v2m8-2v2"/></svg><div id="health"><i></i></div><b id="hp"></b><span id="hush" hidden></span><span id="stamina" title="Driver energy"><svg viewBox="0 0 24 24"><path d="M4 7h13v6a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6Zm13 1h1a3 3 0 0 1 0 6h-1M6 3l1 1m3-2 1 2m3-1 1 1M3 21h16"/></svg><b id="energy"></b></span></div>
  <div id="impact"></div>
  
  <div id="speed"><strong id="velocity">0</strong><span>KM/H<br><b id="gear">N</b></span></div>
@@ -57,7 +63,7 @@
  <div id="hint" role="status"></div>
  <button id="take" aria-label="Take control" aria-keyshortcuts="Enter"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2.5 10q9.5-5 19 0M2.5 11q8 1 8 10M21.5 11q-8 1-8 10"/><circle cx="12" cy="12" r="1.8"/></svg> Take control <kbd>Enter</kbd></button>
  <div id="tip">↑ to start · Steer through bends · Keep left</div>
- <div id="touch">
+ <div id="touch"><button id="rearTouch" data-input="back" aria-label="Hold to look back">Rear view</button>
   <div id="steerPad" aria-label="Drag sideways to steer">
    <svg id="rim" viewBox="0 0 100 100" aria-hidden="true">
     <circle cx="50" cy="50" r="45" stroke-width="6"/>
@@ -77,18 +83,19 @@
 <section id="overlay" hidden>
  <div class="sheet">
  <div class="eyebrow"><i></i><span id="chapter">Shimla / Kalpa</span></div>
- <h2 id="title">Paused</h2><p id="desc"></p><button id="skipFarewell" hidden>Stop announcement</button><div id="ticket" hidden></div><div id="receipt" hidden></div>
+ <div id="policeNotice" hidden><i></i><b>TRAFFIC STOP &nbsp; / &nbsp; 0 OF 20</b><i></i></div><h2 id="title">Paused</h2><p id="desc"></p><div id="gpEnd" hidden></div><button id="skipFarewell" hidden>Stop announcement</button><div id="ticket" hidden></div><div id="receipt" hidden></div>
  <div id="stats"><div><b id="tripTime"></b>Journey</div><div><b id="tripHealth"></b>Health</div><div><b id="tripPass"></b>Passes</div><div><b id="tripHits"></b>Impacts</div></div>
  <div id="settings">
  <div class="opt"><label for="camera">Camera</label><select id="camera"><option>Scenic chase</option><option>Driver’s seat</option><option>Valley view</option><option>Road view</option></select></div>
  <div class="opt"><label for="quality">Graphics</label><select id="quality"><option>Automatic</option><option>Performance</option><option>High detail</option></select></div>
  <div class="opt"><label for="forestSwitch">Forest mist &amp; light</label><input type="checkbox" id="forestSwitch" checked></div>
+ <div class="opt" id="motionOption"><label for="motionSwitch">Speed effect</label><input type="checkbox" id="motionSwitch"></div>
  <div class="opt"><label for="engineLevel">Engine</label><input id="engineLevel" type="range" min="0" max="100" value="24"></div>
  <div class="opt"><label for="hornLevel">Horn</label><input id="hornLevel" type="range" min="0" max="100" value="68"></div>
  <div class="opt"><span>Pahaadi FM</span><button id="pauseMusic">Music &amp; announcements</button></div>
  <div id="scenes"><div class="opt"><label for="stage">Jump to</label><select id="stage"></select></div>
  <div id="jump"><button id="move">Drive from here</button><button id="watch">Watch from here</button></div></div>
- <p class="instructions">Arrows or WASD to drive. Hold ↓ to reverse. Space brakes hard. Press H to sound the horn and ask traffic ahead to make room. C changes view. Hold B to look back. R retries the leg. F toggles forest mist. J opens Pahaadi FM. K pauses music, [ and ] change songs. Watch for rusty rails and falling rocks.</p>
+ <p class="instructions"><span class="touchHelp">Slide your left thumb sideways to steer. Hold Drive to accelerate. Hold Brake at a stop to reverse. Stop brakes hard. Tap Horn early to ask for room. </span><span class="keyHelp">Arrows or WASD to drive. Hold ↓ to reverse. Space brakes hard. Press H to sound the horn and ask for room.</span><span id="hornTip"> Three blasts in eight seconds earn a warning. Further blasts cost two of your 20 points each. At zero the police stop you.</span><span class="keyHelp"> C changes view. Hold B to look back. <span id="retryHelp">R retries the leg.</span> F toggles forest mist. J opens Pahaadi FM. K pauses music, [ and ] change songs. </span> <span id="riskHelp">Watch for rusty rails and falling rocks.</span></p>
  </div>
  <div id="service" hidden>
   <div id="serveInfo"></div>
@@ -101,7 +108,7 @@
  </div>
  <details id="journeyLog" hidden><summary>Trip log</summary><div id="splitTable"></div><div id="forestRate"></div><button id="clearRuns">Clear saved first arrivals</button></details>
  <button id="retry" hidden>Retry checkpoint</button>
- <div id="buttons"><button id="resume" class="primary">Resume</button><button id="menu">Home page</button></div>
+ <button id="newGrid" hidden>Change race settings</button><div id="buttons"><button id="resume" class="primary">Resume</button><button id="menu">Home page</button></div>
  </div>
 </section>
 <svg id="fmSymbols" aria-hidden="true" width="0" height="0" xmlns="http://www.w3.org/2000/svg">
@@ -112,8 +119,47 @@
  <symbol id="nextSong" viewBox="0 0 24 24"><path d="m5 5 11 7-11 7Z" fill="currentColor"/><path d="M19 5v14" stroke="currentColor" stroke-width="2.3"/></symbol>
  </defs>
 </svg>
-<aside id="radio" aria-label="Now playing" hidden><button id="fmChip"><b id="chipBand"></b><span id="chipTrack"></span></button>
-<button id="chipPrev" title="Previous" aria-label="Previous track">‹</button><button id="chipToggle" aria-label="Pause music">Ⅱ</button><button id="chipNext" title="Next" aria-label="Next track">›</button></aside>
+<aside id="radio" aria-label="Now playing" hidden>
+ <label id="dashKnob" title="Slide left or right to change volume">
+  <input type="range" min="0" max="100" step="1" id="dashLevel" aria-label="Radio volume">
+  <i aria-hidden="true"></i><small id="dashVol">VOL</small>
+ </label>
+ <button id="fmChip" title="Open player (J)" aria-label="Open player">
+  <svg id="album" viewBox="0 0 60 60" aria-hidden="true">
+   <defs>
+    <linearGradient id="fmSky" x2="0" y2="1"><stop stop-color="var(--zenith)"/><stop offset=".59" stop-color="var(--horizon)"/></linearGradient>
+    <path id="fmFir" d="M0 0l-3 8h1.6l-3 6h2l-3 6H6l-3-6h2L2 8h1z"/>
+   </defs>
+   <path fill="url(#fmSky)" d="M0 0h60v60H0z"/>
+   <circle fill="#fff1c8" cx="40" cy="19" r="9"/>
+   <path fill="#8d7ea2" d="M0 42V27l11-10 20 19 20-15 9 5v18"/>
+   <path fill="#51517d" d="M0 46V35L24 9l14 17 5-3 17 14v14"/>
+   <path fill="#fff1e6" d="m13 21 11-12 11 14-9-7 2 6-5-4-6 7 3-8z"/>
+   <path fill="#313962" d="M0 28q10 1 28 13L60 28v32H0z"/>
+   <path fill="#f9ad83" d="M35 36q-16 5 1 7c17 3 11 7-2 17H13c9-11 42-13 17-16q-15-3 5-8"/>
+   <g fill="#151e3a"><path d="M0 39q19 3 32 21H0zm60-2q-7 12-31 23h31z"/>
+    <use href="#fmFir" transform="translate(7 21) scale(1.35)"/><use href="#fmFir" transform="translate(15 32)"/>
+    <use href="#fmFir" transform="translate(53 26) scale(1.27)"/><use href="#fmFir" transform="translate(45 36)"/>
+   </g>
+  </svg>
+  <span id="lcd">
+   <span id="fmLine"><b id="chipBand"></b><span id="chipStatus"></span></span>
+   <strong id="chipTrack"></strong>
+   <span id="chipDetail"></span>
+   <span id="fmScale" aria-hidden="true"><i></i></span>
+  </span>
+  <span id="visual" aria-hidden="true">
+   <span id="chipMeter"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+   <small id="chipTime"></small>
+  </span>
+ </button>
+ <div id="miniKeys">
+  <button id="chipPrev" title="Previous track ([)" aria-label="Previous track"><svg><use href="#nextSong"/></svg></button>
+  <button id="chipToggle" title="Play or pause (K)" aria-label="Pause music"><svg><use id="chipIcon" href="#nowPause"/></svg></button>
+  <button id="chipNext" title="Next track (])" aria-label="Next track"><svg><use href="#nextSong"/></svg></button>
+ </div>
+ <span id="miniTimeline" aria-hidden="true"><i></i></span>
+</aside>
 <dialog id="musicBox" aria-labelledby="musicTitle">
  <button class="cross" id="musicBack" aria-label="Close radio">×</button>
  <div class="eyebrow"><i></i> Himalayan Roadways</div>
@@ -128,7 +174,7 @@
  <div id="songs" aria-label="Playlist" hidden></div>
  <div class="mix"><label for="musicLevel">Volume</label><input type="range" min="0" max="100" value="28" id="musicLevel"><label><input type="checkbox" id="shuffle"> Shuffle</label></div>
  <div class="voiceLine"><label for="rjLanguage">Radio &amp; road signs</label><select id="rjLanguage"><option value="hindi">Hindi first</option><option value="english">English first</option></select></div>
- <label class="rjOption"><input type="checkbox" id="rjEnabled" checked> RJ announcements <span id="rjLabel">RJ Meera</span></label>
+ <label class="rjOption"><input type="checkbox" id="rjEnabled" checked> RJ announcements <span id="rjLabel">RJ Mira</span></label>
  <details id="voiceCheck">
   <summary>Check announcements</summary>
   <div class="voiceLine"><label for="clipTrip">Preview route</label><select id="clipTrip"><option value="outward">Shimla → Kalpa</option><option value="return">Kalpa → Shimla</option></select></div>
@@ -152,6 +198,7 @@
    <button id="outward" aria-pressed="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg><span>Shimla → Kalpa<small>3 PM to 8:15 PM</small></span></button>
    <button id="returnTrip" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M20 15A9 9 0 0 1 9 3a9 9 0 1 0 11 12Z"/><path d="M17 2v6m-3-3h6"/></svg><span>Kalpa → Shimla<small>4:45 AM to 12:15 PM</small></span></button>
  </div>
+ <div id="gpConfig" hidden></div>
  <div id="aboutMode" class="panels"></div>
  <div class="depart"><div id="choose"><label for="start">Depart from</label><select id="start"></select></div>
  <div id="routeDetail"></div><button id="beginMode" class="primary" autofocus></button></div>
@@ -240,7 +287,7 @@
   <section id="basics">
    <h3>Driving basics</h3>
    <p>Keep left. Use the arrow keys or <b>WASD</b> to accelerate, brake and steer. Hold <b>↓</b> or <b>S</b> at a stop to reverse. On a phone, drag the wheel and hold a pedal.</p>
-   <ul><li><b>H</b> Sound the horn to ask for room</li><li><b>Space</b> Handbrake</li><li><b>C</b> Change camera</li><li><b>J</b> Pahaadi FM</li><li><b>R</b> Retry this leg</li><li><b>Esc</b> Pause or resume</li></ul>
+   <ul><li><b>H</b> Sound the horn early to ask for room</li><li><b>Space</b> Handbrake</li><li><b>C</b> Change camera</li><li><b>J</b> Pahaadi FM</li><li><b>R</b> Retry this leg</li><li><b>Esc</b> Pause or resume</li></ul>
   </section>
  </div>
 </dialog>

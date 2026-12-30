@@ -77,7 +77,7 @@ for(const s of [190,3550,10493,14700,15450,20200]){
  r.s+=20;r.d=.5;r.v=20;r.started=true
  r.fleet=[r.fleet[0]]
  let initial=r.clock
- runSteps(r,{up:true},360)
+ runSteps(r,{up:true},540)
  assert.equal(r.passes,1);assert.equal(r.hp,100)
  close(r.clock,initial-r.elapsed+2)
  r.contacts();assert.equal(r.passes,1)
@@ -196,7 +196,7 @@ const test=(auto,timed,topSpeed=25,expected='arrived')=>{
    const opp=r.fleet.filter(c=>c.dir<0&&c.s>=r.s-9).sort((a,b)=>a.s-b.s)[0]
    let dist=lead?lead.s-r.s:Infinity,oppDist=opp?opp.s-r.s:Infinity
    if(dist>60)passing=false
-   if(dist<45&&dist>9&&oppDist>165&&r.v>9){r.horn();passing=true}
+   if(dist<45&&dist>9&&oppDist>165&&r.v>9){if(r.elapsed-r.lastTap>=11)r.horn();passing=true}
    if(dist<-10)passing=false
    const slide=r.hazard&&r.hazard.kind!=='gravel'?r.hazard.s-r.s:Infinity
    const bypass=slide<83&&slide> -19

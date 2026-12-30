@@ -1,0 +1,295 @@
+/* One set of transport controls follows the camera. */
+body:not([data-page=play]) #radio{display:none}
+#radio{
+ --ink:var(--accent);--zenith:#574887;--horizon:#ff9e83;
+ z-index:2;position:absolute;left:50%;bottom:max(3.6vh,12px);transform:translateX(-50%);
+ width:min(438px,94vw);padding:10px 13px 12px 11px;
+ display:flex;align-items:center;gap:10px;overflow:hidden;
+ background:linear-gradient(118deg,#222a45f7,#10182df7 70%);
+ box-shadow:0 6px 20px #07102551,inset 0 1px #ffffff18;
+ border:1px solid #e7efff38;border-radius:17px;
+}
+#radio[data-shift=morning]{--zenith:#5296c0;--horizon:#ffd693}
+#radio button:focus-visible{outline:2px solid var(--ink);outline-offset:-1px}
+#fmChip{flex:1;min-width:0;justify-content:flex-start;gap:12px;text-align:left;color:inherit;border-radius:9px}
+#album{width:53px;height:53px;border-radius:10px;flex:none;stroke:none}
+#lcd{display:flex;flex:1;min-width:0;flex-direction:column;gap:2px}
+#fmLine{font:700 12px/1.1 Title;letter-spacing:.105em;text-transform:uppercase;display:flex;align-items:center;white-space:nowrap;color:#c1cce0}
+#chipStatus{font-size:11px;letter-spacing:.085em;display:flex;align-items:center;gap:6px}
+#chipStatus:before{content:'';display:block;width:4px;height:4px;border-radius:50%;background:var(--ink);margin-left:7px}
+#chipBand{color:var(--ink)}
+#chipTrack,#chipDetail{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#chipTrack{font:700 16px/1.25 Body,Arial;letter-spacing:-.015em;color:#fff}
+#chipDetail{color:var(--accent);font-size:12px;line-height:1.25;min-height:1.25em}
+#chipDetail:empty{display:none}
+#visual{width:36px;display:flex;align-items:center;flex-direction:column;gap:5px}
+#chipTime{font:11px/1 Body,Arial;color:#c1cce0;font-variant-numeric:tabular-nums}
+#chipMeter{color:var(--ink);width:100%;height:21px;display:flex;gap:1.5px;align-items:end}
+#chipMeter i{flex:1;background:currentColor;border-radius:2px;min-height:2px;transition:height .1s linear}
+#radio[data-active=false] #chipMeter i{height:2px!important;opacity:.5}
+#radio[data-source=voice][data-active=true] #chipStatus{color:var(--ink)}
+/* A playback indicator for material outside the preanalysed FM set. */
+@media(prefers-reduced-motion:no-preference){
+ #radio[data-active=true]:not([data-source=fm]) #chipMeter i{animation:fmPulse .78s ease-in-out infinite alternate}
+ #chipMeter i:nth-child(2n){animation-delay:-.43s!important}
+ #chipMeter i:nth-child(3n){animation-delay:-.28s!important;animation-duration:.56s!important}
+ #chipMeter i:nth-child(4n){animation-delay:-.19s!important;animation-duration:.37s!important}
+}
+@keyframes fmPulse{0%,90%{height:20%}33%{height:85%}54%{height:30%}74%{height:68%}}
+#miniKeys{display:flex;gap:1px;align-items:center}
+#miniKeys button{border-radius:50%;width:33px;height:38px;color:#f6f7ff;gap:0}
+#miniKeys svg{width:18px;height:18px;stroke-width:0;pointer-events:none}
+#chipPrev svg{transform:scaleX(-1)}
+#miniKeys #chipToggle{width:38px;background:var(--ink);color:#201d31}
+#miniKeys #chipToggle svg{width:21px;height:21px}
+@media(hover:hover){
+ #fmChip:hover #chipTrack,#miniKeys button:hover{color:var(--ink)}
+ #miniKeys #chipToggle:hover{background:#ffbfb1}
+}
+#miniKeys button:active{transform:scale(.92)}
+#miniTimeline{position:absolute;bottom:0;height:3px;left:9px;right:9px;background:#ffffff1f;border-radius:2px;overflow:hidden}
+#miniTimeline i{display:block;height:100%;background:var(--ink);transform-origin:left;transform:scaleX(var(--played,0));transition:transform .1s linear}
+#dashKnob,#fmScale{display:none}
+body:has(#radio:not([hidden])):not(.touchDrive) :is(#tip,#boarding,#pickup){bottom:calc(4vh + 91px)}
+body.inside:has(#radio:not([hidden])):not(.touchDrive) :is(#tip,#boarding,#pickup){bottom:max(20vh,90px)}
+body.auto:not(.inside) #radio{left:3.2vw;transform:none;width:min(434px,calc(46.8vw - 125px))}
+@media(min-width:761px) and (max-width:1080px){
+ body:not(.touchDrive):not(.inside) #condition{gap:5px;padding:7px}
+ #health{width:50px}
+ #radio{width:min(418px,calc(93vw - 385px))}
+}
+@media(max-width:935px){
+ #album{width:43px;height:43px}
+ #fmChip{gap:8px}
+ #radio{gap:4px;padding:8px 8px 10px}
+ #miniKeys button{width:28px}
+ #miniKeys #chipToggle{width:33px;height:33px}
+ #chipTrack{font-size:14px}
+ body:not(.inside) #visual{display:none}
+}
+@media(max-width:760px){
+ body:not(.touchDrive) #speed{left:auto;right:3vw;transform:none;bottom:4vh}
+ body:not(.inside) #radio{width:min(420px,calc(95vw - 118px));left:3vw;transform:none}
+}
+@media(max-width:600px){
+ body:not(.inside) #album{display:none}
+ body:not(.inside) #radio{padding-left:12px}
+ body:not(.inside) #miniKeys :is(#chipPrev,#chipNext){display:none}
+}
+@media(max-width:1000px){
+ body.auto:not(.inside) #radio{width:min(420px,94vw);bottom:calc(5vh + 56px);left:50%;transform:translateX(-50%)}
+}
+
+/* The dashboard uses the same track, transport and volume as the full player. */
+body.inside #radio{
+ --ink:#ffba6c;--readout:#ffcf8b;
+ display:grid;left:23%;bottom:1.55vh;width:min(37vw,445px);height:min(16vh,129px);
+ grid-template-columns:clamp(52px,5.6vw,86px) minmax(0,1fr);grid-template-rows:1fr min(3.4vh,29px);
+ gap:5px clamp(7px,1vw,15px);padding:clamp(6px,1vh,10px) clamp(9px,1vw,14px);overflow:visible;
+ border:2px solid #080e11;border-radius:10px;
+ background:linear-gradient(#3a4246,#1a2226 28%,#21282b 75%,#151b1f);
+ box-shadow:0 -2px 4px #05080b88,0 2px 0 #69717488,inset 0 2px 1px #ced4ce59,inset 0 -3px 2px #0007;
+}
+.inside :is(#album,#miniTimeline){display:none}
+.inside #fmChip{
+ width:100%;height:100%;min-height:0;overflow:hidden;
+ padding:3px 11px;border:2px solid #090f11;border-radius:5px;color:var(--ink);
+ background:linear-gradient(166deg,#463726 0%,#2a211a 35%,#191812 36%,#242117 98%);
+ text-shadow:0 0 8px #ff821a66;box-shadow:0 1px 0 #b6b9ad61,inset 0 2px 7px #060b0e;
+}
+.inside #lcd{gap:1px}
+.inside #fmLine,.inside #chipTime{color:var(--ink)}
+.inside #chipTrack{color:var(--readout);font:700 clamp(15px,min(2.7vh,1.75vw),23px)/1.03 Title;letter-spacing:.055em;text-transform:uppercase}
+.inside #chipDetail{color:var(--ink);font:700 clamp(11px,1.55vh,14px)/1.1 Title;letter-spacing:.1em;text-transform:uppercase;min-height:0}
+.inside #chipMeter{gap:2px;height:clamp(19px,3.5vh,32px)}
+.inside #chipMeter i{background:repeating-linear-gradient(to top,currentColor 0 2px,transparent 2px 3px);border-radius:0;box-shadow:0 0 6px #ff9c3126}
+.inside #visual{width:19%;max-width:66px}
+.inside #chipTime{font:700 13px/1 Title;letter-spacing:.14em}
+.inside #fmScale{display:block;height:5px;margin-top:3px;position:relative;
+ background:repeating-linear-gradient(90deg,#ffb06367 0 1px,transparent 1px 4px) left bottom/100% 3px no-repeat,
+ repeating-linear-gradient(90deg,#ffb06399 0 1px,transparent 1px 20px)}
+.inside #fmScale i{position:absolute;bottom:0;left:var(--dial);transition:left .52s cubic-bezier(.19,1,.32,1);width:2px;height:7px;background:#ff763b;box-shadow:0 0 5px #ff5819}
+.inside #miniKeys{width:100%;height:100%;gap:3px;border-radius:4px;box-shadow:0 0 0 2px #0b0f12,0 3px 1px #fff3;background:#0a1014}
+.inside #miniKeys :is(button,#chipToggle){
+ flex:1;height:100%;border-radius:3px;color:var(--ink);background:linear-gradient(#3e474b,#262f34 55%,#1c2226);
+ box-shadow:inset 0 1px #ffffff30,inset 0 -2px #090b0c99;
+}
+.inside #miniKeys button:active{transform:translateY(1px);box-shadow:inset 0 2px 4px #000c}
+.inside #miniKeys :is(button,#chipToggle) svg{height:min(2.2vh,18px);width:20px;filter:drop-shadow(0 0 3px #ff8d3c60)}
+.inside #dashKnob{display:flex;align-items:center;justify-content:center;gap:min(.85vh,8px);position:relative;flex-direction:column;grid-row:1/-1;min-height:0}
+#dashKnob i{
+ width:min(7.7vh,4.65vw,64px);aspect-ratio:1;position:relative;border-radius:50%;
+ background:repeating-conic-gradient(#10161a 0 3deg,#40484a 4deg 6deg);
+ box-shadow:0 0 0 2px #070d10,0 0 0 3px #bdb6a16e,0 4px 5px #000c,inset 0 1px #ffffff44;
+}
+#dashKnob i:before{content:'';position:absolute;inset:8%;border-radius:50%;background:linear-gradient(135deg,#596267,#212629 55%,#15191e);box-shadow:0 0 0 1px #000,inset 0 1px #fff5,inset 0 -1px #0009}
+#dashKnob i:after{content:'';position:absolute;inset:1px;border-radius:50%;transform:rotate(var(--turn));transition:transform .14s;background:linear-gradient(var(--ink),var(--ink)) center top/3px 22% no-repeat;filter:drop-shadow(0 0 3px #ff732a)}
+#dashKnob small{font:700 11px/1 Title;letter-spacing:.12em;color:#ded8c9}
+#dashLevel{position:absolute;width:100%;height:100%;opacity:0;cursor:ew-resize;z-index:1;touch-action:none}
+#dashLevel:focus-visible+i{outline:2px solid var(--ink);outline-offset:4px}
+@media(min-width:761px) and (min-height:581px){
+ body.inside:not(.touchDrive) #condition{top:calc(6.3vh + 96px);bottom:auto}
+}
+body.inside.auto #take{left:60%}
+@media(max-height:706px),(max-width:910px){
+ .inside #fmScale{display:none}
+ .inside #fmLine{font-size:11px}
+ .inside #chipStatus{display:none}
+ .inside #fmChip{padding:2px 7px}
+}
+@media(max-height:600px),(max-width:760px){
+ body.inside #radio{grid-template-rows:1fr;grid-template-columns:clamp(34px,5vw,59px) 1fr;gap:6px;padding:5px 7px}
+ .inside #miniKeys{display:none}
+ .inside #dashKnob small{font-size:9px}
+ .inside #chipDetail{display:none}
+ .inside #visual{min-width:32px}
+}
+@media(max-width:610px){
+ body.inside #radio{width:41vw;left:23%;height:clamp(65px,12vh,104px);bottom:2.4vh;grid-template-columns:1fr}
+ body.inside #dashKnob{display:none}
+ .inside #visual{display:none}
+ .inside #fmChip{padding:4px}
+ .inside #chipTrack{font-size:14px}
+ .inside #chipDetail{display:block;font-size:10px}
+ .inside #fmScale{display:block}
+ body.inside.auto #take{bottom:calc(2.4vh + 118px);left:50%}
+}
+@media(prefers-reduced-motion:reduce){
+ #radio *{transition:none!important;animation:none!important}
+ #radio #chipMeter i{height:30%!important}
+}
+
+/* Touch landscape. Reserve the wheel and pedals and avoid the speed readout. */
+@media(min-width:591px){
+ body.touchDrive:not(.auto):has(#radio:not([hidden])) #speed{left:56%;bottom:max(4vh,14px)}
+ body.touchDrive:not(.auto):has(#radio:not([hidden])) #steerPad{width:clamp(157px,24vw,38vw)}
+ body.touchDrive:not(.auto) #radio{
+  left:auto;right:54%;bottom:max(2.7vh,8px);transform:none;width:min(22vw,calc(46vw - 158px),298px);
+  display:flex;gap:5px;padding:6px 9px;height:clamp(51px,14vh,70px);border-radius:9px;
+ }
+ body.touchDrive:not(.auto) :is(#miniKeys,#album,#dashKnob,#chipTime,#fmScale){display:none}
+ body.touchDrive:not(.auto) #fmChip{gap:5px}
+ body.touchDrive:not(.auto) #chipTrack{font-size:clamp(12px,1.65vw,16px)}
+ body.touchDrive:not(.auto) #chipDetail{font-size:11px;min-height:0}
+ body.touchDrive:not(.auto) #visual{width:30px;min-width:30px}
+ body.touchDrive:not(.auto) #chipMeter{height:25px;gap:1px}
+ body.touchDrive:not(.auto) #chipStatus{display:none}
+ body.touchDrive:not(.auto) #chipBand{font-size:10px}
+ body.touchDrive:not(.auto) #chipDetail:empty{display:none}
+ body.touchDrive:not(.auto) #fmLine{line-height:1}
+ body.touchDrive:not(.auto) #lcd{gap:1px}
+ body.touchDrive:not(.auto) #pickup{bottom:calc(4vh + 64px)}
+}
+@media(min-width:591px) and (max-width:950px){
+ body.touchDrive:not(.auto) #visual{display:flex;min-width:24px;width:24px}
+ body.touchDrive.inside:not(.auto) #radio{padding:3px 4px}
+ body.touchDrive.inside:not(.auto) #chipDetail{display:block;font-size:10px}
+ body.touchDrive:not(.auto) #chipTrack{letter-spacing:0}
+}
+@media(max-width:590px){
+ body.touchDrive:not(.auto):has(#radio:not([hidden])) #touch{--offset:max(68px,calc(57px + env(safe-area-inset-bottom)))}
+ body.touchDrive:not(.auto):has(#radio:not([hidden])) #steerPad{bottom:calc(59px + env(safe-area-inset-bottom));padding-bottom:9px}
+ body.touchDrive:not(.auto):has(#radio:not([hidden])) #speed{bottom:calc(87px + env(safe-area-inset-bottom));left:42%;font-size:clamp(26px,8vw,34px)}
+ body.touchDrive:not(.auto) #radio{bottom:max(6px,env(safe-area-inset-bottom));height:52px;left:50%;transform:translateX(-50%);width:94vw;display:flex;gap:5px;padding:4px 9px;border-radius:11px}
+ body.touchDrive:not(.auto) :is(#dashKnob,#chipTime,#fmScale,#chipDetail,#album){display:none}
+ body.touchDrive:not(.auto) #visual{display:flex;width:32px;min-width:0}
+ body.touchDrive:not(.auto) #chipMeter{gap:1px;height:21px}
+ body.touchDrive:not(.auto) #chipStatus{display:flex}
+ body.touchDrive:not(.auto) #chipTrack{font-size:14px}
+ body.touchDrive:not(.auto) #miniKeys{width:auto;display:flex}
+ body.touchDrive:not(.auto) #miniKeys :is(#chipPrev,#chipToggle,#chipNext){display:flex;width:36px;height:37px;flex:none}
+ body.touchDrive:not(.auto) #miniKeys #chipToggle{width:37px}
+ body.touchDrive:not(.auto) :is(#pickup,#boarding){bottom:calc(249px + env(safe-area-inset-bottom))}
+}
+@media(max-width:364px){
+ body.touchDrive:not(.auto) #visual{display:none}
+ body.touchDrive:not(.auto) #chipStatus{display:none}
+}
+
+@media(max-width:720px) and (min-width:591px){
+ body.touchDrive:not(.auto):not(.inside) #visual{display:none}
+ body.touchDrive.inside:not(.auto) #visual{min-width:16px;width:16px}
+ body.touchDrive.inside:not(.auto) #chipMeter i:nth-child(even){display:none}
+ body.touchDrive.inside:not(.auto) #fmChip{padding:1px 3px}
+}
+@media(min-width:721px) and (max-width:850px){
+ body.touchDrive:not(.auto):not(.inside) #chipTrack{font-size:12px}
+ body.touchDrive:not(.auto):not(.inside) #visual{min-width:18px;width:18px}
+ body.touchDrive:not(.auto):not(.inside) #chipMeter i:nth-child(even){display:none}
+}
+@media(min-width:591px) and (min-height:441px) and (max-height:600px){
+ .inside #chipDetail{display:block}
+ .inside #fmScale{display:block}
+}
+@media(min-width:761px) and (max-height:580px){
+ body.inside:not(.touchDrive) #condition{top:calc(3.8vh + 93px);bottom:auto}
+}
+@media(min-width:591px) and (max-height:540px){
+ body.touchDrive:not(.auto) #radio{height:clamp(49px,14vh,57px)}
+ body.touchDrive:not(.auto) #hint{bottom:max(23vh,76px)}
+ body.touchDrive.roadAlertOn:not(.auto) #hint{bottom:calc(4vh + 114px)}
+ body:not(.touchDrive):not(.auto):has(#radio:not([hidden])) #roadAlert{bottom:calc(4vh + 88px)}
+ body:not(.touchDrive).roadAlertOn:has(#radio:not([hidden])) #hint{bottom:calc(4vh + 138px)}
+}
+@media(min-width:611px) and (max-width:1000px){
+ body.auto:not(.inside) #radio{left:3.2vw;transform:none;bottom:max(3.6vh,12px);width:clamp(177px,calc(46.8vw - 116px),354px)}
+ body.auto:not(.inside) :is(#album,#miniKeys,#visual){display:none}
+ body.auto:not(.inside) #fmChip{padding-left:3px}
+}
+@media(min-width:611px) and (max-width:800px){
+ body.auto #take{min-width:0;padding:0 10px;gap:6px;font-size:13px}
+ body.auto #take kbd{display:none}
+}
+@media(min-width:1001px) and (max-width:1170px){
+ body.auto:not(.inside) #album{display:none}
+}
+@media(max-width:590px) and (min-width:465px){
+ body.touchDrive:not(.auto):has(#radio:not([hidden])) #speed{left:46%}
+}
+@media(max-width:350px){
+ body.touchDrive:not(.auto):has(#radio:not([hidden])) #speed{left:40%}
+ body.touchDrive:not(.auto) #miniKeys :is(#chipPrev,#chipNext){width:30px}
+}
+@media(max-width:610px){
+ body:not(.touchDrive):not(.auto) #radio{width:calc(95vw - 123px)}
+ body:not(.touchDrive):not(.auto) #chipStatus{display:none}
+ body.inside:not(.touchDrive):not(.auto) #radio{width:44vw}
+}
+@media(min-width:761px) and (max-width:840px){
+ body:not(.touchDrive):not(.inside):not(.auto) #radio{width:337px;left:54%}
+}
+@media(max-width:430px){
+ body.auto:not(.touchDrive):not(.inside) #take{left:4%;transform:none;min-width:0;gap:7px;padding:0 12px}
+ body.auto:not(.touchDrive) #take kbd{display:none}
+ body.inside.auto #radio,body.inside:not(.touchDrive):not(.auto) #radio{width:48vw;left:27%}
+ body.inside.auto #chipTrack,body.inside:not(.touchDrive) #chipTrack{font-size:13px;letter-spacing:0}
+}
+@media(max-width:695px){
+ body.inside #chipTrack{font-size:13px;letter-spacing:.005em}
+}
+@media(min-width:591px){
+ body.touchDrive.inside:not(.auto) #chipTrack{letter-spacing:.02em;font-size:clamp(12px,1.45vw,16px)}
+}
+
+@media(min-width:591px) and (max-width:667px){
+ body.touchDrive.inside:not(.auto) #visual{display:none}
+ body.touchDrive:not(.auto) #radio{width:min(22vw,calc(46vw - 158px));padding-inline:4px}
+ body.touchDrive:not(.auto) #chipTrack{font-size:11.5px}
+ body.touchDrive.inside:not(.auto) #fmScale{display:block;height:3px;margin-top:1px}
+ body.touchDrive.inside:not(.auto) #fmScale i{height:4px}
+}
+@media(max-width:590px) and (max-height:430px){
+ body.touchDrive:not(.auto):has(#radio:not([hidden])) #touch{--offset:10px}
+ body.touchDrive:not(.auto):has(#radio:not([hidden])) #steerPad{bottom:0;width:25%}
+ body.touchDrive:not(.auto):has(#radio:not([hidden])) #speed{bottom:66px;left:46%}
+ body.touchDrive:not(.auto) #radio{left:46%;width:34vw;height:48px;bottom:7px;padding-inline:5px}
+ body.touchDrive:not(.auto) #miniKeys{display:none}
+ body.touchDrive:not(.auto) #chipTrack{font-size:13px}
+ body.touchDrive:not(.auto) #chipStatus{display:none}
+ body.touchDrive:not(.auto) #chipMeter{gap:1px}
+ body.touchDrive:not(.auto) :is(#pickup,#boarding){bottom:112px}
+}
+@media(min-width:591px) and (max-width:627px){
+ body.touchDrive:not(.auto):has(#radio:not([hidden])) #steerPad{width:141px}
+ body.touchDrive:not(.auto) #radio{width:calc(46vw - 142px)}
+}

@@ -1,3 +1,5 @@
+import {dampRoad,wheelSpray} from './wash.mjs'
+import {depthAt,stretches} from './mud.mjs'
 import {roadSign} from './boards.mjs'
 import {heights} from './hill-gardens.mjs'
 import {ravine} from './tributary.mjs'
@@ -85,6 +87,7 @@ export function roadside(scene,rock,clock,coach,attach,drop,small,apple,night=fa
    transformed.x+=uv.y*uv.y*.043*sin(1.7*wind+position.z*.63);
    transformed.z+=uv.y*uv.y*.028*sin(1.9*wind+position.x*.56);`)
  }
+ const washOn={value:0},spray=wheelSpray(scene)
  const surfaces=Array.from({length:6},(_,kind)=>{
  let pavement=tar(kind);pavement.wrapT=T.RepeatWrapping;pavement.anisotropy=6;pavement.repeat.y=kind===4?.73:kind===5?.86:1
  const asphalt=new T.MeshPhongMaterial({map:pavement,specular:0x161714,shininess:12,vertexColors:true});
@@ -119,6 +122,7 @@ export function roadside(scene,rock,clock,coach,attach,drop,small,apple,night=fa
    }
    diffuseColor.rgb*=.64+.36*smoothstep(.015,.115,min(vMapUv.x,1.-vMapUv.x));
   `);
+  dampRoad(s,washOn)
  };
 
  return asphalt
@@ -174,6 +178,7 @@ export function roadside(scene,rock,clock,coach,attach,drop,small,apple,night=fa
 
  const images=new Map(),edge=data('edge'),byTile=new Map(),cache=new Map()
  const orchard=planBlossoms(edge,data('trees'),night)
+ let exposed=[]
  const L=108
  for(let j=0;j<edge.length;j+=5){
   let k=Math.floor(edge[j+3]/L)
@@ -203,6 +208,12 @@ export function roadside(scene,rock,clock,coach,attach,drop,small,apple,night=fa
     }
    }
    m.geometry.setAttribute('seam',new T.BufferAttribute(fade,1))
+   const wet=new Float32Array(uv.count)
+   for(let i=0;i<uv.count;i+=2){
+    const u=Math.round(uv.getY(i)*17.2)
+    wet[i]=wet[i+1]=depthAt(stretches[+night],night?21000-u:u)
+   }
+   m.geometry.setAttribute('wash',new T.BufferAttribute(wet,1))
   })
   attach(base)
  }
@@ -284,6 +295,7 @@ export function roadside(scene,rock,clock,coach,attach,drop,small,apple,night=fa
  for(let i of byTile.get(k)||[]){
   const [x,y,z,s,d]=edge.subarray(i,i+5);
   if(tunnel(s)||bridge(s)||abs(d)<4.79||night&&abs(s-14740)<305)continue
+  if(exposed.some(([a,b])=>(x-a)**2+(z-b)**2<136))continue
   if(orchard.trees.has(i))floweringTree(blocks,bloom,x,y,z,orchard.trees.get(i))
   if(!orchard.trees.has(i)&&(night?((s>8700&&s<9340)||(s>5850&&s<6230)||(s>2130&&s<2490)):((s>6190&&s<6460)||(s>6585&&s<6820)||(s>7750&&s<7930)))&&d>5.97&&d<12.1){
    const cell=(s/4.9|0)*2+(d>8.9?1:0)
@@ -343,6 +355,17 @@ export function roadside(scene,rock,clock,coach,attach,drop,small,apple,night=fa
  }
  return {
   flowering:orchard.list,
+  clearBank(next){
+   const changed=[...exposed,...next]
+   exposed=next
+   if(!changed.length)return
+   for(const [k,node] of cache){
+    const c=centers[k+1]
+    if(changed.some(([a,b])=>Math.hypot(c.x-a,c.z-b)<108)){
+     drop(node);cache.delete(k)
+    }
+   }
+  },
   load(s,body){
    const show=[]
    for(let i=0;i<centers.length;i++){
@@ -359,6 +382,8 @@ export function roadside(scene,rock,clock,coach,attach,drop,small,apple,night=fa
    return show
   },
   tick(s,t,dusk,run){
+   washOn.value=run?.mud?1:0
+   spray(run,t)
    const f=run?.fall
    for(const root of cache.values())for(const {piece,s:u,origin,side} of root.userData.railPieces||[]){
     const age=f?.rail&&Math.abs(s-u-1.5)<5?f.age:0

@@ -56,7 +56,7 @@ function face(color,truck=false){
 function banner(word,base='#282728',color='#ffdc8e'){
  return art(600,90,({rect,txt})=>{rect(0,0,600,90,base);txt(300,71,74,word,color,568,'700 ')})
 }
-export function vehicle(type,id=0,hero=false,star=false,school=false){
+export function vehicle(type,id=0,hero=false,star=false,school=false,team=null){
  const group=new T.Group(),b=new Batch(),[w,l]=size[type],half=w/2,end=l/2,bus=type==='bus',truck=type==='lorry',big=truck||bus;
  let destination,shimla,kalpa
  const wheels=[],shell=new T.Group();group.add(shell);
@@ -69,15 +69,16 @@ export function vehicle(type,id=0,hero=false,star=false,school=false){
  let brakeMat=new T.MeshBasicMaterial({color:0xb11414}),flash=new T.MeshBasicMaterial({color:0xe88515});
  function lens(x,y,z,wd,ht,material){
   let m=new T.Mesh(new T.BoxGeometry(wd,ht,.06),material);m.position.set(x,y,z);shell.add(m)
+  return m
  }
- const lamp=new T.MeshBasicMaterial({color:0xfff4ce})
+ const lamp=new T.MeshBasicMaterial({color:0xfff4ce}),frontLamps=[]
  lamp.defines={LIGHT_SOURCE:1}
  brakeMat.defines={LIGHT_SOURCE:1}
  
  const indicators=star?[flash,flash.clone()]:null
  if(star){
   for(const indicator of indicators)indicator.defines={LIGHT_SOURCE:1}
-  express({shell,b,soft,box,lens,lamp,brakeMat,indicators,art,banner})
+  express({team,shell,b,soft,box,lens,lamp,brakeMat,indicators,art,banner})
  }else if(bus){
   const sideTex=glassPane(1024,150,9)
 
@@ -162,7 +163,7 @@ export function vehicle(type,id=0,hero=false,star=false,school=false){
   box(x,lampY,end+.027,big?.24:.42,big?.57:.199,.067,black);
   lens(x,lampY-.032,end+.054,big?.19:.373,big?.19:.12,brakeMat);
   lens(x,lampY+(big?.174:.056),end+.06,big?.177:.32,big?.091:.049,d<0?flash:new T.MeshBasicMaterial({color:gold}));
-  lens(x,lampY,-end-.05,big?.39:.44,.175,lamp);
+  frontLamps.push(lens(x,lampY,-end-.05,big?.39:.44,.175,lamp))
   box(0,big?.482:.38,d*(end+.01),w*.984,.166,.12,0x36383b);
   if(big)box(0,.586,d*(end+.044),w,.057,.082,chrome)
  }
@@ -201,7 +202,11 @@ export function vehicle(type,id=0,hero=false,star=false,school=false){
  shadow??=shadowTex();
  let foot=decal(group,shadow,w*1.51,l*1.21,0,.085,0);foot.rotation.x=-Math.PI/2;foot.material.alphaTest=.02;foot.material.depthWrite=false;
  let contact=decal(group,shadow,w*1.56,l*1.14,.36,.065,.26);contact.rotation.x=-Math.PI/2;contact.material.alphaTest=.01;contact.material.opacity=.53;contact.material.depthWrite=false;
- return {group,move(s,d,turn=0,brake=false,signal=false,roll=0,pitch=0,night=false){
+ return {group,move(s,d,turn=0,brake=false,signal=false,roll=0,pitch=0,night=false,reply=false){
+  if(!star&&!hero){
+   lamp.color.set(reply?0xffffff:0xfff4ce)
+   for(const light of frontLamps)light.scale.set(reply?1.22:1,reply?1.88:1,1)
+  }
   if(hero)destination.material.map=night?shimla:kalpa
   let road=route(s);
   // Project each contact onto the local road, including reverse-facing vehicles.

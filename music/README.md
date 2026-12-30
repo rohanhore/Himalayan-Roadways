@@ -38,7 +38,7 @@ Choose **English** or **Hindi** before starting a drive or change the setting un
 
 Uncheck **RJ announcements** to keep the music playing without voice breaks. With announcements on, the music fades to 12% of your chosen volume while the host speaks. Playback speed stays the same. Missing recordings are skipped. Both Pahaadi FM and My Music support hourly announcements.
 
-Keep your [hourly recordings](rj/README.md) in `music/rj/hindi/` and `music/rj/english/` for Meera’s afternoon show and `music/rj/return/hindi/` and `music/rj/return/english/` for Tara’s morning show. They load on demand. No rebuild is needed.
+Keep your [hourly recordings](rj/README.md) in `music/rj/mira/hindi/` and `music/rj/mira/english/` for Mira’s afternoon show and `music/rj/tara/hindi/` and `music/rj/tara/english/` for Tara’s morning show. They load on demand. No rebuild is needed.
 
 ## My Music
 

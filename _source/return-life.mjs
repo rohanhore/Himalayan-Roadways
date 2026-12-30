@@ -77,8 +77,8 @@ export function nightLife(scene){
   const sprite=new T.Sprite(new T.SpriteMaterial({map:glow,transparent:true,depthWrite:false,fog:false,color:0xfff4e6}))
   scene.add(sprite);steam.push([c,sprite,rand(),i%3])
  }
- return (s,time,dusk)=>{
-  morning(s,time);animateWheel(s,time);glide(s,time)
+ return (s,time,dusk,race)=>{
+  morning(s,time,race);animateWheel(s,time);glide(s,time)
   rope.visible=s>=17250&&s<=18390
   if(rope.visible)gondolas.forEach((m,i)=>{
    const t=.5+.49*sin(time*.049+i*PI)

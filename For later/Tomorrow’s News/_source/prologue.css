@@ -1,0 +1,52 @@
+/* The station is rendered in #view. Only the reader and film titles live here. */
+#newsDesk.news-prologue{display:block;overflow:hidden;touch-action:manipulation;padding:0;background:transparent;isolation:isolate}
+#newsDesk .cinemaShade,#newsDesk .cinemaMatte,#newsDesk .firstChapter,#newsDesk .inkReader{position:absolute;inset:0;display:flex;justify-content:center;align-items:center}
+#newsDesk .cinemaShade{pointer-events:none;background:linear-gradient(#0309139c,transparent 19%,transparent 73%,#05091499),radial-gradient(ellipse at center,transparent 46%,#10112455)}
+#newsDesk .cinemaMatte{background:#09131d;color:#eec684;letter-spacing:.18em;text-transform:uppercase;font:700 18px Title;pointer-events:none}
+#newsDesk .cineStamp{position:absolute;bottom:10%;left:6vw;text-shadow:0 2px 9px #000;opacity:0}
+#newsDesk .cineStamp small{color:#ffdc9b;text-shadow:0 2px 4px #09131d}
+#newsDesk .cineStamp h2{font-size:clamp(26px,4.7vw,64px);margin-top:6px;text-shadow:0 2px 15px #040b14}
+#newsDesk .cineChoices{position:absolute;top:max(2vh,env(safe-area-inset-top));left:3vw;right:3vw;display:flex;align-items:center;gap:8px}
+#newsDesk .cineChoices span{flex:1}
+#newsDesk .cineChoices button,#newsDesk .inkTools button{min-height:39px;padding:8px 14px;border-radius:24px;color:#fff4e2;border:1px solid #f8efd248;background:#0e1729ad;font-size:13px}
+#newsDesk .cineChoices button:hover,#newsDesk .inkTools button:hover{background:#203246}
+#newsDesk .cueSlot,#newsDesk .standPA{position:absolute;bottom:max(7%,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:max-content;max-width:95vw}
+#newsDesk .cueSlot button{border:1px solid #ffe0a999;background:#101c26ef;box-shadow:0 8px 35px #0a091055,0 0 0 4px #ffcd880f;color:#fff6e6;gap:14px;padding:10px 24px 10px 12px;border-radius:40px;font-size:clamp(15px,2.3vh,19px);animation:promptUp .27s ease-out}
+#newsDesk .cueSlot button:hover{background:#253847}
+#newsDesk .cueSlot kbd{font:700 22px Title;display:grid;place-items:center;background:#f8d293;color:#112132;width:34px;height:34px;border-radius:50%;box-shadow:0 0 18px #ffba4426}
+@keyframes promptUp{from{opacity:.65;transform:translateY(9px)}}
+#newsDesk .standPA{font:500 clamp(15px,2.7vh,23px)/1.4 Body,Arial;text-align:center;padding:.55em 1.15em;background:#050c15dd;border-radius:6px;max-width:min(90%,730px);text-wrap:balance}
+#newsDesk .firstChapter{text-align:center;flex-direction:column;pointer-events:none}
+#newsDesk .firstChapter small{font-size:clamp(13px,2.3vh,21px);letter-spacing:.23em}
+#newsDesk .firstChapter h2{font:400 clamp(48px,10vw,125px) Display;letter-spacing:-.04em;margin:1vh 0 2vh}
+#newsDesk .firstChapter p{font-size:clamp(17px,3.5vh,29px);color:#ffe0b5}
+#newsDesk .firstChapter i{width:min(30vw,225px);height:1px;background:linear-gradient(90deg,transparent,#e9bf81,transparent);margin-bottom:3vh}
+#newsDesk .inkReader{background:#0c111acc;flex-direction:column;gap:10px;padding:12px 0 max(12px,env(safe-area-inset-bottom))}
+#newsDesk .foldView{touch-action:pan-x pan-y;overflow:auto;width:100%;height:100%;display:flex;align-items:safe center;justify-content:safe center;overscroll-behavior:contain}
+#newsDesk canvas.inkSheet{position:static;display:block;flex:none;height:auto;width:min(96vw,calc((100vh - 80px)*1.32));width:min(96vw,calc((100dvh - 80px)*1.32));aspect-ratio:1680/1272;box-shadow:0 12px 45px #0007}
+#newsDesk .closeRead canvas.inkSheet{width:clamp(760px,140vw,1600px)}
+#newsDesk .inkTools{display:flex;gap:8px}
+#newsDesk .inkTools button[data-roll=put]{color:#171c24;background:#fad59c;min-width:120px}
+@media(max-width:530px),(max-height:480px){
+ #newsDesk .cineChoices button,#newsDesk .inkTools button{font-size:12px;min-height:36px;padding:7px 10px}
+ #newsDesk .inkTools,#newsDesk .cineChoices{gap:4px}
+ #newsDesk .inkTools button[data-roll=put]{min-width:99px}
+ #newsDesk .cueSlot button{padding:7px 16px 7px 9px;gap:9px}
+ #newsDesk .standPA,#newsDesk .cueSlot{bottom:max(4%,env(safe-area-inset-bottom))}
+}
+@media(pointer:coarse){#newsDesk .cueSlot kbd{font-size:0}#newsDesk .cueSlot kbd:after{content:'›';font:700 24px/1 Title}}
+
+
+@media(max-aspect-ratio:4/5){
+ #newsDesk .foldView{height:auto;max-height:calc(100% - 48px)}
+ #newsDesk .inkReader{gap:18px}
+ #newsDesk .closeRead canvas.inkSheet{width:max(690px,163vw)}
+}
+#newsDesk .inkReader .carbon{position:absolute;right:6vw;bottom:18%;background:linear-gradient(103deg,#efe6ce,#fbf6e8 67%,#e7dbc4);display:flex;flex-direction:column;align-items:flex-start;gap:9px;color:#22324a;border-left:4px double #783f35;box-shadow:0 12px 44px #170f0e66;padding:19px 22px;transform:rotate(-4deg);border-radius:1px;animation:dropCopy .95s .75s both}
+#newsDesk .inkReader .carbon small{color:#8a372b;font-size:12px}
+#newsDesk .inkReader .carbon b{font:italic clamp(16px,1.6vw,23px) Georgia,serif}
+#newsDesk .inkReader .carbon i{font:700 16px Title;text-transform:uppercase;letter-spacing:.09em}
+#newsDesk .inkReader .foldView.closeRead~.carbon{display:none}
+@keyframes dropCopy{from{opacity:0;transform:translate(-40%,-85%) rotate(-19deg)}}
+@media(max-width:630px){#newsDesk .inkReader .carbon{bottom:15%;padding:12px;gap:6px;max-width:87vw}}
+

@@ -1,4 +1,4 @@
-Himalayan Roadways V7.5
+Himalayan Roadways V8.5
 India Bus Ride by Alcappuccino (CC0)
 https://freesound.org/people/Alcappuccino/sounds/263623/
 https://creativecommons.org/publicdomain/zero/1.0/
@@ -12,7 +12,7 @@ The scenic drive was inspired by Strada Passo Sera at https://stradapassosera.co
 
 Fourteen original instrumentals inspired by morning and evening ragas were generated with OpenAI Sound. The new pieces are Peo in Blue, Dhoop on the Sutlej, Luhri Chai Club, Kufri Golden Hour, Rampur Lights and Kinnaur Ki Raat. Each new recording was adjusted for playback level, trimmed where needed and faded for the station. All eight earlier radio recordings are unchanged.
 Valley Ki Dhun, the home theme, combines a flute recording generated with OpenAI Sound with an excerpt from Kinnaur First Light.
-RJ Meera and RJ Tara are fictional hosts. Hourly voice recordings are supplied separately. The game includes a generated tuning effect. No rival ad or third-party song is included.
+RJ Mira and RJ Tara are fictional hosts. Hourly voice recordings are supplied separately. The game includes a generated tuning effect. No rival ad or third-party song is included.
 The local player uses music-metadata and the dependencies listed in LICENSES.txt.
 Made using GPT 6.3 Astra.
 

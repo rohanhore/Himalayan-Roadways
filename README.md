@@ -1,12 +1,30 @@
-# Himalayan Roadways V7.5
+# Himalayan Roadways V8.5
 
 Extract the ZIP first. Keep `index.html`, `music/` and `places/` together. Open `index.html` in a browser with WebGL 2. Select a mode to see the story, objective, driving guide and rules. Each direction covers a fictional 21 km in seven legs.
 
 Open **About this game** and tap a photograph under **A glimpse of Himachal**. Each photograph is paired with a view from the game and its distance from the starting town. Tap either image to enlarge it, then tap again to compare. Swipe or use the arrows to change places. Palampur is an inspiration for the hillside tea gardens, outside the two fictional routes. See [photograph credits](places/CREDITS.txt) for the original files.
 
-Under **Pick a story**, tap a mode to read its short story. **Wanna try?** opens the matching departure page. **Break Check** is a preview of the name only and cannot be played yet.
+Under **Pick a story**, tap a mode to read its short story. **Wanna try?** opens the matching departure page.
 
 Before you start any mode, choose **English** or **Hindi** under **Radio & road signs**. Your choice sets the language of the hourly show and the larger top line of roadside signs. The second language appears below. Uncheck **RJ announcements** for music alone. You can change both settings with **J** during a drive.
+
+## Pahaadi Grand Prix
+
+Choose **Kalpa → Shimla → Pahaadi Grand Prix**. At 4:45 AM, six buses line up outside Kalpa depot. Pick the **4.9 km sprint to Karcham** for a quick race or **21 km to Shimla** for the full journey. The default is a medium sprint on a clear road. Change the rival skill to Easy or Difficult, or turn on civilian traffic in both directions.
+
+Hold **↑** or **W** through the countdown. The buses move on green. Close in behind a rival at speed to catch its slipstream, then pull out before contact. The percentage shows the strength of the slipstream. The coloured arrows show a rival alongside. Hold **B** or the touch **Rear view** button to look back. Use **H** to ask civilians for room. The five competitors ignore the horn.
+
+The first bus across the line wins. There are no pit stops, landslides or HP deductions. Contact can scrub off speed. Gravel and ruts rock the coach sideways. Mud slows all six buses. Gaps and rusty rails can still end your run. The horn rule under Driving applies here too.
+
+The timing panel estimates gaps from distance and speed. Town splits use actual crossing times. When you finish, the game runs any remaining rivals to the line in the background to complete the standings. **R** repeats your grid. **Race again** makes a fresh draw. Personal bests are kept in the browser separately for each distance, difficulty and traffic setting.
+
+### The earlier story
+
+**Tomorrow’s News** is archived under `For later/Tomorrow’s News/`. Open its prologue directly or follow `RESTORE.md` there to recreate the full V8.4 project. Keep the complete ZIP for yourself. The active game never loads the archive.
+
+## Now playing
+
+During a drive, tap the song to open the full player. Use **K** to play or pause, **[** and **]** to change tracks and **−** or **+** for volume. In the cabin, drag the volume dial horizontally. On small screens, tap the compact display or use **J** to access all controls.
 
 ## Morning Errands
 
@@ -24,7 +42,7 @@ The daylight clock follows the route. Each job has its own countdown in driving 
 
 Watch **On board** for condition or comfort. The **Delivered** panel on the right shows the running rating and each completed job. Small screens show the latest job and overall rating. Pause for the full list.
 
-Only Morning Errands shows speed guidance as you drive. Its road alert counts down the distance to rough surfaces and speed breakers. Coral means slow down. Blue means hold your speed at or below the limit until you clear the hazard. Keep to **45 km/h** on speed breakers, gravel and rutted earth, and **50 km/h** on patched tarmac. Brake early and ease into corners. Gravel, ruts, sudden braking, fast turns and impacts lower the percentages. A repair restores the bus. It cannot fix the cargo. Press **R** or pause and choose **Retry this leg** to return to the last stop with your original cargo, time and ratings.
+Only Morning Errands gives advance speed guidance for rough road surfaces and speed breakers. Coral means slow down. Blue means hold your speed at or below the limit until you clear the hazard. Keep to **45 km/h** on speed breakers, gravel and rutted earth, and **50 km/h** on patched tarmac. Brake early and ease into corners. Gravel, ruts, sudden braking, fast turns and impacts lower the percentages. A repair restores the bus. It cannot fix the cargo. Press **R** or pause and choose **Retry this leg** to return to the last stop with your original cargo, time and ratings.
 
 Each job earns a fractional rating out of five. Aim for **3.70** across the five regular jobs. Karcham offers honey jars for Jeori. Rampur offers pears for Luhri. Each extra job takes 8 seconds to load. A rating of at least 4.00 on an extra adds 0.10 to your average, capped at five stars. Tick the box before choosing Continue or a service.
 
@@ -63,7 +81,7 @@ Press **J** or use the radio icon. Select **Pahaadi FM** for the built-in tracks
 
 The player reads the title and artist tags embedded in each track. The artist may be a band, composer or performer, depending on how the file was tagged. For untagged songs, use `Artist - Title.mp3` or `01 Artist - Title.mp3`. A plain filename supplies just the title. MP3 is the simplest option. Other audio formats depend on the browser.
 
-The home page plays *Valley Ki Dhun* quietly after the first tap, click or keypress. The direction sets the instrumental playlist. The language sets the voice and road signs. RJ Meera hosts the afternoon from 3 to 8 PM. RJ Tara starts at 5 AM and signs off at noon. Broadcasts run on the hour only. Tara first comes on 15 game minutes after the 4:45 AM departure. Her noon sign-off plays 780 m before Shimla. Both journeys end 15 game minutes after the last broadcast. The music level fades to 12% under each voice, then returns. Tunnels briefly weaken reception. Retrying a leg lets you hear the same hours again. Uncheck **RJ announcements** to skip the voice and its volume change. **Radio off** silences both. **M** mutes all game audio.
+The home page plays *Valley Ki Dhun* quietly after the first tap, click or keypress. The direction sets the instrumental playlist. The language sets the voice and road signs. RJ Mira hosts the afternoon from 3 to 8 PM. RJ Tara starts at 5 AM and signs off at noon. Broadcasts run on the hour only. Tara first comes on 15 game minutes after the 4:45 AM departure. Her noon sign-off plays 780 m before Shimla. Both journeys end 15 game minutes after the last broadcast. The music level fades to 12% under each voice, then returns. Tunnels briefly weaken reception. Retrying a leg lets you hear the same hours again. Uncheck **RJ announcements** to skip the voice and its volume change. **Radio off** silences both. **M** mutes all game audio.
 
 Pahaadi FM opens the morning run with *Kinnaur First Light* and the afternoon with *Shaam in Shimla*. Each playlist has seven original instrumentals inspired by morning or evening ragas. The game shows the raga beside the title in coral. Preview all fourteen on the home page. The standalone edition also includes all fourteen for offline use. For a quick sound check, enable **RJ announcements**, open **J → Check announcements**, select a route and a time and choose **Listen**. You can also use **Load MP3s** to audition one language’s files from your device for this session. See [the music guide](music/README.md) for the playlist and home theme. No outside music service or account is required.
 
@@ -73,10 +91,10 @@ Copy each set into its matching folder beside `index.html`. Keep the filenames l
 
 | Folder | Files |
 | --- | --- |
-| `music/rj/hindi/` | `1500.mp3`, `1600.mp3`, `1700.mp3`, `1800.mp3`, `1900.mp3`, `2000.mp3` |
-| `music/rj/english/` | Same six names |
-| `music/rj/return/hindi/` | `0500.mp3`, `0600.mp3`, `0700.mp3`, `0800.mp3`, `0900.mp3`, `1000.mp3`, `1100.mp3`, `1200.mp3` |
-| `music/rj/return/english/` | Same eight names |
+| `music/rj/mira/hindi/` | `1500.mp3`, `1600.mp3`, `1700.mp3`, `1800.mp3`, `1900.mp3`, `2000.mp3` |
+| `music/rj/mira/english/` | Same six names |
+| `music/rj/tara/hindi/` | `0500.mp3`, `0600.mp3`, `0700.mp3`, `0800.mp3`, `0900.mp3`, `1000.mp3`, `1100.mp3`, `1200.mp3` |
+| `music/rj/tara/english/` | Same eight names |
 
 [The radio schedule](music/rj/README.md) explains short routes, stops and retries. The game skips missing announcements. This package leaves the voice recordings for you to supply.
 
@@ -96,7 +114,7 @@ Practice and the sprint use rolling starts. On the full route, your bus starts f
 
 **Choose your roadside pickups.** Offers appear up to 192 m ahead. When someone waves, press **P** or tap the offer. Your bus pulls over, brakes and opens the doors. Brake manually to cancel the approach. Star can overtake while you stop. Riders with bags are usually a safer bet. A planted rider can start a disturbance before the next stand, costing 30 seconds. The game runs those seconds at 5× speed. Practice has no planted passengers.
 
-**Protect your reputation.** More reputation wins. Cash breaks a tie. Both operators start with ₹2,000. The scoreboard credits each boarded passenger immediately. The final account includes those credits once.
+**Protect your reputation.** More reputation wins. Cash breaks a tie. Both operators start with ₹2,000. The scoreboard credits each boarded passenger immediately. The final account includes those credits once. Each operator is responsible for its own driving. When the two buses crash into each other, both take damage and lose reputation. Watch Star’s speed readout for a brief explanation when its reputation drops. A rough crossing counts once per stretch, even if both axles hit.
 
 | Event | Cash | Reputation | Bus condition |
 | --- | --- | --- | --- |
@@ -104,7 +122,7 @@ Practice and the sprint use rolling starts. On the full route, your bus starts f
 | Roadside passenger | +₹150 | +5 | Unchanged |
 | Collision | Unchanged | −5 | −10 HP |
 | Roadside scrape | Unchanged | −2 | −5 HP |
-| Above 45 km/h on gravel or 35 km/h on loose rocks | Unchanged | −3 per rough patch | Rollover above 45 km/h on a landslide |
+| Above 35 km/h on a landslide, 45 on gravel, 55 on ruts or 65 on patched tarmac | Unchanged | −3 per rough patch | Rollover above 45 km/h on a landslide |
 | Workshop visit | −₹300 and −₹20 per missing HP | Unchanged | Restore to 100 HP |
 
 **Keep your lead.** Star gets its head start only once. At subsequent departures, the difference in your arrival times carries forward. Subtract the time you spend at the dhaba and add any time Star spends repairing. Arrive 12 seconds early, take a 10-second repair and you still leave 2 seconds ahead. Reading the menu is free.
@@ -119,9 +137,32 @@ The default outward departure is Shimla. Pick a later departure for a shorter ga
 
 ## Driving
 
-Keep left. Press H to sound the horn and ask the vehicle ahead to make room, check the opposite lane and steer right to pass. A signal indicates that the driver is giving you room. Oncoming traffic still has priority. Brake early on gravel. Striped posts mark a gap in the barrier. Rusty rails can give way depending on your speed and impact angle. A fall ends the attempt.
+Keep left. Press **H** or tap **Horn** to ask traffic in front to move left. Check the other lane before pulling out.
 
-Rockfalls vary with each new departure. In every manual mode, slow to **45 km/h or less** before hitting loose rock. Crossing faster rolls the bus onto its side and ends the attempt. At lower speeds, the front and rear axles kick separately. A major slide also blocks the left lane. Let approaching vehicles clear the road and pass on the right. If you stop against a boulder, reverse to give yourself space. A direct hit costs the same as a vehicle collision.
+In all manual modes, including Scenic Drive, oncoming drivers slow down when you move out. A single short horn asks the nearest visible oncoming driver within 125 m to wait. The other driver checks whether you actually pull out and brakes according to the closing distance. Heavy vehicles take longer. Merge left if the gap is too short. Traffic can also stop for a queue or a narrow diversion.
+
+A request lasts up to six seconds including braking. Returning left ends it sooner. Quick repeats never extend an existing request. A third blast within eight seconds earns a warning. Further blasts in that window cost two reputation each. Holding the horn also counts. Driving quietly recovers one point per 750 m on the driver score. Your driver reputation starts at 20. At zero the traffic police stop the run for excessive noise. Passenger reputation in Sawaari Wars is scored separately.
+
+Brake early on gravel. Striped posts mark a gap in the barrier. Rusty rails can give way depending on your speed and impact angle. A fall ends the attempt.
+
+The compass strip slides as you turn. Read your heading over the fixed coral marker. At higher speeds, the bus loses momentum on hills, bends and poor surfaces.
+
+**Speed effect** in the pause menu controls the extra camera movement. As you accelerate on a full challenge route, the chase camera drops closer to the bus, the view widens and the wind rises. The wind fades under RJ announcements and follows the Engine volume slider. Road markings and signs stay sharp. The first launch respects the device’s reduced motion setting. Loose gravel and ruts add a speed-dependent sideways wobble across both routes. It is gentler in mud. Patched tarmac retains the vertical kick. Turn off Speed effect to reduce the camera motion.
+
+### Landslides and mud
+
+From the starting bus stand, Beat the Clock, the full Sawaari Wars race and Morning Errands each have **five to seven landslides**. Two block the left lane. Starting midway skips hazards behind you and those too close to the departure point. A fresh departure can change the locations. Retrying a leg repeats its hazards.
+
+| Distance from departure town | Shimla → Kalpa | Kalpa → Shimla |
+| --- | --- | --- |
+| First loose rocks | 1.08 or 1.18 km | 1.13 or 1.27 km |
+| First blocked lane | 11.34, 11.47 or 11.65 km | 4.05 or 4.07 km |
+| Second blocked lane | 14.06 km | 16.32 km |
+| Mud begins | 3.525, 6.990, 11.935 and 19.595 km | 4.610, 10.005, 14.740 and 17.555 km |
+
+To try the early slide, choose **Beat the Clock → Hill school**. To try a muddy stretch, choose **Deodar forest**. Hold a steady throttle through the wet tracks. The mud slows you, passing traffic and Sultaj Star. The surface itself costs no HP, reputation or cargo quality. You still need to watch for traffic and take corners gently. On clear roads in Beat the Clock, lorries headed your way now aim for at least 37 km/h when traffic allows.
+
+Regular rockfalls start on exposed slopes. Listen for the rumble and watch for dust. Cars and coaches slow to cross the loose stones. At a major blockage, oncoming vehicles may already be inside the narrow section. Let them through first. Scenic Drive and Watch the Drive are free of random rockfalls in both directions. When a landslide alert appears in Beat the Clock, Morning Errands or Sawaari Wars, slow to **45 km/h or less** before hitting loose rock. Crossing faster rolls the bus onto its side and ends the attempt. At lower speeds, the front and rear axles kick separately. A major slide also blocks the left lane. Let approaching vehicles clear the road and pass on the right. If you stop against a boulder, reverse to give yourself space. A direct hit costs the same as a vehicle collision.
 
 | Event | Beat the Clock | Bus condition |
 | --- | --- | --- |
@@ -130,7 +171,7 @@ Rockfalls vary with each new departure. In every manual mode, slow to **45 km/h 
 | Roadside contact | Lose 3 seconds | Lose 5 HP |
 | Checkpoint repair | Lose 10 seconds | Restore to 100 HP |
 
-One sustained impact counts once. At zero HP the bus breaks down. Each intermediate stop opens a dhaba menu. The game pauses while you decide. The chosen stop adds to journey time and comes off the next leg’s budget in Beat the Clock. Energy falls with distance. Steering gradually becomes up to 9% slower below 25% energy.
+These HP and service rules apply to regular journeys. The Grand Prix runs straight through the stops. One sustained impact counts once. At zero HP the bus breaks down. Each intermediate stop opens a dhaba menu. The game pauses while you decide. The chosen stop adds to journey time and comes off the next leg’s budget in Beat the Clock. Energy falls with distance. Steering gradually becomes up to 9% slower below 25% energy.
 
 | Stop | Cost | Effect |
 | --- | --- | --- |
@@ -140,7 +181,7 @@ One sustained impact counts once. At zero HP the bus breaks down. Each intermedi
 | E · Repair | 10 s | Restore bus health |
 | B · Meal and repair | 18 s | Restore both |
 
-R retries the leg from the previous checkpoint with the same rockfall plan. It restores the state before your service decision and lets you choose again. Reloading the page clears the run.
+Outside Pahaadi Grand Prix, R retries the leg from the previous checkpoint with the same rockfall plan. It restores the state before your service decision and lets you choose again. Reloading the page clears the run.
 
 | Key | Action |
 | --- | --- |
@@ -153,13 +194,13 @@ R retries the leg from the previous checkpoint with the same rockfall plan. It r
 | B | Hold to look back |
 | Esc | Pause or resume. Click outside the pause panel to resume. |
 | P | Board a roadside group in Sawaari Wars |
-| F | Toggle mist and sunlight effects in the forest |
+| F | Toggle the forest effects |
 | M | Toggle sound |
 | J | Open Pahaadi FM |
 | K | Play or pause the current song |
 | [ / ] | Previous or next song |
 | − / + | Lower or raise the radio volume |
-| R | Retry the current leg |
+| R | Retry the current leg or restart the Grand Prix on the same grid |
 
 A light steering assist supplies 18% of the turning needed to follow the road. You control the lane, speed and the rest of the turn. Slow down before hairpins and use short steering inputs.
 
@@ -187,6 +228,6 @@ Try Blossom road, Apple orchards, Cliff tunnel and Rock gallery in the departure
 
 ## GitHub Pages
 
-At the root of your Pages site, keep `index.html` alongside the `places/` and `music/` folders. Keep existing RJ recordings when merging the music folders. No build step is needed. To preview the game with your hourly recordings, run `python3 _source/preview.py` from the extracted directory. The web edition includes the scenery, effects and home theme in the page. Photos, comparison views and radio tracks load on demand from the same site.
+At the root of your Pages site, keep `index.html` alongside the `places/` and `music/` folders. Move recordings from the earlier `music/rj/hindi` and `music/rj/english` folders into Mira’s matching folders, and the earlier `music/rj/return` recordings into Tara’s matching folders. Keep `_source` and `For later` private. No build step is needed. To preview the game with your hourly recordings, run `python3 _source/preview.py` from the extracted directory. The web edition includes the scenery, effects and home theme in the page. Photos, comparison views and radio tracks load on demand from the same site.
 
 See the [source guide](_source/README.md), [credits](CREDITS.txt), [licences](LICENSES.txt) and [backlog](TODO.md).

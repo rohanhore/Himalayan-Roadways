@@ -1,5 +1,6 @@
 // Each story leads to the same route-specific briefing as its home button.
 const stories={
+ grandPrix:'At the Kalpa depot, five shiny coaches pull up beside your battered bus. Someone from Sultaj Star bets the old engine won’t make the first hairpin. Your conductor quietly tucks the wager behind the sun visor. He knows what’s under that bonnet.',
  drive:'Your first solo trip to Kalpa. Dad has given you his old bus, a flask of chai and one piece of advice. “At the bend above the Sutlej, look up.” He’s been driving this road for thirty years. Tonight you’ll find out why he still takes the late shift.',
  race:'The orchard truck has thrown a wheel. The last apples of the season are on your bus, the Kalpa trader is pulling down his shutters and your conductor has just told him, “Five minutes, bhaiya.” You’re still in Shimla.',
  wars:'For three generations, your family bus was the only alarm clock this valley needed. Now Sultaj Star has a gleaming new coach, friends in the local mafia and a plan to empty your seats. That fellow waving by the roadside? You saw him getting off their bus.',

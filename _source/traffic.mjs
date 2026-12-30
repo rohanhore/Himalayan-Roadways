@@ -1,3 +1,5 @@
+import {createGrid} from './gp-world.mjs'
+import {reaction} from './driving.mjs'
 import {stands,marker} from './stands.mjs'
 import {at,clamp} from './drive.mjs'
 import {vehicle} from './vehicle.mjs'
@@ -18,11 +20,13 @@ export function traffic(scene){
   return {m,s,d}
  })
  const showStop=stands(scene)
- let coach,tag
+ let coach,tag,gpWorld
  function move(r,home){
   for(const bus of schools.values())bus.group.visible=false
   showStop(home?null:r)
   if(coach)coach.group.visible=tag.visible=false
+  if(r.gp&&!gpWorld)gpWorld=createGrid(scene)
+  gpWorld?.(r,home)
   const x=r.rival
   if(!home&&x&&!x.standby&&!r.result){
    if(!coach){coach=vehicle('bus',1,false,true);scene.add(coach.group);tag=marker(scene)}
@@ -36,18 +40,22 @@ export function traffic(scene){
    }
   }
   const {dir,physical}=r.path,s=home?9167:r.u,p=route(s)
-  for(let i=r.fleet.length;i<fleet.length;i++)fleet[i].group.visible=false
-  for(const c of r.fleet){
+  for(const obj of fleet)if(obj)obj.group.visible=false
+  if(!r.gp)for(const c of r.fleet){
    if(!fleet[c.id]){const m=vehicle(c.kind,c.id);scene.add(m.group);fleet[c.id]=m}
    const o=c.school?schools.get(c.id):fleet[c.id],u=physical(c.s)
    if(c.school)fleet[c.id].group.visible=false
    if(home||u< -55||u>21085||Math.abs(u-s)>1030){o.group.visible=false;continue}
    let q=route(u)
    o.group.visible=Math.hypot(p.x-q.x,p.z-q.z)<445
-   if(o.group.visible)o.move(u,c.d*dir,c.dir*dir>0?0:Math.PI,c.brake,c.yieldFor>0&&Math.floor(3.2*r.elapsed)%2===0,0,0,dir<0)
+   if(o.group.visible){
+    const age=c.hornAge-(c.delay??reaction)
+    const reply=age>=0&&age<.62&&(age<.19||age>.37)
+    o.move(u,c.d*dir,c.dir*dir>0?0:Math.PI,c.brake,c.yieldFor>0&&Math.floor(3.2*r.elapsed)%2===0,0,0,dir<0,reply)
+   }
   }
   for(let o of stationary){
-   o.m.group.visible=Math.abs(s-o.s)<460
+   o.m.group.visible=(!r.gp||r.gp.traffic)&&Math.abs(s-o.s)<460
    if(o.m.group.visible)o.m.move(o.s,o.d,o.d>0?Math.PI:0,false,false,0,0,dir<0)
   }
  }

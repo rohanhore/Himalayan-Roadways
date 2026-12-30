@@ -146,10 +146,14 @@ export function petals(scene,small,trees){
  })
  // Every particle is tied to a nearby canopy, even if the bus reverses.
  const sources=trees.filter(x=>x.petals).map((tree,i)=>({...tree,slot:i%6}))
- return (s,t,v,dir=1)=>{
+ return (s,t,v,dir=1,clearings=[])=>{
   let count=0
   for(const src of sources){
    if((src.s-s)*dir< -24||(src.s-s)*dir>53)continue
+   if(clearings.length){
+    const [x,,z]=at(src.s,src.d)
+    if(clearings.some(([a,b])=>(x-a)**2+(z-b)**2<136))continue
+   }
    for(let j=src.slot;j<n&&count<n;j+=6){
     const [spread,angle,period,drift]=seeds[j]
     const phase=(t/period+angle+src.s)%1

@@ -1,3 +1,4 @@
+import {cuts} from './cuts.mjs'
 import {errandWorld} from './errand-world.mjs'
 import {petals} from './season.mjs'
 import {rockfall} from './slides.mjs'
@@ -134,6 +135,9 @@ export async function world(main,small,renderer,progress=()=>{}){
   `).replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
  totalEmissiveRadiance+=diffuseColor.rgb*vec3(.23,.31,.38);`)
  }
+ // Regenerate a tile only when the selected road events change. Keep
+ // the original trees in scenic modes.
+ let plan,clearings=[]
  const boulders=new T.MeshLambertMaterial({map:rock,vertexColors:true})
  function treesFor(t,near){
   const group=new T.Group(),b=new Batch(),trees=data('trees'),rand=rng(t.id+353)
@@ -143,6 +147,7 @@ export async function world(main,small,renderer,progress=()=>{}){
    const col=new T.Color([0x9cb69a,0xaccaa9,0xb5ba84,0x7fac9a,0xd2cc8e][i/4%5]).multiplyScalar(near?1.18:.9)
    let bottom=col.clone().multiplyScalar(.56),w=h*(.227+rand()*.062)
    if(i>=(night?dataBank:packed).firstNewPine)w=Math.min(3.47,w*.814)
+   if(clearings.some(([a,b])=>(x-a)**2+(z-b)**2<102))continue
    y-=h*.076
    const count=near?3:2
    for(let j=0;j<count;j++){
@@ -207,7 +212,7 @@ export async function world(main,small,renderer,progress=()=>{}){
  function attach(o){o.traverse(bind);scene.add(o);return o}
  function drop(o){scene.remove(o);o.traverse(x=>x.geometry?.dispose())}
  const road=roadside(scene,rock,clock,coach,attach,drop,small,apple,night)
- const drift=petals(scene,small,road.flowering),slide=rockfall(scene,rock)
+ const drift=petals(scene,small,road.flowering),slide=rockfall(scene,rock,night)
  const evening=night?nightLife(scene):null
  const birds=[]
  for(let i=0;i<7;i++){
@@ -220,8 +225,24 @@ export async function world(main,small,renderer,progress=()=>{}){
  scene.traverse(bind)
  let last=-5000,visible=[],lastRoad=-5000
  return {scene,crown,draw(time,body,bearing,s,run){
+  const selected=run?.slides||null
+  if(plan!==selected){
+   plan=selected
+   const next=[]
+   for(const event of selected||[]){
+    const cut=cuts[+night][event.s]
+    if(!cut||!['block','gravel'].includes(event.kind))continue
+    const [x,,z]=at(run.path.physical(event.s),11.9*cut.side)
+    next.push([x,z])
+   }
+   for(const t of tiles.values())if(t.grove&&[...clearings,...next].some(([x,z])=>Math.abs(x-t.x)<121&&Math.abs(z-t.z)<121)){
+    drop(t.grove);t.grove=null
+   }
+   clearings=next;last=lastRoad=-5000
+   road.clearBank(clearings)
+  }
   tasks?.(run)
-  drift(s,time,run?.v||0,night?-1:1);slide(run)
+  drift(s,time,run?.v||0,night?-1:1,clearings);slide(run)
   coach.value.set(body.x,body.y,body.z,bearing)
   clock.value=time
   if(Math.abs(s-last)>21){
@@ -253,7 +274,7 @@ export async function world(main,small,renderer,progress=()=>{}){
   }
   if(Math.abs(s-lastRoad)>12){visible=road.load(s,body);lastRoad=s}
   const dusk=update(s,visible,night)
-  evening?.(s,time,dusk)
+  evening?.(s,time,dusk,!!run?.gp)
   road.tick(s,time,dusk,run)
   birds.forEach((o,i)=>{
    let a=.103*time+i*5;o.scale.setScalar(.89)

@@ -1,3 +1,6 @@
+import {raceBegin,raceStep,motor,grid} from './grand-prix.mjs'
+import {stretches,MUD,depthAt,drag,mudPace} from './mud.mjs'
+import {surfaceShock,slidePace,meetCoach,approaching,hornStop,rollingPace} from './driving.mjs'
 import {startErrands,copyErrands,depart,handoff,damage,ride} from './errands.mjs'
 import {deliveries} from './morning-road.mjs'
 import {curbTick,loseTrust,quote,accounts,dispatch,service,settle,sabotage,moveStar,rivalContact,copyCup} from './contest.mjs'
@@ -79,21 +82,38 @@ function clearSlope(path,u){
  const {bridge,tunnel,plazas}=path.road
  return !plazas.some(([c,r])=>abs(u-c)<r+55)&&!bridge(u,60)&&!tunnel(u,55)
 }
-function slidePlan(seed,night){
- const random=rng(seed)
+function slidePlan(seed,night,challenge){
+ const path=night?homeward:outbound,events=[]
+ const random=rng(seed^0x4ca7d013)
+ const pick=sites=>sites[Math.floor(random()*sites.length)]
+ function add(kind,s){events.push({s,kind,age:-1,hit:false})}
  if(night){
-  // Obstructions on the uphill (driver's left) bank. Keep bridge
-  // approaches, dhabas and tunnel portals clear in both directions.
-  return [[20270,19520],[17984],[13470],[12809,11612],[9625,8720],[6630,4700],[2810,2300,1885]]
-   .map((sites,i)=>({s:END-sites[Math.floor(random()*sites.length)],kind:i===5?'block':'gravel',age:-1,hit:false}))
-   .filter((o,i)=>i===5||random()<.39)
-   .filter(h=>clearSlope(homeward,END-h.s)&&markets.every(s=>abs(h.s-s)>380))
-   .concat(markets.map(s=>({s,kind:'market',age:-1,hit:false}))).sort((a,b)=>a.s-b.s)
+  for(const s of markets)add('market',s)
+ }else{
+  // Preserve the original seed-to-maintenance mapping on scenic trips.
+  const worksRandom=rng(seed)
+  for(let i=0;i<5;i++)worksRandom()
+  let s=[13358,14007,15194][Math.floor(worksRandom()*3)]
+  if(challenge&&s===14007)s=15194
+  if(clearSlope(path,s))add('works',s)
  }
- return [[1084,1694,2356],[3770,4509,5140],[6770,7854,9270],[11276,11929,12564],[13358,14007,15194],[17089,17420,18507]]
- .map((sites,i)=>({s:sites[Math.floor(3*random())],kind:i===3?'block':i===4?'works':'gravel',age:-1,hit:false}))
- .filter((x,i)=>i===3||i===4||random()<.49)
- .filter(h=>clearSlope(outbound,h.s))
+ if(challenge){
+  // Five guaranteed locations, with two independently optional falls.
+  // Each set of alternatives has been surveyed for space on BOTH sides.
+  // The two left-bank closures always leave a usable lane on the right.
+  const bands=night?[
+   ['gravel',[1130,1270]],['block',[4050,4070]],['gravel',[7530,8430]],
+   ['gravel',[9500,11860]],['block',[16320]]
+  ]:[
+   ['gravel',[1080,1180]],['gravel',[4550,5200]],['block',[11340,11470,11650]],
+   ['block',[14060]],['gravel',[17300,18530]]
+  ]
+  const chosen=bands.map(([kind,options])=>[kind,pick(options)])
+  const extra=night?[[chosen[3][1]===9500?11860:9500],[19510]]:[[7970,8070],[9190]]
+  for(const options of extra)if(random()<.5)chosen.push(['gravel',pick(options)])
+  for(const [kind,s] of chosen)add(kind,s)
+ }
+ return events.sort((a,b)=>a.s-b.s)
 }
 export function failureChance(speed,angle){
  const impact=abs(speed*sin(angle))
@@ -105,6 +125,7 @@ function spawn(id,s,lap=0){
  return {id,kind,dir,lap,s,d:-2.12*dir,base,v:base,brake:false,yieldFor:0,contact:false,passed:false,eligible:false}
 }
 // Two axles reach the same irregular line of repairs at different times.
+const safePhase=s=>s*.224+sin(s*.064)*1.2
 function patch(s){
  let n=Math.floor(s/10),x=s-10*n-4.8-2.1*sin(n*16.7)
  return Math.exp(-x*x*1.4)*(.65+.32*sin(n*3.77))-.28*Math.exp(-((x-1.6)**2)/1.2)
@@ -124,16 +145,20 @@ export class Run{
   this.shake=this.rail=this.bump=this.wheel=0;this.hornTime=-10
   this.events=[];this.result='';this.fall=null
   this.energy=save?.energy??100;this.seed=save?.seed??seed
-  this.shock=0;this.axle=0
-  this.slides=slidePlan(this.seed,this.path.night).filter(o=>o.s>this.s+(o.kind==='market'?-10:72))
+  this.shock=0;this.axle=0;this.wobble=0
+  const challenge=!!(this.timed||this.errands||this.cup?.format==='full')
+  this.mud=challenge?stretches[+this.path.night]:null
+  this.slides=slidePlan(this.seed,this.path.night,challenge).filter(o=>o.s>this.s+(o.kind==='market'?-10:72))
   this.railCount=save?.railCount??0;this.hazard=null
   this.lastCarry=save?.lastCarry??0
   this.pending=save?.pending??false;this.lastGrant=save?.lastGrant??0
   this.resetFleet()
+  this.noise=clamp(save?.noise||0,0,20);this.quietKm=save?.quietKm||0
   if(this.cup&&!this.pending)dispatch(this)
   this.savePoint()
  }
  resetFleet(){
+  this.calls=[];this.lastTap=-15;this.idleSeconds=0
   this.fleet=[53,221,365,542,698,882,1059,136,399,618,808,1091,1340,1582,1755].map((u,i)=>spawn(i,this.s+u))
   if(this.cup)for(let i=kinds.length;i<warsKinds.length;i++)this.fleet.push(spawn(i,this.s+1100))
   if(this.path.night&&this.s<5700)for(const c of this.fleet)c.s=this.s+(c.s-this.s)*1.54
@@ -157,6 +182,7 @@ export class Run{
   }
  }
  get next(){return this.path.km[this.stage+1]}
+ get ground(){return depthAt(this.mud,this.s)>0?MUD:this.path.road.roadKind(this.u)}
  get u(){return this.path.physical(this.s)}
  curve(s){return this.path.dir*curvature(this.path.physical(s))}
  get parked(){return this.pending}
@@ -170,6 +196,17 @@ export class Run{
    if(left>(h.kind==='market'?210:156)||left< -155)continue
    if(h.age<0){h.age=0;this.events.push({kind:'slide',type:h.kind})}
    h.age+=dt
+   // Early grit is visible with the warning. Time the heavier release to
+   // the approach, even when the driver lifts early. A stopped driver can
+   // wait it out. Reversing never rewinds falling debris.
+   if(loose(h)){
+    const phase=h.phase||0
+    const rate=phase>=1.1?1:.14+.86*ease(118,79,left)
+    h.phase=max(phase+dt*rate,5.95*ease(109,9,left))
+    if(!h.rumble&&h.phase>=1.32){
+     h.rumble=true;this.events.push({kind:'rumble'})
+    }
+   }
    this.hazard=h
   }
  }
@@ -224,9 +261,10 @@ export class Run{
  }
  savePoint(){
   const {s,stage,hp,hits,passes,clock,elapsed,energy,seed,railCount,pending,lastGrant,lastCarry}=this
-  this.save={errands:copyErrands(this.errands),night:this.path.night,cup:copyCup(this.cup),splits:this.splits.slice(),s,stage,hp,hits,passes,clock,elapsed,energy,seed,railCount,pending,lastGrant,lastCarry}
+  this.save={noise:this.noise,quietKm:this.quietKm,errands:copyErrands(this.errands),night:this.path.night,cup:copyCup(this.cup),splits:this.splits.slice(),s,stage,hp,hits,passes,clock,elapsed,energy,seed,railCount,pending,lastGrant,lastCarry}
  }
  retry(){
+  if(this.gp)return grid(new Run(0,false,false,null,this.seed,null,true),this.gp.settings)
   const r=new Run(this.origin,this.auto,this.timed,this.save)
   return r
  }
@@ -246,20 +284,62 @@ export class Run{
   // restores time and health, so a repeat visit can never stack benefits.
   return true
  }
- horn(){
-  if(this.result||this.pending||this.fall||this.elapsed-this.hornTime<.5)return 0
-  this.hornTime=this.elapsed
-  let n=0
-  for(let c of this.fleet){
-   const range=c.s-this.s
-   if(c.dir===1&&range>=-1&&range<=78&&!c.contact){
-    c.yieldFor=clamp(5.2+range/10,6,11);n++
+ get manualPass(){return !this.auto}
+ get singleLane(){
+  const h=this.hazard
+  return !!h&&h.kind!=='gravel'&&this.s<h.s+45
+ }
+ get reputation(){return Math.max(0,20-this.noise)}
+ // Separate the physical sound from the response. Rapid taps count even when
+ // the horn sample hasn't finished. Only independent requests can be answered.
+ get hornClock(){return this.elapsed+this.idleSeconds}
+ get ignoring(){return this.calls.filter(t=>this.hornClock-t<8).length>=3||this.hornClock-this.lastTap<1.3}
+ horn(scripted=false){
+  if(!this.manualPass||this.pending||this.result||this.fall||scripted)return 0
+  const t=this.hornClock
+  this.calls=this.calls.filter(x=>t-x<8)
+  const repeated=t-this.lastTap<1.3
+  this.lastTap=t;this.calls.push(t)
+  if(this.calls.length>=3){
+   const warn=this.calls.length===3
+   const loss=warn?0:Math.min(2,this.reputation)
+   this.noise+=loss;this.quietKm=0
+   this.events.push({kind:'noise',loss,warn})
+   if(!this.reputation)this.end('police')
+   return 0
+  }
+  if(repeated)return 0
+  this.hornTime=t
+  if(!this.singleLane){
+   const oncoming=approaching(this)
+   if(oncoming&&oncoming.hornAge==null&&!oncoming.contact&&oncoming.s-this.s>extent(oncoming)){
+    const span=oncoming.s-this.s
+    // A hairpin can hide the next vehicle even at short range. Check the
+    // bend along this actual stretch, including a reverse bend halfway.
+    let sweep=0
+    for(let x=2;x<span;x+=4)sweep+=4*abs(this.curve(this.s+x))
+    if(sweep<1.02){
+     oncoming.hornAge=0
+     const [delay,force]={car:[.36,7.8],taxi:[.31,7.7],bus:[.54,6.3],lorry:[.69,5.6]}[oncoming.kind]
+     oncoming.delay=delay;oncoming.decel=force
+    }
    }
   }
-  return n
+  const c=this.fleet.filter(c=>c.dir===1&&c.s>=this.s-1&&c.s<=this.s+78&&!c.contact).sort((a,b)=>a.s-b.s)[0]
+  if(!c)return 0
+  c.yieldFor=clamp(5.2+(c.s-this.s)/10,6,11)
+  return 1
  }
  hit(hp){
   if(this.result)return
+  if(this.gp){
+   if(this.gp.clock>(this.gp.lastKnock??-1)+.38){
+    this.hits++;this.shake=hp===10?.68:.47
+    this.events.push({kind:'bump',hp})
+    this.gp.lastKnock=this.gp.clock
+   }
+   return
+  }
   if(this.errands)damage(this,hp*1.26,hp===10?'Collision':'Scrape')
   if(this.cup)this.cup.loss+=hp===10?5:2
   this.hp=max(0,this.hp-hp);this.hits++;this.shake=hp===10?1:.58
@@ -270,10 +350,10 @@ export class Run{
   else if(this.timed&&this.clock<=0)this.end('late')
  }
  end(reason){this.result=reason;this.v=0;this.clock=max(0,this.clock);return reason}
- // Vehicles stay in their own lane and follow a slower leader. They do not
- // move the player's bus. A sounding horn requests space on the left.
+ // Traffic follows a slower leader. A horn requests room on the left.
+ // Oncoming drivers can pull aside and brake under their own power.
  traffic(dt){
-  const fleet=this.fleet
+  const fleet=this.fleet,manual=this.manualPass&&!this.singleLane
   for(let i=0;i<fleet.length;i++){
    let c=fleet[i],delta=c.s-this.s
    // Keep both buses inside the simulated area when recycling vehicles.
@@ -294,11 +374,16 @@ export class Run{
    c.yieldFor=max(0,c.yieldFor-dt)
    // Give the guided tour an unobstructed long view. In manual modes
    // distant cars match a common cruising speed to prevent long convoys.
-   const cruiseSpeed=c.dir<0?lerp(c.base,13.4,ease(84,245,delta)):this.auto?16.7:lerp(c.base,11.1,ease(87,235,delta))
+   // A slow lorry emerging from a wash must regain enough speed to
+   // leave the timed run passable with the original checkpoint budget.
+   const freeSpeed=this.timed&&c.kind==='lorry'&&c.dir>0?max(10.35,c.base):c.base
+   const cruiseSpeed=c.dir<0?lerp(c.base,13.4,ease(84,245,delta)):this.auto?16.7:lerp(freeSpeed,11.1,ease(87,235,delta))
    let target=cruiseSpeed*(c.yieldFor>0?.67:1)
+   if(this.mud)target=min(target,mudPace(this.mud,c.s,c.dir,min(11,c.base*.80)))
    const star=this.rival?.standby?null:this.rival
+   const slide=this.slides.find(h=>loose(h)&&(h.s-c.s)*c.dir<123&&(h.s-c.s)*c.dir> -54)
    const hazard=this.hazard||(star&&this.slides.find(h=>Math.abs(h.s-star.s)<156&&h.kind!=='gravel'))
-   if(hazard&&hazard.kind!=='gravel'){
+   if(hazard&&hazard.kind!=='gravel'&&hazard.kind!=='block'){
     const dist=hazard.s-this.s
     if(!this.auto&&hazard.kind!=='market'&&c.dir>0&&dist> -108&&c.s<hazard.s+6){
      // Let drivers already inside the work zone clear it.
@@ -319,21 +404,63 @@ export class Run{
      target=min(target,9)
     }
    }
+   let yielding=false,detour=false,stopping=false
+   if(slide){
+    const offset=c.s-slide.s
+    target=min(target,slidePace(offset*c.dir,slide.kind==='block'?7.2:8.7))
+    if(slide.kind==='block'){
+     // A coach owns the open lane until its tail clears. Local vehicles
+     // already on the bypass finish crossing. Then release the queue.
+     const booked=this.s>slide.s-159&&this.s<slide.s+48||star&&star.s>slide.s-159&&star.s<slide.s+48
+     if(c.dir<0){
+      const passing=fleet.some(b=>b.dir>0&&b.s>slide.s-48&&b.s<slide.s+36&&b.detour)
+      if((booked||passing)&&offset>38)target=min(target,max(0,(offset-61)*.74))
+     }else{
+      if(offset< -47||offset>38)c.detour=false
+      if(offset>=-47&&offset<=38){
+       const approaching=fleet.some(b=>b.dir<0&&b.s>slide.s-56&&b.s<slide.s+39)
+       if(!c.detour&&offset< -16&&(approaching||booked))target=min(target,max(0,(-offset-30)*.7))
+       else{
+        c.detour=true;detour=true
+        lane=lerp(lane,2.12,ease(-45,-17,offset)*ease(37,12,offset))
+       }
+      }
+     }
+    }
+   }
    if(c.dir<0&&c.contact)lane=limit
+   if(c.dir<0&&!this.auto&&delta> -13&&delta<132){
+    const cap=meetCoach(this,c,delta,extent(c),w)
+    // Apply the rolling floor only to an ordinary pass. A narrower
+    // section, queue, or collision may independently require a full stop.
+    stopping=manual&&hornStop(this,c,dt)
+    if(stopping){
+     yielding=true;lane=limit;target=0
+    }else if(cap!==Infinity){
+     yielding=true
+     lane=manual&&!c.contact?2.56:limit
+     target=min(target,manual?max(rollingPace,min(cap,cruiseSpeed*.80)):cap)
+    }
+   }
    if(c.dir===1&&delta<0&&delta>-36&&this.d<.18&&abs(this.d-c.d)<2.7){
     const clear=-delta-extent(c)-(hazard&&hazard.kind!=='gravel'?20:2)
     target=min(target,max(0,this.v+clear*.7),max(0,clear*1.8))
    }
    if(star){
-    if(c.dir<0&&delta> -15&&delta<94&&this.d>-.98)lane=limit
+    if(c.dir<0&&delta> -15&&delta<94&&this.d>-.98&&!manual)lane=limit
     const deltaStar=c.s-star.s
+    // When Star is alongside a string of vehicles, the next lorry
+    // also has to leave space as the coach tucks back in.
+    if(c.dir>0&&star.d>-.45&&deltaStar> -11&&deltaStar<16&&c.d< -1.8&&
+       star.d-c.d<(w+2.5)/2+.26&&!detour&&bay===undefined)
+     lane=min(lane,-limit)
     if(c.dir>0&&deltaStar<0&&deltaStar> -46&&abs(star.d-c.d)<(w+2.5)*.5+.1){
      const room=-deltaStar-(len+9.2)*.5-2
      target=min(target,max(0,star.v+room*.7),max(0,room*1.55))
     }
     if(c.dir<0&&deltaStar> -18&&deltaStar<93&&(star.d>-.96||star.passing!==null)){
      lane=limit
-     if(star.d>.44&&deltaStar>10&&!(hazard&&hazard.kind!=='gravel'&&c.s<hazard.s+37))target=min(target,max(0,(deltaStar-16)*.89))
+     if(star.d>.44&&deltaStar>10&&!(hazard&&hazard.kind!=='gravel'&&c.s<hazard.s+37))target=min(target,max(manual?rollingPace:0,(deltaStar-16)*.89))
     }
     if(c.dir<0&&hazard&&hazard.kind!=='gravel'&&star.s<hazard.s+38&&star.s>hazard.s-157&&c.s>hazard.s+37)
      target=min(target,max(0,(c.s-hazard.s-64)*.87))
@@ -349,10 +476,12 @@ export class Run{
    // Do not pull back towards an overtaking coach while it is alongside.
    if(c.dir===1&&(abs(delta)<extent(c)+3&&this.d>c.d+.65||star&&abs(c.s-star.s)<extent(c)+3&&star.d>c.d+.65))
     lane=min(lane,c.d)
-   const rate=bay!==undefined?2.56:.96
+   const rate=bay!==undefined||detour?2.56:yielding?1.72:.96
    c.d+=clamp((lane-c.d)*2.3,-rate,rate)*dt
-   c.v=max(0,old+clamp((target-old)*2.2,-7.8,2.2)*dt)
-   c.brake=c.v<old-.69*dt
+   c.v=max(0,old+(stopping?-min(c.decel,old*5.5):clamp((target-old)*2.2,-7.8,2.2))*dt)
+   if(slide&&abs(slide.s-c.s)<=11)c.v=min(c.v,slide.kind==='block'?7.2:8.7)
+   if(target<.01&&c.v<.16)c.v=0
+   c.brake=c.v<old-.69*dt||target===0
    c.s+=c.v*dt*c.dir
   }
  }
@@ -385,6 +514,7 @@ export class Run{
      else {c.v=max(0,this.v-1);this.v=max(this.v,0)}
      this.heading=.047*(separation>=0?1:-1)
     }else{
+     c.v*=.24
      this.v=max(0,this.v*.3)
      this.d=min(this.d,c.d-width-.08);this.heading=-.03
     }
@@ -435,17 +565,19 @@ export class Run{
    if(this.fall.age>=(this.fall.topple?1.95:1.31))return this.end(this.fall.topple?'toppled':'fell')
    return
   }
+  if(this.gp&&!raceBegin(this,dt))return
   if(this.cup&&curbTick(this,k,dt))return this.result
   if(this.boarding){settle(this,dt);return this.result}
-  if(!this.started&&!k.up&&!k.down&&!this.pickup)return
+  if(!this.started&&!k.up&&!k.down&&!this.pickup){this.idleSeconds+=dt;return}
   this.started=true;this.elapsed+=dt
   this.shake=max(0,this.shake-dt*1.64)
   if(this.timed&&(this.clock-=dt)<=0)return this.end('late')
   if(this.cup)sabotage(this)
-  this.slideTick(dt);this.traffic(dt)
+  if(!this.gp){this.slideTick(dt);this.traffic(dt)}
   if(this.cup)moveStar(this,dt)
   const {dir,physical,road:{town,tunnel,bridge,roadKind}}=this.path,u=this.u
-  const grade=dir*route(u).grade,turn=this.curve(this.s),type=roadKind(u),grip=surfaceInfo[type][1]
+  const mud=depthAt(this.mud,this.s),base=roadKind(u),type=mud>0?MUD:base
+  const grade=dir*route(u).grade,turn=this.curve(this.s),grip=lerp(surfaceInfo[base][1],surfaceInfo[MUD][1],mud)
   let old=this.v
   const steer=clamp((k.analog||0)+Number(!!k.right)-Number(!!k.left),-1,1)
   this.pressure=clamp(this.pressure+dt*(k.down?3.35:-5))
@@ -470,9 +602,16 @@ export class Run{
    else if((this.stop+=dt)>.72)this.v=max(-4,this.v-2.4*dt)
   }else{
    this.stop=0
-   if(k.up)this.v=min(25,this.v+dt*(this.v<0?7.3:4.94*grip-9.81*grade-.0047*old**2-.051*old))
+   if(k.up){
+    // Load rises at road speed. Tyre scrub on bends and poor surfaces costs
+    // momentum, but leaves the low gears available for pulling away uphill.
+    const load=1.62*ease(15,24,old)+ease(9,18,old)*(min(3.25,abs(turn)*120)+max(0,1-grip)*3.2)
+    if(this.gp)this.v=clamp(this.v+dt*(old<0?7.3:motor(old,grip,grade,turn,this.draft)),-4,29.17)
+    else this.v=min(25,this.v+dt*(this.v<0?7.3:4.94*grip-9.81*grade-.0047*old**2-.051*old-load))
+   }
    else this.v=sign(old)*max(0,abs(old)-dt*(.58+max(0,grade*9.81*sign(old))))
   }
+  if(mud>0&&this.v>0&&!k.down&&!k.space)this.v=max(0,this.v-dt*drag(this.v,mud))
   this.brake=!!(k.down||k.space||(this.auto||this.pickup)&&(this.v-old)<-.9*dt)
   const smooth=(a,b,h)=>lerp(a,b,1-Math.exp(-dt*h))
   const speed=abs(this.v),rate=clamp(1-this.d*turn,.89,1.11)
@@ -496,17 +635,22 @@ export class Run{
    this.heading=clamp(this.heading,-1.15,1.15)
    this.vx=this.v*sin(this.heading)
   }
-  if(!this.auto)this.energy=max(0,this.energy-abs(next-this.s)*.0086)
+  if(!this.auto&&!this.gp)this.energy=max(0,this.energy-abs(next-this.s)*.0086)
   const before=this.s,decel=this.brake?(old-this.v)/dt:0
+  if(this.noise&&this.hornClock-this.lastTap>8&&next>this.s){
+   this.quietKm+=next-this.s
+   if(this.quietKm>=750){
+    this.quietKm-=750;this.noise--
+   }
+  }
   this.d+=this.vx*dt;this.s=next
   if(this.s===0&&this.v<0)this.v=0
   if(!this.auto)this.edge(dt)
   if(this.result||this.fall)return this.result
   this.slideContact();if(this.result||this.fall)return this.result
   if(this.cup){
-   if(type!==2)this.gravelHit=false
-   if(type===2&&speed>45/3.6&&!this.gravelHit){
-    this.gravelHit=true;this.shake=max(this.shake,.48)
+   if(surfaceShock(this,type,speed)){
+    this.shake=max(this.shake,.48)
     this.axle=1;this.shock=.36;loseTrust(this,3)
    }
   }
@@ -520,13 +664,19 @@ export class Run{
   this.shock=max(0,this.shock-dt)
   const kick=sin((.39-this.shock)*23)*this.shock*(.20+.31*clamp(speed/12))
   this.jolt=((front+rear)*.083*travel+kick)*(this.errands?1.38:1)
-  const sway=type===5?.032*sin(.32*this.s)*travel:0
+  // Uneven wheel tracks push the sprung body laterally. Both frequency and
+  // amplitude fall with speed. This does not move the collision envelope.
+  const width=type===2?.21:type===5?.29:type===MUD?.13*mud:0
+  const throwAt=width*ease(3,22,speed)*(sin(safePhase(this.s))+.32*sin(this.s*.477))
+  this.wobble=smooth(this.wobble,throwAt,9)
+  const sway=this.wobble*.073+(type===5?.032*sin(.32*this.s)*travel:mud*.014*sin(this.s*.37)*travel)
   this.roll=smooth(this.roll,clamp(drift*.005+this.steer*.016+sway,-.075,.075),4.8)
   this.pitch=smooth(this.pitch,clamp((this.v-old)/dt*.0029,-.032,.017)+(front-rear)*.021*travel+kick*this.axle*.72,12)
   if(this.cup){
    settle(this,dt)
    return this.result
   }
+  if(this.gp)return raceStep(this)
   if(this.s>END-.18){this.s=END;if(this.errands)handoff(this,7);this.splits.push(split(this,true));return this.end('arrived')}
   if(this.stage<6&&this.s>=this.next){
    this.stage++
