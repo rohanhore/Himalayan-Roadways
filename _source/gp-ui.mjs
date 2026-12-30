@@ -67,7 +67,7 @@ export function raceDisplay($,r,keys){
   lights.dataset.step=n+":"+r.grid
   lights.innerHTML=`<span>${n?'KALPA  /  GRID '+(r.grid+1):'PAHAADI GP'}</span><b>${n||'GO'}</b><div>${[3,2,1].map(i=>`<i class="${i>=n?'on':''}"></i>`).join('')}</div>`
  }
- const line=g.clock<1.05?'':g.retired?.until>g.clock?g.retired.name+' retired':
+ const line=g.clock<1.05?'':r.slip>.58?'Losing grip   ·   Ease off':g.retired?.until>g.clock?g.retired.name+' retired':
   g.split?.until>g.clock?g.split.name+'   /   '+(g.split.gap<.01?'Leading':'+'+g.split.gap.toFixed(1)+' s'):
   r.draft>.12&&keys.up?'Slipstream   ·   '+Math.round(100*r.draft)+'%':r.s>g.finish-200?'Finish   ·   '+Math.ceil(g.finish-r.s)+' m':''
  $('gpInfo').hidden=!line

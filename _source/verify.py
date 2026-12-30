@@ -2,7 +2,7 @@ from pathlib import Path
 import re,base64,json
 import sys
 offline='--offline' in sys.argv
-html=Path('../Himalayan-Roadways-V8.5.html' if offline else '../index.html').read_text()
+html=Path('../Himalayan-Roadways-V8.6.html' if offline else '../index.html').read_text()
 assert 'Test local queue' not in html and 'Render cut' not in html and 'KalpaFrames' not in html and 'QA impact' not in html and 'QA service' not in html
 assert not re.search('<(?:script|link|img|audio|video) [^>]*(?:src|href)=',html)
 overnight=json.loads(html.split('const ASSETS=')[1].split(';\n')[0])['overnight']
@@ -37,6 +37,7 @@ assert 'About this game' in html and 'id="storyDisc"' in html and 'id="storyTry"
 assert 'Brake Check' not in html and 'Tomorrow’s News' not in html and 'Pahaadi Grand Prix' in html
 assert all(('id="'+k+'"') in html for k in ['radio','chipMeter','dashLevel','chipTrack','chipStatus','miniTimeline','chipToggle'])
 assert 'id="grandPrix"' in html and 'id="gpConfig"' in html and '<small>New</small>' not in html
+assert all(k in ids for k in 'gpMirror mirrorSwitch mirrorFrame'.split())
 manifest=json.loads(html.split('const ASSETS=')[1].split(';\n')[0])
 def check(url,name,mime):
  path=Path('..',name)

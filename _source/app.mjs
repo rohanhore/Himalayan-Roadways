@@ -1,4 +1,5 @@
 import {lensGain,airSpeed} from './speed.mjs'
+import {rearView} from './mirror.mjs'
 import {grid} from './grand-prix.mjs'
 import {raceDisplay,finishDisplay,lights} from './gp-ui.mjs'
 import {approaching,holdLimit,reaction,pullingOut} from './driving.mjs'
@@ -28,7 +29,7 @@ const log=tripLog($)
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(52,1,.13,4300);
 let renderer,hero,other,animate,run=new Run(),cam=0,mode='menu',keys={},time=0,stamp=0,raf=0,muted=false,setting=0;
 const quality=new Resolution()
-let breeze,boost=0,enabled=!matchMedia('(prefers-reduced-motion: reduce)').matches
+let renderMirror,tyres,resonance,boost=0,breeze,enabled=!matchMedia('(prefers-reduced-motion: reduce)').matches
 try{const value=localStorage.getItem('hr.speedEffect');if(value!==null)enabled=value==='1'}catch{}
 let radio,hornClip,engine,acc=0,showTill=0,loadOk=false,reverse=0,offset=0,follow=0;
 const labels=['Scenic chase','Driver’s seat','Valley view','Road view'];
@@ -165,6 +166,7 @@ function arrange(dt){
  document.body.classList.toggle('inside',cam===1&&!home&&!lookBack&&!r.fall&&!r.parked)
  if(cam===1&&!home&&!lookBack&&!r.fall&&!r.parked)cockpit(cab,cab.width,cab.height,r.steer,gear(),Math.round(speed*3.6),time)
  animate.draw(time,hero.group.position,bearing+bodySpin,r.parked&&!home?path.inns[r.stage][0]:x,home?null:r);
+ renderMirror?.(renderer,scene,hero.group,r,mode==='play'&&!lookBack,time,setting===1||quality.value<.65)
  renderer.render(scene,camera)
 }
 function resize(){
@@ -184,13 +186,14 @@ function ambience(on){
    const noise=context.createBuffer(1,context.sampleRate*3,context.sampleRate)
    let a=noise.getChannelData(0)
    for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1
-   function stream(hz){
+   function stream(hz,q=1){
     let n=context.createBufferSource(),f=context.createBiquadFilter(),gain=context.createGain()
-    n.buffer=noise;n.loop=true;f.type='lowpass';f.frequency.value=hz;gain.gain.value=0
+    n.buffer=noise;n.loop=true;f.type=q===1?'lowpass':'bandpass';f.frequency.value=hz;gain.gain.value=0
+    if(q>1){f.Q.value=q;resonance=f}
     n.connect(f).connect(gain).connect(context.destination);n.start()
     return gain
    }
-   water=stream(1640);gravel=stream(545);breeze=stream(1420)
+   water=stream(1640);gravel=stream(545);breeze=stream(1420);tyres=stream(1090,23)
    // Short, filtered reflections on the engine and horn inside the bores.
    echoSend=context.createGain();echoOut=context.createGain();echoOut.gain.value=0
    for(const clip of [engine,hornClip]){
@@ -329,6 +332,9 @@ function hud(){
  if((night?[3530,14320,20641]:[1480,3972,14320,20641]).some(x=>abs(x-u)<28))bell()
  if(gravel&&context.state==='running'){
    gravel.gain.setTargetAtTime(muted?0:clamp(abs(v)/18)*surfaceInfo[run.ground][3],context.currentTime,.16)
+   const scrub=run.gp&&!muted&&!run.fall?run.slip:0
+   tyres.gain.setTargetAtTime(scrub*engineGain*(radio.speaking()?.34:1.05),context.currentTime,.064)
+   if(scrub>.02)resonance.frequency.setTargetAtTime(780+11*abs(v)+150*scrub+36*sin(time*26),context.currentTime,.038)
    const wind=enabled&&run.mud&&!muted?airSpeed(v)*engineGain*(cam===1?.32:.51)*(radio.speaking()?.38:1):0
    breeze.gain.setTargetAtTime(wind,context.currentTime,.38)
    water.gain.setTargetAtTime(muted?0:.042*band(u,night?3700:9740,16480,1200)+.143*(night?band(u,14103,14117,58):band(u,15108,15125,58)),context.currentTime,.35)
@@ -397,6 +403,7 @@ function page(next){
   if(!r.gp)log.update(r)
   else $('journeyLog').hidden=true
   $('settings').hidden=!pause
+  $('mirrorOption').hidden=!r.gp
   if($('hornTip'))$('hornTip').hidden=!r.manualPass
   $('scenes').hidden=!!r.gp||r.timed||!!r.cup||!!r.errands
   $('stats').hidden=pause||check
@@ -632,6 +639,7 @@ function input(k){
  keys[k]=true
 }
 function wire(){
+ renderMirror=rearView($)
  radio=stereo($,()=>({
   muted,mode,
   pauseIfDriving(){if(mode==='play')page('pause')},

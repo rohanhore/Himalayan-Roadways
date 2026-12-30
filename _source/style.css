@@ -1115,3 +1115,43 @@ body.wars.roadAlertOn #hint{top:calc(3.8vh + 153px)}
 @media(max-height:640px){
  #musicBox .tunerFoot{position:sticky;bottom:-13px;padding-block:5px;background:#111831}
 }
+
+/* Size the heading to its actual box. Leave space for the controls above
+   and the credit below even before the display face has loaded. */
+body[data-page=menu] #home{container-type:inline-size;overflow-x:hidden;overflow-y:auto;scrollbar-width:none;max-height:78dvh;top:51%;transform:translate(-50%,-50%)}
+#home::-webkit-scrollbar{display:none}
+body[data-page=menu] #home h1{font-size:min(9.3cqw,9.3dvh,74px);margin:1.1dvh auto 3dvh;letter-spacing:-.052em;line-height:1.13;white-space:normal;overflow-wrap:normal;text-wrap:balance}
+body[data-page=menu] #home .eyebrow{display:flex;font-size:clamp(16px,2.35dvh,21px);line-height:1.1;gap:14px;letter-spacing:.17em;text-shadow:0 2px 9px #050e25}
+body[data-page=menu] #routes{grid-template-columns:repeat(2,minmax(0,1fr))}
+#routes .departure{min-width:0}
+@media(max-width:730px) and (min-height:541px){
+ body[data-page=menu] #home{max-height:81dvh}
+ body[data-page=menu] #routes{grid-template-columns:minmax(0,1fr)}
+ body[data-page=menu] #home h1{font-size:min(9.1cqw,5.3dvh);margin:4px 0 min(1.6dvh,13px)}
+ body[data-page=menu] #home .eyebrow{font-size:clamp(13px,4vw,17px);gap:8px;letter-spacing:.12em}
+ #home .eyebrow i{width:6vw}
+ #home #routes button{height:clamp(31px,5dvh,46px)}
+ #home .routeHead{padding:clamp(6px,1.19dvh,11px) 4px}
+ #home .byline{margin-top:1dvh}
+}
+@media(max-height:635px) and (min-width:731px),(max-height:540px){
+ body[data-page=menu] #home h1{font-size:min(8cqw,6.65dvh,39px);margin:.8dvh 0 1.4dvh}
+ body[data-page=menu] #home .eyebrow{font-size:14px}
+ #home .routeHead h2{font-size:clamp(17px,3.1vw,22px)}
+ #home #routes button{height:clamp(27px,8.3dvh,43px);padding:0 6px}
+ #home .byline{margin-top:6px}
+}
+@media(max-height:440px){
+ body[data-page=menu] #home{top:53%;max-height:75dvh}
+ body[data-page=menu] #home .eyebrow{display:none}
+ #home .routeHead{padding:4px;gap:6px}
+ #home .routeHead h2{font-size:18px}
+ #home .routeHead small{font-size:10px}
+ #home .byline{font-size:11px}
+}
+@media(max-width:570px) and (max-height:540px){
+ #home .routeHead svg,#home #routes button svg,#home #routes button i{display:none}
+ #home .routeHead h2{font-size:15px}
+ #home #routes button{font-size:12px;white-space:normal;text-align:left}
+}
+

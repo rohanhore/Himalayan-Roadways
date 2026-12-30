@@ -1,3 +1,4 @@
+import {steerCoach} from './race-handling.mjs'
 import {raceBegin,raceStep,motor,grid} from './grand-prix.mjs'
 import {stretches,MUD,depthAt,drag,mudPace} from './mud.mjs'
 import {surfaceShock,slidePace,meetCoach,approaching,hornStop,rollingPace} from './driving.mjs'
@@ -548,6 +549,10 @@ export class Run{
     }
    }
    this.hit(5);this.rail=side;this.v*=.57
+   if(this.gp){
+    this.jostle=.044;this.wheel*=.23
+    this.heading=-side*sign(this.v)*.078
+   }
   }
   this.d=side*limit
   if(sin(this.heading)*side*sign(this.v)>0)this.heading=0
@@ -631,7 +636,11 @@ export class Run{
    // Supply 18% of the curve yaw. Leave the lane and line to the driver.
    const gain=min(.055, .53/max(1,speed))*grip*(.91+.09*ease(0,25,this.energy))
    const rut=type===5?.021*sin(this.s*.32):0
-   this.heading+=this.wheel*gain*this.v*dt-.82*curve+rut*dt*clamp(speed/6)
+   if(this.gp){
+    const rate=curve/dt,request=this.wheel*gain*this.v+.18*rate+rut*clamp(speed/6)
+    this.heading=steerCoach(this,this.v,request,rate,grip,k.space?1:this.brake?this.pressure:0,dt)
+    this.jostle*=Math.exp(-dt*6.5)
+   }else this.heading+=this.wheel*gain*this.v*dt-.82*curve+rut*dt*clamp(speed/6)
    this.heading=clamp(this.heading,-1.15,1.15)
    this.vx=this.v*sin(this.heading)
   }
@@ -672,6 +681,10 @@ export class Run{
   const sway=this.wobble*.073+(type===5?.032*sin(.32*this.s)*travel:mud*.014*sin(this.s*.37)*travel)
   this.roll=smooth(this.roll,clamp(drift*.005+this.steer*.016+sway,-.075,.075),4.8)
   this.pitch=smooth(this.pitch,clamp((this.v-old)/dt*.0029,-.032,.017)+(front-rear)*.021*travel+kick*this.axle*.72,12)
+  if(this.gp){
+   this.roll=smooth(this.roll,clamp(this.latG*.012+sway,-.098,.098),6)
+   this.pitch=smooth(this.pitch,clamp(-decel*.0066+this.jostle,-.062,.048),10)
+  }
   if(this.cup){
    settle(this,dt)
    return this.result

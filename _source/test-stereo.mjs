@@ -54,7 +54,11 @@ const state={mode:'menu',muted:false,listen(){this.muted=false},pauseIfDriving()
 const player=stereo($,()=>state)
 const [music]=clips
 assert(music.paused)
+player.page(null)
+assert(!music.paused,'Home tries playback before a gesture')
+music.pause()
 listeners.pointerdown()
+assert(!music.paused,'A gesture retries a browser-blocked start')
 assert.equal($('track').textContent,'Valley Ki Dhun')
 const quiet=music.volume
 state.mode='play'

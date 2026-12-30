@@ -88,7 +88,7 @@ export function createGrid(scene){
    let d=b.d,dist=s
    if(b.dnf){dist+=b.age*b.v*.61;d+=b.side*b.age*7.5}
    const signal=b.lane*d<1.5&&Math.floor(r.elapsed*4)%2===0?b.lane:0
-   m.move(21000-dist,-d,Math.PI+b.turn,b.brake,signal,b.roll,0,true)
+   m.move(21000-dist,-d,Math.PI+b.turn,b.brake,signal,b.roll,b.pitch+b.jostle,true)
    if(b.dnf){m.group.position.y-=6*b.age*b.age;m.group.rotation.z-=b.side*b.age*1.8}
   }
   for(const p of unused)p.group.visible=false

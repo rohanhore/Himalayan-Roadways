@@ -32,5 +32,5 @@ art.places=JSON.parse(read('places.json')).map(p=>({...p,
 }))
 let src=read('page.html.in').replace('<!--LOADER-->',loadingScene).replace('/*STYLE*/',()=>css).replace('/*JS*/',()=>('const ASSETS='+JSON.stringify(art)+';\n'+code).replace(/<\/script/gi,'<\\/script'))
 src=src.replace('<!--CREDITS-->',()=>'<template>'+license.replaceAll('&','&amp;').replaceAll('<','&lt;')+'</template>')
-fs.writeFileSync(qa?'qa-preview.html':offline?'../Himalayan-Roadways-V8.5.html':'../index.html',src)
+fs.writeFileSync(qa?'qa-preview.html':offline?'../Himalayan-Roadways-V8.6.html':'../index.html',src)
 console.log('HTML bytes',Buffer.byteLength(src))

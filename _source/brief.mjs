@@ -14,9 +14,9 @@ const guides={
  grandPrix:{
   title:'Pahaadi Grand Prix',action:'Join the grid',
   story:['Kalpa, 04:45. Five rival drivers have lined up outside the depot. Sultaj Star is already revving. Your old Himalayan Roadways bus has one last race in it.'],
-  objective:['Cross the chequered line first. Choose a sprint to *Karcham* or take the full road to *Shimla*.','Follow a rival closely for a slipstream boost. Pull out before you reach its bumper.'],
-  guide:[controls,'Hold the throttle through the countdown. Press [B] to look behind.','[H] sounds the horn. Rivals ignore it. Repeated blasts cost reputation. At zero the police stop you.'],
-  rules:['No stops, landslides or HP loss. Contact costs speed. Mud slows everyone down.','Steer clear of rail gaps and rusted sections. A fall ends your race.']
+  objective:['Cross the chequered line first. Choose a sprint to *Karcham* or take the full road to *Shimla*.','Tuck in behind a rival to build speed. Pull out before you touch its bumper or you’ll give it a push.'],
+  guide:[controls,'Brake before a bend, turn in and accelerate on the way out. Squealing tyres mean you’re losing grip. Press [B] to look behind.','[H] sounds the horn. Rivals ignore it. Repeated blasts cost reputation. At zero the police stop you.'],
+  rules:['No stops, landslides or HP loss. Rubbing sides slows both buses. Expect less grip on mud and gravel.','Avoid broken rails. A fall ends your race. You can switch the rear-view mirror off when paused.']
  },
  drive:{
   title:'Scenic Drive',action:'Start driving',

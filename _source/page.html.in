@@ -38,6 +38,7 @@
 <button id="about">About this game</button>
 <div id="inGame">
  <div id="gpHud" hidden>
+  <div id="mirrorFrame" hidden><canvas id="gpMirror" width="324" height="81" aria-label="Live rear-view mirror"></canvas></div>
   <section id="gpTiming"><div class="gpRaceTop"><span id="gpPlace"></span><span id="gpTime"></span></div><div id="gpList"></div><div id="gpRep" hidden></div></section>
   <div id="gpLights" hidden></div><div id="gpInfo" hidden></div>
   <div id="gpProx"><span id="gpLeft"></span><span id="gpRight"></span></div>
@@ -89,6 +90,7 @@
  <div class="opt"><label for="camera">Camera</label><select id="camera"><option>Scenic chase</option><option>Driver’s seat</option><option>Valley view</option><option>Road view</option></select></div>
  <div class="opt"><label for="quality">Graphics</label><select id="quality"><option>Automatic</option><option>Performance</option><option>High detail</option></select></div>
  <div class="opt"><label for="forestSwitch">Forest mist &amp; light</label><input type="checkbox" id="forestSwitch" checked></div>
+ <div class="opt" id="mirrorOption" hidden><label for="mirrorSwitch">Rear-view mirror</label><input type="checkbox" id="mirrorSwitch"></div>
  <div class="opt" id="motionOption"><label for="motionSwitch">Speed effect</label><input type="checkbox" id="motionSwitch"></div>
  <div class="opt"><label for="engineLevel">Engine</label><input id="engineLevel" type="range" min="0" max="100" value="24"></div>
  <div class="opt"><label for="hornLevel">Horn</label><input id="hornLevel" type="range" min="0" max="100" value="68"></div>

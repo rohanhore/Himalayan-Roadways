@@ -163,11 +163,20 @@ export function stereo($,state){
    $('songs').append(b)
   }
  }
+ let starting=false
  function sync(){
   if(!opened)return
   volume()
-  if(!allowed()){music.pause();noise.pause()}
-  else if(current&&music.src&&music.paused)music.play().catch(e=>{if(e.name==='NotAllowedError')$('fmHelp').textContent='Tap play to start audio.'})
+  if(!allowed()){starting=false;music.pause();noise.pause()}
+  else if(current&&music.src&&music.paused&&!starting){
+   const item=current
+   starting=true
+   // A denied autoplay attempt leaves the selected track ready for the first gesture.
+   music.play().catch(e=>{
+    if(e.name==='NotAllowedError'&&current===item&&music.paused)buffering=false
+   })
+   queueMicrotask(()=>{starting=false})
+  }
   if(voice){
    if(!voiceAllowed())voice.pause()
    else if(voice.paused&&!voice.ended&&!voice.error)playVoice(voice)
@@ -177,7 +186,7 @@ export function stereo($,state){
  function changeSource(src){
   if(blobURL)URL.revokeObjectURL(blobURL)
   blobURL=src.startsWith('blob:')?src:''
-  buffering=true
+  buffering=true;starting=false
   music.src=src;music.load();sync()
  }
  function play(i,user=true){
@@ -239,7 +248,7 @@ export function stereo($,state){
  }
  let buffering=false
  music.onwaiting=()=>{buffering=true;update()}
- music.onplaying=()=>{buffering=false;update()}
+ music.onplaying=()=>{starting=false;buffering=false;update()}
  music.onloadedmetadata=()=>{lastFrame=-1;visual()}
  music.ontimeupdate=()=>{
   visual()
@@ -314,9 +323,14 @@ export function stereo($,state){
   if(opened)return
   opened=true
   if(enabled){current=homeTrack;changeSource(current.src)}
-  sync()
+  else sync()
  }
- for(const event of ['pointerdown','keydown'])window.addEventListener(event,boot,{capture:true,once:true})
+ function wake(){
+  starting=false
+  if(!opened)boot()
+  else if(allowed()&&music.paused)sync()
+ }
+ for(const event of ['pointerdown','pointerup','keydown','click'])window.addEventListener(event,wake,{capture:true})
  document.addEventListener('visibilitychange',sync)
  function endVoice(){
   const old=voice
@@ -432,10 +446,11 @@ export function stereo($,state){
  function page(r){
   const mode=state().mode
   if(mode==='menu'){
+   if(!opened)boot()
    endVoice();wasTunnel=false;run=null
    if(band==='fm'){
     setProgramme()
-    if(opened&&!manual&&!current?.home){current=homeTrack;changeSource(current.src)}
+    if(enabled&&opened&&!manual&&!current?.home){current=homeTrack;changeSource(current.src)}
    }
    return
   }
