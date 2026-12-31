@@ -45,7 +45,7 @@ function arrange(dt){
  const path=r.path,{dir,physical,night}=path,x=physical(s),bearing=route(x).a+(night?PI:0)
  const {roadKind,openSide,bends,caves,bridges,reveal}=path.road
  const unit=(u,v,h)=>fixed(physical(u),v*dir,h)
- const move=(u,v,turn,brake,signal=false,roll=0,pitch=0)=>hero.move(physical(u),dir*v,turn+(night?PI:0),brake,signal,roll,pitch,night)
+ const move=(u,v,turn,brake,signal=false,roll=0,pitch=0)=>hero.move(physical(u),dir*v,turn+(night?PI:0),brake,signal,roll,pitch,night,false,r.gp&&!home?r.steerAngle:null,!home&&destination(r)!==END)
  const lookBack=!!keys.back&&!home&&!r.fall;
  let speed=Math.abs(r.v),fov=53,tilt=0,pitch=0,yaw=0
  const damp=dt<0?1:1-Math.exp(-dt*4.7)
@@ -164,7 +164,7 @@ function arrange(dt){
  camera.position.copy(pos);camera.rotation.set(atan2(viewDir.y,Math.hypot(viewDir.x,viewDir.z))+pitch,-atan2(viewDir.x,-viewDir.z)-yaw,tilt,'YXZ')
  camera.fov=fov+lensGain(cam,rush,!!r.mud);camera.updateProjectionMatrix()
  document.body.classList.toggle('inside',cam===1&&!home&&!lookBack&&!r.fall&&!r.parked)
- if(cam===1&&!home&&!lookBack&&!r.fall&&!r.parked)cockpit(cab,cab.width,cab.height,r.steer,gear(),Math.round(speed*3.6),time)
+ if(cam===1&&!home&&!lookBack&&!r.fall&&!r.parked)cockpit(cab,cab.width,cab.height,r.steer,gear(),Math.round(speed*3.6),time,r.gp?r.roll:null)
  animate.draw(time,hero.group.position,bearing+bodySpin,r.parked&&!home?path.inns[r.stage][0]:x,home?null:r);
  renderMirror?.(renderer,scene,hero.group,r,mode==='play'&&!lookBack,time,setting===1||quality.value<.65)
  renderer.render(scene,camera)
@@ -322,13 +322,16 @@ function advisory(){
  if(!r.ignoring&&r.started&&r.fleet.some(c=>c.dir===1&&c.s-s>11&&c.s-s<60&&!c.yieldFor&&r.d<-.45))return touchDevice()?'Tap Horn to ask for room':'H  ·  Sound the horn to ask for room'
  return ''
 }
+function destination(r){
+ return r.gp?.finish??(r.cup?r.path.km[r.cup.legs.at(-1)[1]]:END)
+}
 function hud(){
  radio?.visual()
  let {s,v,auto,path:{night,sight,stamp:stampAt,towns,road:{tunnel,roadKind}},u}=run;
  $('stretch').textContent=run.errands&&innerWidth<=760?'To '+towns[run.stage+1]:sight(s)
  $('distance').textContent=(s/1000).toFixed(2)+' km'
- $('meta').textContent=stampAt(s)+'   ·   '+roadNames[run.ground]+'   ·   '+Math.ceil((END-s)/100)/10+' km left'
- $('fill').style.width=s/210+'%'
+ $('meta').textContent=stampAt(s)+'   ·   '+roadNames[run.ground]+'   ·   '+Math.max(0,Math.ceil((destination(run)-s)/100)/10)+' km left'
+ $('fill').style.width=Math.min(100,s*100/destination(run))+'%'
  if((night?[3530,14320,20641]:[1480,3972,14320,20641]).some(x=>abs(x-u)<28))bell()
  if(gravel&&context.state==='running'){
    gravel.gain.setTargetAtTime(muted?0:clamp(abs(v)/18)*surfaceInfo[run.ground][3],context.currentTime,.16)
@@ -418,7 +421,7 @@ function page(next){
   $('tripHits').textContent=r.hits
   $('stage').value=(night?returnStarts:stops).findLast(t=>t[0]<=r.s)[0]
   $('chapter').textContent=(r.errands?'Morning Errands':r.auto?'Watch the drive':r.timed?'Beat the Clock':night?'Sutlej morning · Kalpa to Shimla':'Scenic drive')+'  /  Leg '+(r.stage+1)+' of 7'
-  let title='Paused',desc=sight(r.s)+' · '+stampAt(r.s)+' · '+(r.s/1000).toFixed(2)+' of 21 km'
+  let title='Paused',desc=sight(r.s)+' · '+stampAt(r.s)+' · '+(r.s/1000).toFixed(2)+' of '+destination(r)/1000+' km'
   let action='Resume'
   if(pause&&r.timed)desc=towns[r.stage+1]+' in '+((r.next-r.s)/1000).toFixed(2)+' km · '+clock(r.clock)+' left · '+r.hp+' HP'
   if(check){
@@ -439,14 +442,14 @@ function page(next){
    action='Continue  ↵'
   }
   if(done){
-   title=({arrived:r.cup?.format==='trial'?'Kufri practice complete':night?'Welcome to Shimla':'Welcome to Kalpa',late:'Time’s up',broken:'Bus breakdown',toppled:'Bus overturned',fell:'Over the edge'})[r.result]
+   title=({arrived:r.cup?.format==='sprint'?'Welcome to Rampur':night?'Welcome to Shimla':'Welcome to Kalpa',late:'Time’s up',broken:'Bus breakdown',toppled:'Bus overturned',fell:'Over the edge'})[r.result]
    const remaining=clock(r.clock)+' to spare'
-   desc=won?((END-startAt)/1000).toFixed(2)+' km from your departure · '+(r.timed?remaining:stampAt(END)):
+   desc=won?((destination(r)-startAt)/1000).toFixed(2)+' km from your departure · '+(r.timed?remaining:stampAt(destination(r))):
     ({late:'You ran out of time before '+towns[r.stage+1]+'. A clean pass earns 2 seconds.',broken:'The bus has no health left. Repair at a checkpoint to restore 100 HP.',toppled:'You crossed the landslide at '+Math.ceil(abs(r.fall?.v||0)*3.6)+' km/h. Slow to 45 km/h or less before the loose rocks.',fell:r.fall?.rail?'The rusty rail gave way. Brake before weak sections and leave a little space at the edge.':'The bus went through a gap in the barrier. Watch for the striped posts.'})[r.result]
    action=won?'Drive again':'Retry leg'
   }
   if(r.gp){
-  $('chapter').textContent='Pahaadi Grand Prix  /  '+(r.gp.finish===4900?'Sprint':'Full route')
+  $('chapter').textContent='Pahaadi Grand Prix  /  '+(!r.gp.settings.long?'Sprint':'Full route')
   desc=sight(r.s)+' · '+(r.s/1000).toFixed(2)+' of '+r.gp.finish/1000+' km'
   $('stats').hidden=true
   if(done){
@@ -485,8 +488,12 @@ function tripUI(){
  departures('stage',night)
  $('watch').hidden=false
  $('move').style.gridColumn=''
- $('bar').querySelectorAll('i').forEach((marker,i)=>marker.style.left=km[i+1]/210+'%')
- $('view').setAttribute('aria-label','Three-dimensional drive from '+run.path.towns[0]+' to '+run.path.towns[7])
+ const finish=destination(run)
+ $('bar').querySelectorAll('i').forEach((marker,i)=>{
+  marker.hidden=km[i+1]>=finish
+  marker.style.left=km[i+1]*100/finish+'%'
+ })
+ $('view').setAttribute('aria-label','Three-dimensional drive from '+run.path.towns[0]+' to '+run.path.towns[km.indexOf(finish)])
 }
 async function begin(auto=false,start=Number($('start').value),timed=false,night=false,errands=false,options=null){
  if(loading)return

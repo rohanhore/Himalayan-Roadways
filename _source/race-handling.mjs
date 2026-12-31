@@ -2,18 +2,34 @@
 // consumes grip, so turning first and stamping on the brake runs wide.
 const {min,max,abs,sign}=Math
 const bound=(x,limit)=>min(limit,max(-limit,x))
-export const limitG=(grip,brakes=0)=>5.28*grip**1.5*(1-.18*min(1,brakes))
+// The longitudinal share of available grip reduces the lateral budget.
+export const limitG=(grip,brakes=0)=>5.55*grip**1.35*Math.sqrt(1-.19*min(1,max(0,brakes))**2)
 export function steerCoach(c,v,request,curve,grip,brakes,dt){
  const speed=abs(v),limit=limitG(grip,brakes)
- const rate=bound(request,limit/max(1,speed))
- // A short squeal at the limit. Raise the threshold on a straight to keep
- // small keyboard corrections quiet.
- const load=abs(rate)*speed/limit,needed=abs(curve)*speed/limit
- const skid=speed>8&&load>.93?min(1,(load-.93)*7+max(0,needed-.83)):0
- c.slip+=(skid-c.slip)*(1-Math.exp(-dt*(skid>c.slip?12:5)))
+ // Bicycle model, 5.734 m between axles. A progressive tyre response
+ // leaves small corrections linear and approaches the grip limit smoothly.
+ const demand=abs(request)*speed/limit
+ const extra=max(0,demand-.76)
+ const load=min(.76,demand)+extra/Math.sqrt(1+(extra/.24)**2)
+ const rate=demand>0?request*load/demand:request
+ c.steerAngle=speed>.1?bound(Math.atan(5.734*request/v),.36):0
  c.latG=rate*v
- if(c.slip>.06&&v>0)c.v=max(0,c.v-c.slip*dt*(.63+.95*min(1,needed)))
+ const scrub=min(1,max(0,(demand-load-.04)*2.2))*min(1,max(0,(speed-7)/5))
+ c.slip+=(scrub-c.slip)*(1-Math.exp(-dt*(scrub>c.slip?9:5)))
+ if(v>0)c.v=max(0,c.v-c.slip*dt*(.34+.54*load))
  return bound(c.heading+(rate-curve)*dt,1.14)
+}
+
+// Exact critically damped response over one physics tick, with no overshoot
+// on a steady turn. Road disturbances act on the same sprung body.
+function spring(c,key,velocity,target,w,dt){
+ const x=c[key]-target,v=c[velocity]||0,t=(v+w*x)*dt,k=Math.exp(-w*dt)
+ c[key]=target+(x+t)*k
+ c[velocity]=(v-w*t)*k
+}
+export function suspend(c,accel,dt,sway=0,roadPitch=0){
+ spring(c,'roll','rollSpeed',bound(c.latG*.012+sway,.092),13,dt)
+ spring(c,'pitch','pitchSpeed',bound(accel*.0046+roadPitch+c.jostle,.06),17,dt)
 }
 
 // Resolve a coach pair once per physics step. Extra positional passes separate

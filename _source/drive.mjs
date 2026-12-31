@@ -1,4 +1,4 @@
-import {steerCoach} from './race-handling.mjs'
+import {steerCoach,limitG,suspend} from './race-handling.mjs'
 import {raceBegin,raceStep,motor,grid} from './grand-prix.mjs'
 import {stretches,MUD,depthAt,drag,mudPace} from './mud.mjs'
 import {surfaceShock,slidePace,meetCoach,approaching,hornStop,rollingPace} from './driving.mjs'
@@ -147,9 +147,10 @@ export class Run{
   this.events=[];this.result='';this.fall=null
   this.energy=save?.energy??100;this.seed=save?.seed??seed
   this.shock=0;this.axle=0;this.wobble=0
-  const challenge=!!(this.timed||this.errands||this.cup?.format==='full')
+  const challenge=!!(this.timed||this.errands||this.cup)
   this.mud=challenge?stretches[+this.path.night]:null
-  this.slides=slidePlan(this.seed,this.path.night,challenge).filter(o=>o.s>this.s+(o.kind==='market'?-10:72))
+  const finish=this.cup?this.path.km[this.cup.legs.at(-1)[1]]:END
+  this.slides=slidePlan(this.seed,this.path.night,challenge).filter(o=>o.s<finish&&o.s>this.s+(o.kind==='market'?-10:72))
   this.railCount=save?.railCount??0;this.hazard=null
   this.lastCarry=save?.lastCarry??0
   this.pending=save?.pending??false;this.lastGrant=save?.lastGrant??0
@@ -620,7 +621,8 @@ export class Run{
   this.brake=!!(k.down||k.space||(this.auto||this.pickup)&&(this.v-old)<-.9*dt)
   const smooth=(a,b,h)=>lerp(a,b,1-Math.exp(-dt*h))
   const speed=abs(this.v),rate=clamp(1-this.d*turn,.89,1.11)
-  this.wheel=smooth(this.wheel,steer,steer?8.6:12)
+  const response=this.gp?(!steer?18.5:steer*this.wheel<0?17:9.5):(steer?8.6:12)
+  this.wheel=smooth(this.wheel,steer,response)
   const next=clamp(this.s+dt*this.v*cos(this.heading)/rate,0,END)
   const curve=route(physical(next)).a-route(u).a
   if(this.auto){
@@ -637,8 +639,12 @@ export class Run{
    const gain=min(.055, .53/max(1,speed))*grip*(.91+.09*ease(0,25,this.energy))
    const rut=type===5?.021*sin(this.s*.32):0
    if(this.gp){
-    const rate=curve/dt,request=this.wheel*gain*this.v+.18*rate+rut*clamp(speed/6)
-    this.heading=steerCoach(this,this.v,request,rate,grip,k.space?1:this.brake?this.pressure:0,dt)
+    // Keep the full keyboard range useful at speed. The steering ratio
+    // varies with speed, independent of whether the driver touches the brake.
+    const rate=curve/dt,yaw=min(gain*speed,1.35*limitG(grip)/max(1,speed))
+    const request=this.wheel*yaw*sign(this.v)+.18*rate+rut*clamp(speed/6)
+    const braking=this.brake?clamp((old-this.v)/(dt*13*grip)):0
+    this.heading=steerCoach(this,this.v,request,rate,grip,braking,dt)
     this.jostle*=Math.exp(-dt*6.5)
    }else this.heading+=this.wheel*gain*this.v*dt-.82*curve+rut*dt*clamp(speed/6)
    this.heading=clamp(this.heading,-1.15,1.15)
@@ -666,7 +672,7 @@ export class Run{
   this.contacts()
   if(this.cup&&!this.result)rivalContact(this)
   if(this.result)return this.result
-  this.steer=smooth(this.steer,clamp(this.auto?turn*17:this.wheel,-1,1),7)
+  this.steer=this.gp?this.steerAngle:smooth(this.steer,clamp(this.auto?turn*17:this.wheel,-1,1),7)
   if(this.errands)ride(this,dt,before,decel,turn,type)
   const drift=clamp(turn*this.v*this.v,-13,13),travel=clamp(speed/14)
   const front=type===4?patch(u+dir*3.04):0,rear=type===4?patch(u-dir*2.8):0
@@ -679,11 +685,11 @@ export class Run{
   const throwAt=width*ease(3,22,speed)*(sin(safePhase(this.s))+.32*sin(this.s*.477))
   this.wobble=smooth(this.wobble,throwAt,9)
   const sway=this.wobble*.073+(type===5?.032*sin(.32*this.s)*travel:mud*.014*sin(this.s*.37)*travel)
-  this.roll=smooth(this.roll,clamp(drift*.005+this.steer*.016+sway,-.075,.075),4.8)
-  this.pitch=smooth(this.pitch,clamp((this.v-old)/dt*.0029,-.032,.017)+(front-rear)*.021*travel+kick*this.axle*.72,12)
-  if(this.gp){
-   this.roll=smooth(this.roll,clamp(this.latG*.012+sway,-.098,.098),6)
-   this.pitch=smooth(this.pitch,clamp(-decel*.0066+this.jostle,-.062,.048),10)
+  const roadPitch=(front-rear)*.021*travel+kick*this.axle*.72
+  if(this.gp)suspend(this,(this.v-old)/dt,dt,sway,roadPitch)
+  else{
+   this.roll=smooth(this.roll,clamp(drift*.005+this.steer*.016+sway,-.075,.075),4.8)
+   this.pitch=smooth(this.pitch,clamp((this.v-old)/dt*.0029,-.032,.017)+roadPitch,12)
   }
   if(this.cup){
    settle(this,dt)

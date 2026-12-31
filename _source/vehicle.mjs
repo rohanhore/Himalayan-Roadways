@@ -58,7 +58,7 @@ function banner(word,base='#282728',color='#ffdc8e'){
 }
 export function vehicle(type,id=0,hero=false,star=false,school=false,team=null){
  const group=new T.Group(),b=new Batch(),[w,l]=size[type],half=w/2,end=l/2,bus=type==='bus',truck=type==='lorry',big=truck||bus;
- let destination,shimla,kalpa
+ let destination,shimla,kalpa,rampur
  const wheels=[],shell=new T.Group();group.add(shell);
  const body=school?0xffb317:hero?0x086564:bus?liveries[id%5]:truck?0xaf3f23:type==='taxi'?0xfff0ce:[0xc53f2c,0x23839a,0x9fa8b0,0xf6e4cf,0x485061][id%5];
  const paint='#'+body.toString(16).padStart(6,'0');
@@ -118,6 +118,7 @@ export function vehicle(type,id=0,hero=false,star=false,school=false,team=null){
   decal(shell,glassPane(560,224,4),2.074,.932,0,2.39,end+.04);
   for(let y of [2.01,2.14,2.27])box(0,y,end+.062,2.16,.032,.03,0xb7a794);
   kalpa=banner(school?'SCHOOL    BUS':hero?'K A L P A   •   07':'LOCAL   EXPRESS')
+  if(hero)rampur=banner('R A M P U R','#161d39','#ffe6a1')
   if(hero)shimla=banner('S H I M L A  •  08','#161d39','#ffe6a1')
   destination=decal(shell,kalpa,2.015,.275,0,3.043,end+.019)
   if(hero)destination.material.defines={LIGHT_SOURCE:1}
@@ -202,12 +203,12 @@ export function vehicle(type,id=0,hero=false,star=false,school=false,team=null){
  shadow??=shadowTex();
  let foot=decal(group,shadow,w*1.51,l*1.21,0,.085,0);foot.rotation.x=-Math.PI/2;foot.material.alphaTest=.02;foot.material.depthWrite=false;
  let contact=decal(group,shadow,w*1.56,l*1.14,.36,.065,.26);contact.rotation.x=-Math.PI/2;contact.material.alphaTest=.01;contact.material.opacity=.53;contact.material.depthWrite=false;
- return {group,move(s,d,turn=0,brake=false,signal=false,roll=0,pitch=0,night=false,reply=false){
+ return {group,move(s,d,turn=0,brake=false,signal=false,roll=0,pitch=0,night=false,reply=false,steeringAngle=null,short=false){
   if(!star&&!hero){
    lamp.color.set(reply?0xffffff:0xfff4ce)
    for(const light of frontLamps)light.scale.set(reply?1.22:1,reply?1.88:1,1)
   }
-  if(hero)destination.material.map=night?shimla:kalpa
+  if(hero)destination.material.map=short?rampur:night?shimla:kalpa
   let road=route(s);
   // Project each contact onto the local road, including reverse-facing vehicles.
   const st=Math.sin(turn),ct=Math.cos(turn),bend=curvature(s)
@@ -222,7 +223,18 @@ export function vehicle(type,id=0,hero=false,star=false,school=false,team=null){
   for(let i=0;i<wheels.length;i++){
     let m=wheels[i];m.rotation.x=-s/radius*Math.sign(ct)
     m.position.y=radius+(pts[i]-base+Math.sin(grade)*m.position.z)/Math.cos(grade)-Math.sin(bank)*m.position.x-.009
-    if(m.position.z<0)m.rotation.y=-st*1.23-bend*(big?4:2)
+    if(m.position.z<0){
+     if(steeringAngle==null){
+      m.rotation.order='XYZ'
+      m.rotation.y=-st*1.23-bend*(big?4:2)
+     }else{
+      // Steer the axle first, then spin the tyre around its local hub.
+      // The inside front tyre follows a slightly smaller circle.
+      const tangent=Math.tan(steeringAngle)
+      m.rotation.order='YXZ'
+      m.rotation.y=-Math.atan(tangent/(1-m.position.x*tangent/5.734))
+     }
+    }
   }
   shell.rotation.set(pitch,0,roll,'YXZ');shell.position.y=.013*Math.sin(s*.83)+.008*Math.sin(1.48*s)
   brakeMat.color.set(brake?0xff5038:s>(night?16400:15000)?0xed3422:0xa81213)

@@ -1,4 +1,4 @@
-export function cockpit(c,w,h,steer,gear,km,time) {
+export function cockpit(c,w,h,steer,gear,km,time,lean=null) {
  const g=c.getContext('2d');w=c.width;h=c.height;g.clearRect(0,0,w,h);
  const box=(x,y,a,b,cl)=>{g.fillStyle=cl;g.fillRect(x,y,a,b)};
  function path(coords,col,lw=0){
@@ -21,7 +21,7 @@ export function cockpit(c,w,h,steer,gear,km,time) {
   let u=i/54,yy=h*(.05+.036*Math.abs(Math.sin(4*Math.PI*u)));
   circle(u*w,yy,w/92,i%5===2?'#b9280d':'#eb7e0e');circle(u*w-2,yy-2,w/138,i%5===2?'#ec5018':'#ffb92b')
  }
- g.save();g.translate(w*.336,h*.048);g.rotate(.05*Math.sin(time*2.84)-steer*.21);
+ g.save();g.translate(w*.336,h*.048);g.rotate(lean==null?.05*Math.sin(time*2.84)-steer*.21:.018*Math.sin(time*2.84)+lean*3.4);
  for(let i=0;i<15;i++)circle(0,i*h*.009,3,i%3===0?gold:'#732318');
  let yh=h*.151;circle(0,yh,18,black);circle(0,yh,16,gold,3);circle(0,yh,6,'#e35628');for(let j=-3;j<=3;j++)path([[j,yh+17],[j*2.5,yh+51]],j%2?'#fa6b26':'#a52614',3);
  g.restore();
@@ -41,7 +41,7 @@ export function cockpit(c,w,h,steer,gear,km,time) {
   path([[a,b],[a+Math.cos(ang)*r*.32,b+Math.sin(ang)*r*.32]],'#f4552b',4);
   circle(a,b,5,'#d2ad81')
  }
- g.save();g.translate(x,y);g.rotate(steer*.93);
+ g.save();g.translate(x,y);g.rotate(steer*(lean==null?.93:14));
  circle(0,0,r,'#0a1014',r*.164);circle(0,-3,r,'#30393c',r*.108);circle(0,-5,r,'#5a635f',2);
  for(let a of [-.23,Math.PI+.23,Math.PI*.5])path([[0,0],[Math.cos(a)*r,Math.sin(a)*r]],black,r*.163);
  circle(0,0,r*.305,'#172024');circle(0,0,r*.27,'#787775',3);g.restore()

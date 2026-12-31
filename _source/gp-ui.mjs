@@ -1,8 +1,8 @@
-import {rank,teams,timeGap,levels,recordKey,raceClock} from './grand-prix.mjs'
+import {sprintFinish,rank,teams,timeGap,levels,recordKey,raceClock} from './grand-prix.mjs'
 export function setupRace($){
  const box=$('gpConfig')
  const choices=[
-  ['gpLength','Race distance',['Sprint · 4.9 km','Full · 21 km'],0],
+  ['gpLength','Race distance',['Sprint · '+sprintFinish/1000+' km','Full · 21 km'],0],
   ['gpLevel','Rival skill',levels,1],
   ['gpTraffic','Civilian traffic',['Off','On'],0]
  ]
@@ -11,8 +11,8 @@ export function setupRace($){
  const current=()=>{
   const level=read('gpLevel'),traffic=!!read('gpTraffic'),long=!!read('gpLength')
   let best
-  try{best=+localStorage.getItem(recordKey({level,traffic,finish:long?21000:4900}))}catch{}
-  $('routeDetail').textContent='Kalpa → '+(long?'Shimla':'Karcham')+'   ·   '+(best?'Best  '+raceClock(best):'6 buses   ·   Random grid')
+  try{best=+localStorage.getItem(recordKey({level,traffic,finish:long?21000:sprintFinish}))}catch{}
+  $('routeDetail').textContent='Kalpa → '+(long?'Shimla':'Rampur')+'   ·   '+(best?'Best  '+raceClock(best):'6 buses   ·   Random grid')
   return {level,traffic,long}
  }
  box.addEventListener('change',current)
@@ -27,15 +27,15 @@ export function lights(ctx,n){
  osc.connect(gain).connect(ctx.destination);osc.start(t);osc.stop(t+.61)
 }
 const time=t=>raceClock(t).slice(0,-1)
-const gap=(r,c)=>c.dnf?'DNF':c===r?'YOU':c.finishTime!=null?'FIN':(c.s>=r.s?'−':'+')+timeGap(c,r).toFixed(1)+'s'
+const gap=(r,c)=>c.dnf?'DNF':c===r?'YOU':r.gp.count?'P'+(c.grid+1):c.finishTime!=null?'FIN':(c.s>=r.s?'−':'+')+timeGap(c,r).toFixed(1)+'s'
 export function raceDisplay($,r,keys){
  const g=r.gp
  $('gpHud').hidden=!g
  if(!g)return
  $('tip').hidden=true
- $('nextName').textContent=r.path.towns[r.stage+1]
+ $('nextName').textContent=r.path.towns[Math.min(r.stage+1,r.path.km.indexOf(g.finish))]
  $('meta').textContent=r.path.stamp(r.s)+'   ·   '+((g.finish-r.s)/1000).toFixed(2)+' km left'
- $('distance').textContent=g.finish===4900?'Sprint':'Full'
+ $('distance').textContent=g.finish===sprintFinish?'Sprint':'Full'
  $('fill').style.width=r.s/g.finish*100+'%'
  const order=rank(r),place=order.indexOf(r)+1
  if(g.displayAt==null||g.clock>=g.displayAt){
@@ -77,7 +77,7 @@ export function finishDisplay($,r){
  const g=r.gp,order=g.results||rank(r),arrived=r.result==='arrived'
  $('gpEnd').hidden=false
  if(arrived){
-  $('title').textContent=g.position===1?'Victory in '+(g.finish===4900?'Karcham':'Shimla'):'Finished '+['','1st','2nd','3rd','4th','5th','6th'][g.position]
+  $('title').textContent=g.position===1?'Victory in '+(g.finish===sprintFinish?'Rampur':'Shimla'):'Finished '+['','1st','2nd','3rd','4th','5th','6th'][g.position]
   $('desc').textContent=raceClock(r.finishTime)+'   ·   '+levels[g.level]+'   ·   '+(g.traffic?'Civilian traffic':'Clear road')
  }
  const podium=arrived&&g.position<=3?`<div class="gpPodium">${[1,0,2].map(i=>{

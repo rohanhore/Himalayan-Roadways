@@ -1,6 +1,7 @@
 // Race coordinates are metres from Kalpa, measured in the direction of travel.
 // No position boosts. The coaches use the same grade, grip, engine and washes.
-import {limitG,steerCoach,coachContact} from './race-handling.mjs'
+import {homeward} from './journey.mjs'
+import {limitG,steerCoach,coachContact,suspend} from './race-handling.mjs'
 import {surfaceInfo,END} from './road.mjs'
 import {stretches,drag,depthAt,mudPace} from './mud.mjs'
 import {hornStop,meetCoach,rollingPace} from './driving.mjs'
@@ -14,6 +15,14 @@ export const teams=[
  {name:'Himachal Queen',short:'Queen',number:'61',paint:'#b664df',dark:'#452461',trim:'#ffcced',engine:1,bend:1.05,attack:.38},
  {name:'Sutlej Storm',short:'Storm',number:'88',paint:'#13afcc',dark:'#0b475d',trim:'#dcff6c',engine:1.015,bend:1,attack:.84}
 ]
+// Keep the painted boxes and the physics grid in sync. Each coach starts
+// with clear space to both sides, even at the back of the field.
+export const sprintFinish=homeward.km[4]
+// Different cruising speeds leave openings even on a clear straight.
+// A tow can briefly take a bus above its usual cruising pace.
+const cruiseOffset=[0,9,0,6,2,4]
+export const gridOffset=slot=>(5-slot)*11.5
+export const startLine=gridOffset(0)+10
 export const levels=['Easy','Medium','Difficult']
 export const raceClock=t=>Math.floor(t/60)+':'+(Math.floor(t)%60).toString().padStart(2,'0')+'.'+(Math.floor(t*100)%100).toString().padStart(2,'0')
 export const recordKey=gp=>'hr.gp.2.'+[gp.finish,gp.level,+gp.traffic].join('.')
@@ -34,19 +43,23 @@ function proximity(gp,bus){
 }
 export function grid(r,settings){
  const level=clamp(Math.round(+settings.level||0),0,2),traffic=!!settings.traffic
- const finish=settings.long?END:4900
+ const finish=settings.long?END:sprintFinish
  const random=rng(r.seed^0xa9e337)
  const order=[0,1,2,3,4,5]
  for(let i=5;i;i--){let k=Math.floor(random()*(i+1));[order[k],order[i]]=[order[i],order[k]]}
  r.slides=[];r.fleet=[];r.mud=stretches[1];r.id=0
- const gp=r.gp={level,traffic,finish,field:[],touches:new Float64Array(36).fill(-10),bots:[],public:[],nextScan:0,count:3.5,leaderTimes:[],order,settings:{level,traffic,long:finish===END},clock:0,split:null}
+ const gp=r.gp={level,traffic,finish,field:[],touches:new Float64Array(36).fill(-10),alongSince:new Float64Array(36).fill(-1),bots:[],public:[],nextScan:0,count:3.5,leaderTimes:[],order,settings:{level,traffic,long:finish===END},clock:0,split:null}
  for(const [slot,id] of order.entries()){
-  const c=id?{id,v:0,vx:0,turn:0,roll:0,brake:false,delay:.07+random()*.46,team:teams[id],
-   bias:random()*.045-.022,think:0,random:rng(r.seed^Math.imul(id,0xd77491)),mistake:65+random()*81,hesitate:0,until:0,nextFake:0,coverAt:0,reply:0,rank:slot,heading:0,pitch:0}:r
-  c.grid=slot;c.d=slot%2?1.93:-1.93;c.s=32-Math.floor(slot/2)*14-slot%2*4
-  c.lane=laneOf(c);c.draft=c.jostle=c.slip=c.latG=0;c.distAtStart=c.s;c.lastMark=0
+  const c=id?{id,v:0,vx:0,turn:0,roll:0,brake:false,delay:.1+random()*.47,team:teams[id],
+   bias:random()*.045-.022,think:0,random:rng(r.seed^Math.imul(id,0xd77491)),mistake:65+random()*81,hesitate:0,until:0,nextFake:0,coverAt:0,reply:0,rank:slot,heading:0,pitch:0,paired:false,tuckBehind:-1,liftUntil:0,settleUntil:0}:r
+  c.grid=slot;c.d=slot%2?1.93:-1.93;c.s=gridOffset(slot)
+  c.lane=laneOf(c);c.steerAngle=c.draft=c.jostle=c.slip=c.latG=0;c.distAtStart=c.s;c.lastMark=0
   gp.field.push(c)
-  if(id)gp.bots.push(c)
+  if(id){
+   c.cruise=([78,85,92][level]+cruiseOffset[id])/3.6
+   c.cornerLoad=0
+   gp.bots.push(c)
+  }
  }
  if(traffic){
   // The same traffic persists no matter who leads or how far the pack spreads.
@@ -120,11 +133,56 @@ const tactics=[
 ]
 const raceGrip=(t,m)=>surfaceInfo[t][1]*(1-m)+.86*m
 const live=c=>!out(c)
+
+// Measure a *continuous* side-by-side run, before any bus has moved this tick.
+// Forget the timer as soon as either bus clears the other. A new opponent
+// alongside must get its own chance to finish a pass.
+function resolvePairs(g){
+ const now=g.clock
+ for(const b of g.field)b.paired=false
+ for(let i=0;i<g.field.length;i++){
+  const a=g.field[i]
+  for(let j=i+1;j<g.field.length;j++){
+   const b=g.field[j],key=i*6+j
+   if(out(a)||out(b)||abs(a.s-b.s)>10.5||abs(a.d-b.d)<2.45){
+    g.alongSince[key]=-1
+    continue
+   }
+   a.paired=b.paired=true
+   if(g.alongSince[key]<0)g.alongSince[key]=now
+   if(a.liftUntil>now||b.liftUntil>now||min(a.v,b.v)<6)continue
+   const pressure=g.field.some(c=>c!==a&&c!==b&&!out(c)&&c.s<max(a.s,b.s)&&c.s>min(a.s,b.s)-42)
+   const wait=(pressure?2.65:4.45)+g.level*.24
+   if(now-g.alongSince[key]<wait)continue
+   // Respect momentum. In a near tie, the bus with space ahead of it
+   // can clear the other first. Never apply inputs to the player's bus.
+   const advantage=c=>{
+    let run=24
+    for(const other of g.field)if(other!==c&&!out(other)&&other.s>c.s&&abs(other.d-c.d)<2.6)run=min(run,other.s-c.s)
+    return c.s+1.65*c.v+.45*run
+   }
+   // After a long dead heat at the front of a queue only the AI can
+   // choose to disengage. Require the player to draw level first.
+   const tied=pressure&&now-g.alongSince[key]>8&&abs(a.s-b.s)<2&&abs(a.v-b.v)<.85
+   const giveRoom=tied&&(!a.id||!b.id)
+   const lift=giveRoom?(a.id?a:b):(advantage(a)>advantage(b)?b:a)
+   const through=lift===a?b:a
+   if(!lift.id||through.v-lift.v>2.25)continue
+   // The human decides when to back off. Only give up a move against
+   // the human once they have earned overlap or both are impeding a queue.
+   if(!giveRoom&&!through.id&&through.s<lift.s+(pressure?1.3:3.8))continue
+   lift.tuckBehind=through.id
+   lift.liftUntil=now+5.3
+   lift.settleUntil=now+7.3
+   lift.think=0
+  }
+ }
+}
 function plan(r,b){
  const g=r.gp,l=g.level,p=b.team,style=tactics[b.id],rand=b.random
  b.think=[.182,.12,.075][l]+.032*rand()
  const own=laneOf(b),tick=g.clock,s=b.s
- const skill=[.66,.83,.962][l],caution=b.id===4?.02:0
+ const skill=[.625,.77,.91][l],caution=b.id===4?.02:0
  let goal=29.17,apex=0,peak=0,peakAt=0
  const brake=style.braking*[.64,.84,1][l]
  // Evaluate braking distance to each point on the road. A single speed
@@ -133,7 +191,7 @@ function plan(r,b){
   const u=s+span,k=r.curve(u),bend=abs(k)
   if(span<=63&&bend>peak){peak=bend;peakAt=span;apex=sign(k)}
   const grip=raceGrip(r.path.road.roadKind(END-u),depthAt(r.mud,u))
-  const reserve=clamp((skill+caution+b.bias)*(.98+.32*(p.bend-1)),.59,.976)
+  const reserve=clamp((skill+caution+b.bias)*(.986+.32*(p.bend-1)),.59,.976)
   const v2=limitG(grip)*reserve/max(.001,bend)
   goal=min(goal,sqrt(v2+2*brake*max(0,span-b.v*(.58-l*.14))))
  }
@@ -142,7 +200,7 @@ function plan(r,b){
  const ready=abs(local)>.004||peakAt<19
  const bendAhead=peak>.006&&peakAt<59
  const desired=apex*(ready?1:-1)
- b.goal=min(goal,mudPace(r.mud,s,1,12.2+l*1.22),29.17)
+ b.goal=min(goal,mudPace(r.mud,s,1,12.2+l*1.22),b.cruise+b.draft*1.12,29.17)
  if(tick>b.mistake){
   b.hesitate=tick+(.7+rand()*2.5)*(b.id===4?.54:b.id===3?1.3:1)
   b.mistake=tick+32+51*l+rand()*47
@@ -191,6 +249,7 @@ function plan(r,b){
  const choose=(x,kind,time)=>{
   b.intent=kind;b.until=tick+time;b.line=x;b.lane=sign(x)||own;aim=x
  }
+ const settling=b.settleUntil>tick
  if(along){
   // Hold an established line even against a late move by the other bus.
   const side=b.d>along.d?1:-1
@@ -204,10 +263,18 @@ function plan(r,b){
   }
   freeHand()
   choose(hold,'alongside',.38)
+ }else if(settling&&!threat){
+  freeHand()
+  choose(own>0&&clear(-1.88)?-1.88:own*1.88,'recover',.26)
  }else if(threat&&b.d>-.4&&clear(-1.98)){
   freeHand();choose(-1.98,'return',1.08)
  }else{
   if(b.target&&(!live(b.target)||b.target.s-s>61||b.target.s<s-9.5))freeHand()
+  // Complete a pass from the other lane before resuming the racing line.
+  // Otherwise a small positive lead gets lost to an early return to the left.
+  if(b.intent==='pass'&&b.target&&b.target.s>s+9.5&&b.target.s<s+26&&
+     !threat&&abs(b.d-b.target.d)>2.55&&b.v>b.target.v+.22&&clear(aim,b.target))
+   b.until=max(b.until,tick+.65)
   if(b.target&&tick<b.until&&b.intent==='pass'){
    const gap=b.target.s-s
    const cover=b.target.d+(b.target.vx||0)*.52
@@ -226,7 +293,9 @@ function plan(r,b){
   }else if(tick>=b.until||lead&&lead.s-s<24&&b.intent==='line'){
    freeHand()
    const gap=lead?lead.s-s:Infinity
-   const hunt=lead&&gap<38+aggressiveness*13&&
+   // Do not start a second row of overtakers behind a filled gap.
+   const roomAhead=lead&&!cars.some(({c,ds})=>c!==lead&&ds>gap-10&&ds<gap+21&&abs(c.d-lead.d)>2.4&&c.v<=lead.v+1.2)
+   const hunt=lead&&gap<38+aggressiveness*13&&roomAhead&&
     (lead.v<b.goal+.55||lead.v<b.v||counter||lead.dir===1)
    if(hunt){
     const prediction=clamp(lead.d+(lead.vx||0)*.67,-2.9,2.9)
@@ -238,7 +307,7 @@ function plan(r,b){
     }
     const closing=max(0,b.v-lead.v)
     const launch=style.follow+closing*1.8+(counter?7:0)+(inside===sign(pass)&&bendAhead?11:0)
-    if(pass&&(gap<launch||lead.dir===1||b.v<8||gap<25&&closing<.5)){
+    if(pass&&(gap<launch||lead.dir===1||b.v<8||gap<24&&closing<.5)){
      b.target=lead;b.switchAt=tick+.34
      choose(pass,'pass',2.7)
     }else if(pass&&gap<34&&gap>21&&l&&b.v>12&&!lead.dir&&tick>b.nextFake&&rand()<style.feint*(l===2?.88:.33)){
@@ -257,9 +326,11 @@ function plan(r,b){
     // available on blind bends and when the pack is already side by side.
     const strength=style.line*[.25,.78,1][l]
     const width=1.82+.54*strength
-    const preferred=bendAhead&&l!==0?desired:own
+    const busy=cars.some(({ds})=>ds>-42&&ds<48)
+    const queueSide=lead&&abs(lead.d)>1.1?laneOf(lead):-1
+    const preferred=busy?queueSide:(bendAhead&&l!==0?desired:own)
     const side=clear(preferred*width)&&!threat?preferred:own
-    const line=side*(bendAhead?width:1.79)
+    const line=busy?side*1.89+(bendAhead?desired*.34:0):side*(bendAhead?width:1.79)
     choose(threat&&clear(-1.94)?-1.94:line,'line',.29)
    }
   }
@@ -274,12 +345,16 @@ function driveRival(r,b,dt){
  if((b.think-=dt)<=0)plan(r,b)
  const u=END-b.s,type=r.path.road.roadKind(u),mud=depthAt(r.mud,b.s)
  const grip=raceGrip(type,mud),turn=r.curve(b.s),v=b.v
- let aim=b.line,cap=b.goal
+ let aim=b.line,cap=b.goal,lift=Infinity
  for(const c of g.field){
   if(c===b||out(c))continue
   const gap=c.s-b.s,dd=abs(c.d-b.d)
+  if(b.tuckBehind===c.id&&g.clock<b.liftUntil){
+   if(gap>15||gap< -10){b.tuckBehind=-1;b.liftUntil=0}
+   else if(dd>2.42)lift=max(6,c.v-min(4.25,(16-gap)*.72))
+  }
   if(gap>0&&gap<57&&dd<2.61){
-   const room=c===b.target&&b.intent==='pass'?10.62:11.65
+   const room=c===b.target&&b.intent==='pass'?11.4:12+min(1,v/16)*(b.paired?8:5)
    cap=min(cap,max(0,c.v+(gap-room)*.93))
   }
  }
@@ -291,12 +366,16 @@ function driveRival(r,b,dt){
     if(gap<65)aim=min(aim,-1.56)
     cap=min(cap,max(3.2,5+(gap-25)*.32))
    }
-  }else if(gap>0&&abs(b.d-c.d)<2.55)cap=min(cap,max(0,c.v+(gap-12)*.67))
+  }else if(gap>0&&abs(b.d-c.d)<2.55)cap=min(cap,max(0,c.v+(gap-10)*.75))
  }
  const motorForce=motor(v,grip,-route(u).grade,turn,b.draft)
- const accel=motorForce+(b.team.engine-1)*2.4-drag(v,mud)
- b.brake=cap<v-.58
- const demand=(cap-v)*3.15
+ const load=ease(.005,.02,abs(turn))
+ b.cornerLoad+=(load-b.cornerLoad)*(1-Math.exp(-dt*(load>b.cornerLoad?7:.73)))
+ const power=motorForce+(b.team.engine-1)*6
+ const accel=power-max(0,power)*b.cornerLoad*(.19-.035*g.level)-drag(v,mud)
+ b.brake=min(lift,cap)<v-.58
+ // Ease out of an inconclusive move. Preserve full braking for traffic.
+ const demand=min((cap-v)*3.15,max(-3.2,(lift-v)*2.15))
  const a=clamp(min(demand,accel),-8.5*grip,5.6)
  b.v=clamp(v+dt*a,0,29.17)
  const k=r.curve(b.s+v*dt*.5),rate=clamp(1-b.d*k,.89,1.11)
@@ -322,8 +401,7 @@ function driveRival(r,b,dt){
    if(b.heading*side>0)b.heading=b.vx=0
   }
  }else if(abs(b.d)<width-.44)b.rail=0
- b.roll+=clamp(dt*5)*(clamp(b.latG*.012+b.turn*.085,-.09,.09)-b.roll)
- b.pitch+=clamp(dt*7)*(clamp(a*.006,-.052,.021)-b.pitch)
+ suspend(b,(b.v-v)/dt,dt)
  b.jostle*=Math.exp(-dt*6.5)
  b.s+=dt*b.v*Math.cos(b.heading)/rate
 }
@@ -357,6 +435,10 @@ export function raceBegin(r,dt){
  g.clock+=dt;g.dt=dt;r.started=true;r.lane=laneOf(r)
  r.draft=proximity(g,r)
  if(g.traffic)civilians(r,dt)
+ if(g.clock>=(g.pairScan||0)){
+  resolvePairs(g)
+  g.pairScan=g.clock+.1
+ }
  for(const b of g.bots)driveRival(r,b,dt)
  return true
 }
@@ -405,7 +487,7 @@ function classify(r){
  const field=g.field.map(c=>c===r?sim:{...c})
  const bots=field.filter(c=>c!==sim)
  for(const b of bots)b.target=null,b.until=0,b.think=0
- sim.gp={...g,touches:g.touches.slice(),classifying:true,field,bots,public:g.public.map(c=>({...c})),nextScan:0,leaderTimes:[...g.leaderTimes]}
+ sim.gp={...g,touches:g.touches.slice(),alongSince:g.alongSince.slice(),classifying:true,field,bots,public:g.public.map(c=>({...c})),nextScan:0,leaderTimes:[...g.leaderTimes]}
  const budget=40+max(0,...bots.filter(c=>!out(c)).map(c=>(g.finish-c.s)/5))
  for(let t=0;t<budget&&!bots.every(out);t+=.06){
   raceBegin(sim,.06)

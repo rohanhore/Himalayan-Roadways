@@ -2,12 +2,37 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 globalThis.ASSETS={track:fs.readFileSync('track.bin').toString('base64')}
 const {Run,curvature,clamp,size,loose}=await import('./drive.mjs')
-const {entry,queues,share,offer,accept,standings,boardingSpeed,inBay,rivalContact,formats,moveStar,rivalLabel,accounts,sabotage,preference,quote}=await import('./contest.mjs')
+const {entry,queues,share,offer,accept,standings,boardingSpeed,inBay,rivalContact,formats,moveStar,rivalLabel,accounts,sabotage,preference,quote,dispatch}=await import('./contest.mjs')
 
 const race=(format='sprint')=>{
  const cup=entry(format)
  return new Run(cup.legs[0][0],false,false,null,42,cup)
 }
+assert.deepEqual(Object.keys(formats),['sprint','full'])
+assert.deepEqual(entry('sprint').legs,[[0,1],[3000,2],[6000,3]])
+for(let seed=1;seed<=256;seed++){
+ const r=new Run(0,false,false,null,Math.imul(seed,85600619),entry('sprint'))
+ for(const [i,[start,stop]] of r.cup.legs.entries()){
+  if(i){r.cup.rounds.push({margin:0});dispatch(r)}
+  assert.equal(r.s,start);assert.equal(r.v,0)
+  assert.equal(r.next,[3000,6000,10000][i])
+  assert.equal(r.rival.stop,stop)
+  assert.equal(r.pickups.length,2)
+  assert(r.pickups[1].s-r.pickups[0].s>900)
+  assert.equal(r.pickups.filter(g=>!g.suspect).length,1)
+  for(const g of r.pickups){
+   assert(g.s-start>300&&r.next-g.s>300)
+   assert(!r.slides.some(h=>Math.abs(h.s-g.s)<218))
+   assert(!r.mud.some(([a,b])=>g.s>a-70&&g.s<b+95))
+   if(!g.suspect)assert(!g.trap)
+  }
+  if(!i){
+   assert(!r.pickups[0].suspect&&r.pickups[1].trap)
+   assert.deepEqual(r.pickups,r.retry().pickups)
+  }
+ }
+}
+console.log('Continuous 10 km service and six pickup locations across 256 departures passed')
 const dt=1/90
 function arrive(r,miss=false){
  r.started=true;r.d=-2;r.s=r.next-(miss?.01:12);r.v=miss?16:2
@@ -26,18 +51,18 @@ function arrive(r,miss=false){
  r.d=-2;r.s-=.01;assert(!inBay(r))
 }
 {
- const r=race('trial')
+ const r=race('sprint')
  r.s=r.rival.s-9.1;r.v=20
  rivalContact(r);assert.equal(r.hp,90)
  r.s=r.rival.s-9.1;r.v=20
  rivalContact(r);assert.equal(r.hp,90)
  const t=r.retry()
- assert.equal(t.hp,100);assert.equal(t.cup.rounds.length,0);assert.equal(t.s,2600)
+ assert.equal(t.hp,100);assert.equal(t.cup.rounds.length,0);assert.equal(t.s,0)
  arrive(t,true)
  assert.equal(t.cup.you,0);assert.equal(t.cup.star,15);assert(t.cup.rounds[0].miss)
  for(let i=0;i<90;i++)t.tick({up:true},dt)
  assert.equal(t.cup.rounds.length,1)
- assert.equal(t.retry().cup.star,0)
+ assert.equal(t.retry().cup.star,15)
 }
 // The closed road isolates side clearance, response time and abort decisions.
 function duel(distance){
@@ -90,7 +115,7 @@ function duel(distance){
  assert.equal(r.hp,100);assert.equal(r.hits,0)
 }
 for(const lag of [1.51,1.5,1.01,1,.01,0]){
- const r=race('trial'),x=r.rival
+ const r=race('sprint'),x=r.rival
  r.started=true;r.fleet=[];r.s=r.next-16;r.v=2
  Object.assign(x,{arrived:true,time:5,arrival:5+dt-lag,s:r.next-40,v:0})
  assert.equal(accounts(r,true)[1].tickets,9)
@@ -99,17 +124,17 @@ for(const lag of [1.51,1.5,1.01,1,.01,0]){
  assert.equal(accounts(r,true)[1].tickets,9)
 }
 for(const distance of [3,13]){
- const r=race('trial'),x=r.rival
+ const r=race('sprint'),x=r.rival
  r.started=true;r.fleet=[];r.s=r.next-15;r.v=1
  Object.assign(x,{s:r.next-42-distance,v:4})
  r.tick({},dt)
  assert(r.boarding)
  const original=r.elapsed
  for(let i=0;i<150;i++)r.tick({},dt)
- assert.equal(r.result,'arrived')
+ assert(r.pending)
  const lap=r.cup.rounds[0]
  assert.equal(lap.first,true);assert.equal(lap.close,distance===3)
- assert.equal(lap.you,distance===3?6:9)
+ assert.equal(lap.you,distance===3?6:7)
  assert.equal(r.elapsed,original)
  assert.equal(r.cup.rounds.length,1)
 }
@@ -157,7 +182,7 @@ for(const distance of [3,13]){
  assert(r.resolve('skip'));assert.equal(r.rival.hold,row.margin)
  assert.equal(r.rival.s,r.s);assert(r.rival.standby)
  assert.equal(accounts(r)[0].net,start)
- assert.equal(r.s,9380)
+ assert.equal(r.s,3000)
  const retry=r.retry()
  assert(retry.pending);assert.equal(retry.cup.bill,0)
  // A 12-second arrival advantage survives a repair but not a meal and repair.
@@ -228,12 +253,11 @@ for(const distance of [3,13]){
 console.log('Stops, collisions, accounting, traps, retries and departure order passed')
 const cases=[]
 const extended=process.argv.includes('--balance')
-for(const f of ['trial','sprint','full'])for(const h of ['skip','locals','all'])for(const seed of extended?[42,1009]:[42]){
+for(const f of ['sprint','full'])for(const h of ['skip','locals','all'])for(const seed of extended?[42,1009]:[42]){
  if(!extended&&f==='full'&&h==='skip')continue
  cases.push([f,24,130,h,seed])
 }
 for(const [format,speedBase,roomBase,win,seed=42] of cases){
- const cautious=format==='full'
  const c=entry(format)
  const r=new Run(c.legs[0][0],false,false,null,seed,c)
  let fastMetres=0,allMetres=0,sabotaged=0,blocks=0,attacks=0,rebounds=0,wasAhead=false,previous=0
@@ -243,29 +267,7 @@ for(const [format,speedBase,roomBase,win,seed=42] of cases){
  for(let i=0;i<210000&&!r.result;i++){
   const x=r.rival
   assert(x.v<=70/3.6+.001)
-  if(!cautious&&i%9===0){
-   const lead=[...r.fleet,...(x.arrived||x.standby?[]:[{...x,id:-1,dir:1}])].filter(c=>c.dir===1&&c.s>r.s-12).sort((a,b)=>a.s-b.s)[0]
-   const opp=r.fleet.filter(c=>c.dir<0&&c.s>=r.s-9).sort((a,b)=>a.s-b.s)[0]
-   let dist=lead?lead.s-r.s:Infinity,oppDist=opp?opp.s-r.s:Infinity
-   const left=r.next-r.s
-   if(dist>64||left<55)passing=false
-   const room=cautious&&lead?.id===-1?roomBase+19:roomBase
-   if(left>88&&dist<(cautious?59:58)&&dist>9&&(oppDist>room)&&(r.v>(cautious?9:7))){if(r.elapsed-r.lastTap>=11)r.horn();passing=true}
-   if(dist<-10||lead?.id===-1&&(oppDist<60||oppDist<93&&dist>9))passing=false
-   const slide=r.hazard&&r.hazard.kind!=='gravel'?r.hazard.s-r.s:Infinity
-   const bypass=slide<83&&slide> -19
-   if(x.defend>0&&x.s-r.s>12)counter=true
-   if(x.s<r.s-12||x.defend<=0&&x.d<.1||x.s-r.s>30)counter=false
-   const lane=bypass?1.89:counter?-2.12:passing?(lead?.id===-1?1.24:.29):-1.85
-   const speed=Math.max(12,Math.min(25,28-430*Math.abs(curvature(r.s+10))))
-   let target=bypass?14:dist<27&&dist>0&&!passing&&(!counter||lead?.id!==-1)?Math.min(speed,lead.v+(dist-(cautious?17:15))*.56):speed
-   if(!passing&&dist<55&&dist>8&&lead?.id!==-1&&oppDist>100&&r.v>10){if(r.elapsed-r.lastTap>=11)r.horn()}
-   if(loose(r.hazard)&&r.hazard.s-r.s> -7&&r.hazard.s-r.s<56)target=Math.min(10.9,target)
-   const yaw=clamp((lane-r.d)/Math.max(7,r.v*.41),-.15,.15)
-   const desiredSteer=(yaw-r.heading)*7.5+.82*curvature(r.s+.14*r.v)*r.v
-   input={left:desiredSteer<-.07,right:desiredSteer>.07,up:r.v<target+.18,down:r.v>target+1.1,space:left<=r.v*r.v/24+21 && (r.d<-.55||r.v>6)}
-  }
-  if(cautious&&i%6===0){
+  if(i%6===0){
    const left=r.next-r.s,gap=x.s-r.s
    const cars=r.fleet.filter(c=>c.dir>0&&c.s-r.s> -12).sort((a,b)=>a.s-b.s)
    const opp=r.fleet.filter(c=>c.dir<0&&c.s-r.s> -11).sort((a,b)=>a.s-b.s)[0]
@@ -328,7 +330,7 @@ for(const [format,speedBase,roomBase,win,seed=42] of cases){
      overlaps++
     }
   }
-  if(r.pending){wasAhead=false;counter=false;r.resolve(r.hp<(cautious?55:20)?'repair':'skip');passing=false}
+  if(r.pending){wasAhead=false;counter=false;r.resolve(r.hp<55?'repair':'skip');passing=false}
  }
 
  const [me,other]=accounts(r)
@@ -341,7 +343,7 @@ for(const [format,speedBase,roomBase,win,seed=42] of cases){
   assert.equal(r.cup.rounds.length,r.cup.legs.length)
   assert.equal(me.tickets+other.tickets-me.road,c.legs.reduce((sum,[,stop])=>sum+queues[stop],0))
   assert.equal(standings(r),format==='sprint'&&win!=='locals'?-1:1)
-  if(win==='all'&&format!=='trial')assert(r.cup.delays>0)
+  if(win==='all')assert(r.cup.delays>0)
  }
  console.log(format,seed,win,r.result,me.rep,other.rep,'extra',me.road,'delays',r.cup.delays,'overlap',overlaps,'50+ km/h %',pct)
 }

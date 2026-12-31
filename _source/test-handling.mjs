@@ -1,6 +1,6 @@
 import fs from 'node:fs'
 import assert from 'node:assert/strict'
-import {steerCoach,coachContact} from './race-handling.mjs'
+import {steerCoach,coachContact,limitG,suspend} from './race-handling.mjs'
 
 globalThis.ASSETS={track:fs.readFileSync('track.bin').toString('base64'),overnight:{track:fs.readFileSync('overnight/track.bin').toString('base64')}}
 const {Run,selectTerrain}=await import('./drive.mjs')
@@ -17,6 +17,40 @@ assert(bend(26).angle<0 && bend(26).v<26)
 assert(bend(26,.75).angle<bend(26).angle)
 assert(bend(26,1,1).angle<bend(26).angle)
 
+// Positive and negative turn requests share the same smooth response.
+// Increased steering near the limit still has a small, continuous effect.
+for(const side of [-1,1])for(const grip of [.72,.86,1]){
+ const max=limitG(grip)
+ let previous=0
+ for(let i=0;i<=180;i++){
+  const c={heading:0,v:25,slip:0}
+  steerCoach(c,25,side*i*max/2500,0,grip,0,1/90)
+  const load=c.latG*side/max
+  assert(load>=previous&&load<1&&load-previous<=.010001)
+  if(i<=75)assert(Math.abs(load-i/100)<1e-9)
+  if(i>75)assert(load>previous)
+  previous=load
+ }
+}
+function body(hz){
+ const c={roll:0,pitch:0,latG:5,jostle:0}
+ for(let i=0;i<hz/3;i++){
+  let before=c.roll
+  suspend(c,-4,1/hz)
+  assert(c.roll>before&&c.roll<.06&&c.pitch<0)
+ }
+ return c.roll
+}
+assert(Math.abs(body(30)-body(120))<1e-8)
+for(const level of [0,1,2]){
+ const r=start(280,level,false)
+ const speeds=r.gp.bots.map(c=>Math.round(c.cruise*3.6))
+ assert.equal(Math.min(...speeds),[78,85,92][level])
+ assert.equal(Math.max(...speeds),[87,94,101][level])
+ assert.equal(new Set(speeds).size,5)
+ assert.equal(r.gp.finish,11000)
+ assert.deepEqual(r.gp.order,r.retry().gp.order)
+}
 // The same contacts from both seats, including a sustained squeeze.
 for(const playingFront of [true,false]){
  const r=start(34,1,false),b=r.gp.bots[0]

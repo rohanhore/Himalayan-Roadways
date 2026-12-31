@@ -23,7 +23,7 @@ export function raceMenu($,start,radio){
  dispatch.onclose=()=>radio.sync()
  $('goWars').onclick=()=>{dispatch.close();start(format)}
  dispatch.addEventListener('keydown',e=>{
-  const value={Digit1:'trial',Digit2:'sprint',Digit3:'full'}[e.code]
+  const value={Digit1:'sprint',Digit2:'full'}[e.code]
   if(value){e.preventDefault();choose(value);$('goWars').focus()}
  })
 }

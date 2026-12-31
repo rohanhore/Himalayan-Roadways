@@ -263,9 +263,8 @@
  <div class="panels" id="warPanels"></div>
  <div class="routeBox">
   <div id="formats" role="group" aria-label="Route">
-   <button data-format="trial" aria-pressed="false"><span>1</span><b>Kufri practice<small>One stand · No traps</small></b><em>400 m</em></button>
-   <button data-format="sprint" aria-pressed="true"><span>2</span><b>Three-stop sprint<small>Kufri · Rampur · Kalpa</small></b><em>1.57 km</em></button>
-   <button data-format="full" aria-pressed="false"><span>3</span><b>Full route<small>Shimla to Kalpa · Seven stops</small></b><em>21 km</em></button>
+   <button data-format="sprint" aria-pressed="true"><span>1</span><b>Short service<small>Kufri · Narkanda · Rampur</small></b><em>10 km</em></button>
+   <button data-format="full" aria-pressed="false"><span>2</span><b>Full service<small>Shimla to Kalpa · Seven stops</small></b><em>21 km</em></button>
   </div>
   <div class="depart"><div id="warBrief" aria-live="polite"><b id="headStart"></b><span id="rivalPlan"></span></div>
   <button id="goWars" class="primary" autofocus>Start race <svg viewBox="0 0 22 22"><path d="M3 11h16m-7-7 7 7-7 7"/></svg></button></div>

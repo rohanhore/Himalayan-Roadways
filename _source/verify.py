@@ -2,7 +2,7 @@ from pathlib import Path
 import re,base64,json
 import sys
 offline='--offline' in sys.argv
-html=Path('../Himalayan-Roadways-V8.6.html' if offline else '../index.html').read_text()
+html=Path('../Himalayan-Roadways-V8.8.html' if offline else '../index.html').read_text()
 assert 'Test local queue' not in html and 'Render cut' not in html and 'KalpaFrames' not in html and 'QA impact' not in html and 'QA service' not in html
 assert not re.search('<(?:script|link|img|audio|video) [^>]*(?:src|href)=',html)
 overnight=json.loads(html.split('const ASSETS=')[1].split(';\n')[0])['overnight']

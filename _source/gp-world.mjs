@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {Batch,surface,decal} from './mesh.mjs'
 import {vehicle} from './vehicle.mjs'
-import {teams} from './grand-prix.mjs'
+import {teams,gridOffset,startLine,sprintFinish} from './grand-prix.mjs'
 import {at,route} from './drive.mjs'
 import {reaction} from './driving.mjs'
 
@@ -58,11 +58,11 @@ function tape(parent,start){
 export function createGrid(scene){
  const root=new T.Group(),fleet=[],unused=[]
  scene.add(root)
- const start=gantry(root,true),finish=gantry(root,false),short=tape(root,4900),long=tape(root,21000)
- tape(root,42)
+ const start=gantry(root,true),finish=gantry(root,false),short=tape(root,sprintFinish),long=tape(root,21000)
+ tape(root,startLine)
  const pad=new Batch()
  for(let slot=0;slot<6;slot++){
-  const u=21000-(32-14*Math.floor(slot/2)-slot%2*4),d=slot%2?-1.93:1.93
+  const u=21000-gridOffset(slot),d=slot%2?-1.93:1.93
   for(const z of [-5.1,5.1]){
    pad.box(...at(u+z,d,.057),2.97,.024,.136,0xece7df,-route(u+z).a)
    for(const x of [-1.43,1.43])pad.box(...at(u+z*.88,d+x,.058),.11,.024,1.25,0xf5b652,-route(u).a)
@@ -79,7 +79,7 @@ export function createGrid(scene){
   const g=r.gp
   root.visible=!!g&&!home
   if(!root.visible)return
-  start(42,r);finish(g.finish,r)
+  start(startLine,r);finish(g.finish,r)
   long.visible=g.finish===21000;short.visible=!long.visible
   for(const b of g.bots){
    const m=fleet[b.id-1],s=b.s+(b.runout||0)
@@ -88,7 +88,7 @@ export function createGrid(scene){
    let d=b.d,dist=s
    if(b.dnf){dist+=b.age*b.v*.61;d+=b.side*b.age*7.5}
    const signal=b.lane*d<1.5&&Math.floor(r.elapsed*4)%2===0?b.lane:0
-   m.move(21000-dist,-d,Math.PI+b.turn,b.brake,signal,b.roll,b.pitch+b.jostle,true)
+   m.move(21000-dist,-d,Math.PI+b.turn,b.brake,signal,b.roll,b.pitch,true,false,b.steerAngle)
    if(b.dnf){m.group.position.y-=6*b.age*b.age;m.group.rotation.z-=b.side*b.age*1.8}
   }
   for(const p of unused)p.group.visible=false

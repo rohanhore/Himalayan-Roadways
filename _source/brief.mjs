@@ -14,9 +14,9 @@ const guides={
  grandPrix:{
   title:'Pahaadi Grand Prix',action:'Join the grid',
   story:['Kalpa, 04:45. Five rival drivers have lined up outside the depot. Sultaj Star is already revving. Your old Himalayan Roadways bus has one last race in it.'],
-  objective:['Cross the chequered line first. Choose a sprint to *Karcham* or take the full road to *Shimla*.','Tuck in behind a rival to build speed. Pull out before you touch its bumper or you’ll give it a push.'],
-  guide:[controls,'Brake before a bend, turn in and accelerate on the way out. Squealing tyres mean you’re losing grip. Press [B] to look behind.','[H] sounds the horn. Rivals ignore it. Repeated blasts cost reputation. At zero the police stop you.'],
-  rules:['No stops, landslides or HP loss. Rubbing sides slows both buses. Expect less grip on mud and gravel.','Avoid broken rails. A fall ends your race. You can switch the rear-view mirror off when paused.']
+  objective:['Cross the chequered line first. Race 11 km to *Rampur* or 21 km to *Shimla*.','Tuck in behind a rival to build speed. Pull out before you touch its bumper or you’ll give it a push.'],
+  guide:[controls,'Brake on the straight. Ease off as you turn, then accelerate as the road opens out. If the tyres squeal, ease off the throttle. Hold [B] to look back.','[H] sounds the horn. Rivals ignore it. Repeated blasts cost reputation. At zero the police stop you.'],
+  rules:['No stops, landslides or HP loss. Rubbing sides slows both buses. Expect less grip on mud and gravel.','A fall ends your race. [R] restarts the same grid. Choose *Race again* for a fresh draw.']
  },
  drive:{
   title:'Scenic Drive',action:'Start driving',
@@ -51,9 +51,9 @@ const guides={
  },
  wars:{
   story:['Your family has run this bus for three generations. Today your regulars are lining up for Sultaj Star’s shiny new coach.','Star’s local backers play dirty. Watch for roadblocks and passengers paid to start a fight.'],
-  objective:['Finish with *more reputation* than Star. Each rider adds *5 points*. Cash breaks a tie.','Arrive within '+preference+' second of Star and most riders choose the newer bus. Pick up people between stops to catch up.'],
-  guide:[controls,passing,'At a stand, slow to *12 km/h or less* in the yellow lane on the left. Boarding is automatic.','On the full route, mud slows both buses. Keep a steady throttle.'],
-  rules:['Press [P] or tap an offer to pick up roadside riders. Bags are a good sign. A planted rider can cost *30 seconds*.','Each rider pays ₹100 at a stand or ₹150 roadside. A crash costs 10 HP and 5 reputation for each bus involved. Pay only for repairs.','Both buses lose 3 rep above these speeds in km/h. Landslides *35*, gravel *45*, ruts *55*, patches *65*. Above 45 on a slide, you tip over.']
+  objective:['Finish with *more reputation* than Star. Each rider adds *5 points*. Cash breaks a tie.','Arrive within '+preference+' second of Star and most riders choose the newer bus. The later you arrive, the fewer people wait.'],
+  guide:[controls,'Press [H] once to sound the horn. Repeated calls are ignored. After the third blast in eight seconds, each extra blast costs 2 of 20 points. At zero, police stop you.','Enter the yellow lane on the left at *12 km/h or less* to board. Mud slows both buses.'],
+  rules:['Press [P] or tap to board roadside riders. Look for bags. A planted rider costs *30 seconds*.','Each rider pays ₹100 at a stand or ₹150 roadside. A crash costs 10 HP and 5 reputation for each bus involved. Pay only for repairs.','Both buses lose 3 rep above these speeds in km/h. Landslides *35*, gravel *45*, ruts *55*, patches *65*. Above 45 on a slide, you tip over.']
  }
 }
 guides.rideBack={...guides.ride,action:'Ride to Shimla',
@@ -122,6 +122,8 @@ function panels(parent,mode){
   for(const row of rows){
    const p=document.createElement('p')
    const line=touchDevice()?row.replace(controls,'Keep left. Slide your left thumb sideways to steer. Hold *Drive* or *Brake* with your right thumb.')
+    .replace('Hold [B] to look back.','Hold *Rear view* to look back.')
+    .replace('[R] restarts the same grid.','Restart from pause to keep your grid.')
     .replace('Press [B] to look behind.','Hold *Rear view* to look behind.').replace('[H] sounds the horn.','Tap *Horn* to ask civilian drivers for room.')
     .replace('Press [H] once to sound the horn','Tap *Horn* once').replace('Press [E] or tap a prompt','Tap a prompt').replace('Press [Esc] to pause','Tap pause at the top right').replace('Press [J]','Tap the radio').replace('Press [C] twice','Tap the camera twice')
     .replace('Press [C] to change cameras. Two presses','Tap the camera to switch views. Two taps')
@@ -138,9 +140,9 @@ function panels(parent,mode){
 }
 function countdown(n){return Math.floor(n/60)+':'+String(Math.ceil(n)%60).padStart(2,'0')}
 export function raceDetails($,format){
- const {lead,legs}=formats[format],w=entry(format)
+ const {lead}=formats[format],w=entry(format)
  $('headStart').textContent='Reputation  ·  You '+w.initial+'  /  Star '+w.other
- $('rivalPlan').textContent='Star starts '+lead+' m ahead. '+(legs.length===1?'Press P to try a safe pickup.':'Your lead carries over. Meals and repairs eat into it.')
+ $('rivalPlan').textContent='Star leaves Shimla '+lead+' m ahead. Your lead carries over. Meals and repairs cost time.'
 }
 export function briefings($,begin,departures){
  const d=$('brief')

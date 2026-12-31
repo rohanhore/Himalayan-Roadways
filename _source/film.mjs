@@ -17,7 +17,7 @@ export function tests({startCup,page,begin,change,run,step,render}){
   step(1.6)
  })
  item('QA bill',()=>{
-  startCup('trial')
+  startCup('sprint')
   const r=run()
   Object.assign(r,{s:r.next-15,started:true,d:-1.81,v:1,hp:55,fleet:[]})
   step(.12)

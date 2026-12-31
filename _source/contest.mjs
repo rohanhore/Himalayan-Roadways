@@ -7,9 +7,8 @@ import {curvature,size,rng} from './drive.mjs'
 export const bay=42, boardingSpeed=12/3.6
 export const queues=[0,15,13,21,11,17,19,17]
 export const formats={
- sprint:{label:'Three-stop sprint',lead:24,launch:14,legs:[[2550,1],[9380,3],[20500,7]]},
- full:{label:'Full route',lead:40,launch:6,legs:km.slice(0,7).map((s,i)=>[s,i+1])},
- trial:{label:'Kufri practice',lead:20,launch:14,legs:[[2600,1]]}
+ sprint:{label:'Short service',lead:24,launch:6,legs:km.slice(0,3).map((s,i)=>[s,i+1])},
+ full:{label:'Full service',lead:40,launch:6,legs:km.slice(0,7).map((s,i)=>[s,i+1])}
 }
 export const fare=100,partCost=20,visitFee=300,preference=1
 export const damage=hp=>Math.max(0,100-hp)*partCost
@@ -33,7 +32,9 @@ export function standings(r){
 export function share(r,clear,late=0){
  const c=r.cup,[you,star]=accounts(r)
  // Reputation changes what a clear lead is worth. A close call always favours Star.
- const fraction=clear?(c.format==='trial'?.60:you.rep>=star.rep?.56:.46):c.format==='full'?.35:.41
+ const fraction=clear?(you.rep>=star.rep?.56:.46):c.format==='full'?.35:.41
+ // Fewer passengers wait out a disruption on the short service.
+ if(c.format==='sprint'&&late>8)return Math.round(queues[r.rival.stop]*(late>30?.12:late>16?.2:.32))
  return Math.round(queues[r.rival.stop]*(late>30?.22:late>16?.30:fraction))
 }
 export function service(r,fix){
@@ -49,7 +50,7 @@ export function service(r,fix){
 export const copyCup=c=>c?{...c,rounds:c.rounds.slice()}:null
 export function entry(format){
  const legs=formats[format].legs
- return {format,legs,initial:30,other:format==='full'?60:format==='sprint'?45:35,road:0,loss:0,starLoss:0,groups:0,delays:0,you:0,star:0,bill:0,starBill:0,visits:0,starVisits:0,starHP:100,rounds:[]}
+ return {format,legs,initial:30,other:format==='full'?60:45,road:0,loss:0,starLoss:0,groups:0,delays:0,you:0,star:0,bill:0,starBill:0,visits:0,starVisits:0,starHP:100,rounds:[]}
 }
 export function dispatch(run,delay=0,rivalDelay=0){
  const w=run.cup,round=w.rounds.length
@@ -60,7 +61,7 @@ export function dispatch(run,delay=0,rivalDelay=0){
  const gap=round?0:lead
  const final=km[stop]
  run.stage=stop-1
- run.s=start;run.d=-2.03;run.v=w.format==='full'?0:19;run.started=false
+ run.s=start;run.d=-2.03;run.v=0;run.started=false
  run.steer=run.heading=run.wheel=run.vx=run.pressure=run.stop=run.rail=run.roll=run.pitch=run.shake=run.jolt=run.shock=run.axle=0
  run.hazard=null;run.brake=false;run.hornTime=-10;run.boarding=null
  run.slides=run.slides.filter(h=>h.kind!=='barricade')
@@ -69,26 +70,18 @@ export function dispatch(run,delay=0,rivalDelay=0){
  run.pickup=null;run.troubleAt=null;run.waiting=null;run.surface=0;run.warned=false;run.shockMark=-1
  run.before=w.road;run.leadChange=false
  // Locals and inbound coaches arrive in packs, leaving passing gaps.
- const departures=w.format==='trial'?[315,408,506,600,684,772,856,933,1013,1096,1192]:
-   w.format==='sprint'?(stop===3?[140,315,398,482,563,661,783,880,951,1061,1168]:[273,349,424,510,588,670,740,830,925,1020,1147]):
-   [118,211,303,436,513,631,743,836,950,1066,1170]
- const inbound=w.format==='trial'?[95,658,770,988,1169,1330,1534,1700,1860,2060,2240,2400]:
-  w.format==='sprint'?[82,150,745,830,946,1053,1231,1436,1611,1844,1980,2187]:
-  [105,192,284,603,709,1028,1111,1198,1549,1626,1780,2083]
+ const departures=[118,211,303,436,513,631,743,836,950,1066,1170]
+ const inbound=[105,192,284,603,709,1028,1111,1198,1549,1626,1780,2083]
  let up=0,down=0
  for(const c of run.fleet)c.s=start+(c.dir>0?departures[up++]:inbound[down++])
  const random=rng(run.seed^Math.imul(stop,0x9e3779b1))
- // Sprint passes often finish too close to the stand for a safe blockade.
- // In that format a losing crew can also retaliate on the next approach.
- const ambush=w.format!=='trial'&&random()<(w.format==='sprint'?.33:.54)
- const [you,star]=accounts(run)
- const retaliate=w.format==='sprint'&&round>0&&you.net>star.net
+ const ambush=random()<(w.format==='sprint'?.33:.54)
  // The express has pulled away while our conductor secures the last crate.
  // Hold this snapshot until the first input, including on retries.
- run.rival={s:start+gap,d:-2.38,v:round&&w.format==='full'?0:launch,brake:false,turn:0,passing:null,
+ run.rival={s:start+gap,d:-2.38,v:round?0:launch,brake:false,turn:0,passing:null,
   defend:0,cooldown:0,signal:0,attack:false,
   time:0,arrived:false,delay,stop,final,start,contact:false,
-  hold:max(0,carry),carry,initialGap:gap,standby:round>0&&carry>=0,ambush,retaliate,trigger:25+random()*23}
+  hold:max(0,carry),carry,initialGap:gap,standby:round>0&&carry>=0,ambush,trigger:25+random()*23}
  // Only the net departure advantage advances the opposing coach.
  if(carry<0){
   const playerD=run.d
@@ -110,7 +103,7 @@ export function inBay(r){
 // The roadblock is announced well in advance and always leaves the right open.
 export function sabotage(r){
  const x=r.rival
- if(!x?.ambush||x.arrived||x.standby||(!x.retaliate&&r.s-x.s<x.trigger)||x.s>r.s+34||r.s<x.start+85||r.next-r.s<267)return
+ if(!x?.ambush||x.arrived||x.standby||r.s-x.s<x.trigger||x.s>r.s+34||r.s<x.start+85||r.next-r.s<267)return
  const s=r.s+148
  if(r.mud?.some(([a,b])=>s>a-184&&s<b+184))return
  if(r.pickups.some(g=>Math.abs(g.s-s)<195)||r.slides.some(h=>Math.abs(h.s-s)<325)||tunnel(s,98)||bridge(s,98)||town(s))return
@@ -219,7 +212,7 @@ export function moveStar(r,dt){
  const local=(tunnel(x.s,24)||bridge(x.s,20)||town(x.s+16))?1.45:0
  let target=max(14.1,cruise-restriction-local-curve*112)
  // On the long service Star lifts into the bends once clear of the player.
- if(r.cup.format==='full'&&lead>10)target=max(13.9,target-1.25-curve*40)
+ if(lead>10)target=max(13.9,target-(r.cup.format==='full'?1.25:1.05)-curve*40)
  if(curve>.012)target=min(target,22-(curve-.012)*420)
  target=min(70/3.6,target+(chase?2.15:0))
  const a=x.s
@@ -418,19 +411,22 @@ export function rivalLabel(r){
 // in tunnels, on bridges, inside work sites or beside unsafe shoulders.
 function groups(r,start,stop){
  const random=rng(r.seed^Math.imul(73471,stop)^0x33d531)
- const length=km[stop]-start,short=length<900
+ const length=km[stop]-start,short=r.cup.format==='sprint'
  const list=[]
- const anchors=short?[.43]:length>=3000?[.19,.49,.78]:[.24,.69]
+ // One group with luggage and one uncertain group per short leg.
+ // Start with a reliable pickup. Mix the order on later legs.
+ const risky=short?(stop===1?1:Math.floor(random()*2)):-1
+ const anchors=short?[[.20,.73],[.24,.72],[.22,.72]][stop-1]:length>=3000?[.19,.49,.78]:[.24,.69]
  for(let i=0;i<anchors.length;i++){
-  const origin=Math.round(start+length*anchors[i]+(random()-.5)*(short?15:95))
-  for(let k=0;k<(short?14:90);k++){
+  const origin=Math.round(start+length*anchors[i]+(random()-.5)*95)
+  for(let k=0;k<(short?175:90);k++){
    const s=origin+(k%2?1:-1)*Math.ceil(k/2)*6
    if(s-start<145||km[stop]-s<156||bridge(s,65)||tunnel(s,90)||town(s)||weakAt(s)||brokenRail(s)||
     r.mud?.some(([a,b])=>s>a-70&&s<b+95)||r.slides.some(h=>abs(s-h.s)<218)||list.some(g=>abs(g.s-s)<405))continue
    if([s-64,s-25,s,s+11].some(u=>abs(curvature(u))>.014))continue
-   const suspect=r.cup.format!=='trial'&&(short?stop===3:random()<.34)
-   const trap=r.cup.format!=='trial'&&random()<(suspect?.68:.05)
-   list.push({s,n:(short?(suspect?8:6):(suspect?5:3))+Math.floor(random()*3),suspect,trap,done:false})
+   const suspect=short?i===risky:random()<.34
+   const trap=short?suspect&&(stop===1||random()<.68):random()<(suspect?.68:.05)
+   list.push({s,n:(short?(suspect?3:6):(suspect?5:3))+Math.floor(random()*3),suspect,trap,done:false})
    break
   }
  }
@@ -464,7 +460,7 @@ export function curbTick(r,k,dt){
    if(!w.dispute){
     const n=w.group.n
     c.you+=n;c.road+=n;c.groups++
-    if(w.group.trap)r.troubleAt=r.s+min((r.next-r.s)*.68,max(56,r.next-r.s-252))
+    if(w.group.trap)r.troubleAt=r.s+min(c.format==='sprint'?300:Infinity,(r.next-r.s)*.68,max(56,r.next-r.s-252))
     r.events.push({kind:'boarded',n})
    }else r.events.push({kind:'clear'})
    r.waiting=null;r.brake=false;r.pressure=0

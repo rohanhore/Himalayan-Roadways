@@ -13,9 +13,9 @@ Choose an afternoon journey from Shimla to Kalpa or the early bus back. Each rou
 | Scenic Drive | Explore either route and stop for chai. |
 | Watch the Drive | Ride along or take control at any point. |
 | Beat the Clock | Get the apples to Kalpa before the market closes. |
-| Sawaari Wars | Win back passengers from Sultaj Star. |
+| Sawaari Wars | Race Sultaj Star from Shimla to Rampur (10 km, three stops) or Kalpa (21 km, seven stops). |
 | Morning Errands | Deliver fresh produce and get the children to school. |
-| Pahaadi Grand Prix | Race five buses to Karcham (4.9 km) or Shimla (21 km). |
+| Pahaadi Grand Prix | Race five buses to Rampur (11 km) or Shimla (21 km). |
 
 ## Controls
 
@@ -27,8 +27,8 @@ Three horn blasts in eight seconds bring a warning. Further blasts cost two poin
 
 ## Racing tips
 
-Brake before hairpins. A wide entry gives you room to turn in. Squealing tyres mean the bus is running out of grip. Follow closely to gain speed, then pass before touching the other bus. A rear impact pushes it forward. Rubbing sides slows both of you. Broken rails can end your race.
+The six buses start in a random order. Race again draws a new grid. If two rivals fill the road, stay close and watch for one to tuck back in. Brake before hairpins. A wide entry gives you room to turn in. Squealing tyres mean the bus is running out of grip. Follow closely to gain speed, then pass before touching the other bus. A rear impact pushes it forward. Rubbing sides slows both of you. Broken rails can end your race.
 
-The pause menu lets you switch off the live mirror. Each combination of distance, difficulty and traffic keeps its own best time. The new handling has a separate set of records. Earlier times stay saved.
+The pause menu lets you switch off the live mirror. Records are separate for each distance, difficulty and traffic setting. Existing 21 km records carry over.
 
 [Music](music/README.md) · [Build instructions](_source/README.md) · [Credits](CREDITS.txt) · [Licences](LICENSES.txt)

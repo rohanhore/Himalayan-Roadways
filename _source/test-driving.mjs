@@ -163,8 +163,8 @@ for(const night of [false,true]){
   for(const [start] of route){scenic.s=start+21;assert.notEqual(scenic.ground,MUD)}
  }
  if(!night){
-  for(const format of ['trial','sprint'])assert.equal(new Run(0,false,false,null,42,entry(format)).mud,null)
-  for(const format of ['trial','sprint','full']){
+  for(const format of ['sprint','full'])assert(new Run(0,false,false,null,42,entry(format)).mud)
+  for(const format of ['sprint','full']){
    const r=new Run(0,false,false,null,42,entry(format))
    r.rival=null;r.slides=[];r.d=1.85
    const c=car(r,-1,110,14)

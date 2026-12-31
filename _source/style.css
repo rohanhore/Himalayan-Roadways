@@ -509,7 +509,7 @@ body[data-page=menu] main{background:radial-gradient(ellipse at center,#0e133b94
 .guide #choose select,.voiceLine select,.testStrip select{border:1px solid #afc2ff60;border-radius:7px;background:#232f50;font:14px Body;padding:10px;max-width:100%;min-width:0}
 #routeDetail{color:#d1dcff;font-size:14px;line-height:1.4;text-align:center}
 .guide #beginMode,#dispatch #goWars{width:auto;min-width:176px;flex:none;height:46px;margin:0;position:static;box-shadow:none;font-size:16px;padding:0 19px}
-#formats{margin-top:var(--gap);grid-template-columns:repeat(3,1fr);gap:var(--gap)}
+#formats{margin-top:var(--gap);grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap)}
 #dispatch #formats button{padding:11px var(--edge);gap:11px;border-radius:12px;background:#15203ef5;border:1px solid #aab9ff50}
 #dispatch #formats button:hover{border-color:#c7daff;color:#c7daff}
 #dispatch #formats button[aria-pressed=true]{border-color:var(--accent);background:#3b2c43;color:#fff}
@@ -541,7 +541,7 @@ body[data-page=menu] main{background:radial-gradient(ellipse at center,#0e133b94
  .depart{flex-wrap:wrap}
  #routeDetail{order:3;width:100%;text-align:left;font-size:13px}
  #dispatch #warBrief{flex:1}
- #formats em{display:none}
+ #formats em{font-size:12px}
  #formats b{font-size:14px}
 }
 @media(max-width:680px){
@@ -562,7 +562,7 @@ body[data-page=menu] main{background:radial-gradient(ellipse at center,#0e133b94
  #routeDetail{order:0}
  .guide .cross,#dispatch #closeDispatch{height:32px;width:32px}
 }
-@media(max-width:380px){#formats em{display:none}.testStrip{gap:6px}}
+@media(max-width:380px){#formats button{gap:6px;padding:6px 8px}.testStrip{gap:6px}}
 @media(max-height:570px) and (min-width:681px){.guideTop{margin-bottom:12px}#brief.guide h2,#dispatch.guide #warTitle{font-size:32px}.guideTop .eyebrow{display:none}}
 #brief .raceArt{display:block;margin:calc(-1 * var(--edge)) calc(-1 * var(--edge)) 14px}
 #brief .raceArt svg{width:100%;height:auto;aspect-ratio:620/150;display:block;stroke:none}
@@ -570,6 +570,13 @@ body[data-page=menu] main{background:radial-gradient(ellipse at center,#0e133b94
 @media(min-width:681px) and (max-width:1010px){
  #brief .raceArt svg,#dispatch .raceArt svg{max-height:none}
  #brief .raceArt,#dispatch .raceArt{max-height:94px;overflow:hidden}
+}
+@media(min-width:1011px) and (max-height:840px){
+ #dispatch.guide{--gap:11px;--edge:15px}
+ #dispatch .guideTop{margin-bottom:14px}
+ #dispatch .panels p{line-height:1.39}
+ #dispatch .panels p+p{margin-top:9px}
+ #dispatch .depart{padding-block:9px}
 }
 @media(min-width:1011px) and (max-height:680px){
  .guideTop{margin-bottom:13px}

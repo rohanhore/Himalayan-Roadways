@@ -73,7 +73,7 @@ if(!night){
  const {Run}=await import('./drive.mjs')
  const scene=new T.Scene(),show=stands(scene)
  show(null)
- for(const format of ['trial','sprint','full']){
+ for(const format of ['sprint','full']){
   const cup=entry(format),run=new Run(cup.legs[0][0],false,false,null,42,cup)
   const group=run.pickups[0];assert(group)
   const riders=scene.children[0],tag=riders.children.find(x=>x.isSprite)
